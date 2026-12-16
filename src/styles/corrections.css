@@ -1,0 +1,6 @@
+/* Corrections par rapport à la version d'origine. */
+
+/* Hors de Claude, la page s'étirait à la hauteur de son contenu au lieu de défiler :
+   le bas des écrans longs était inaccessible. La zone centrale et le menu défilent maintenant. */
+.app{grid-template-rows:minmax(0,1fr)}
+.side{overflow-y:auto}

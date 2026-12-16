@@ -1,0 +1,25 @@
+{
+  "name": "planning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Planning familial et personnel : tâches, notes, listes, calendrier, habitudes.",
+  "scripts": {
+    "start": "vite build && vite preview --port 4173 --strictPort --open",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "node tools/tests.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@firebase/app": "^0.16.8",
+    "@firebase/auth": "^1.13.13",
+    "@firebase/firestore": "^4.21.0"
+  }
+}

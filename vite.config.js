@@ -1,0 +1,34 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { defineConfig } from "vite";
+
+// Écrit dist/sw.js avec la liste exacte des fichiers et un numéro de version calculé sur leur contenu.
+function serviceWorker() {
+  let out;
+  return {
+    name: "planning-service-worker",
+    apply: "build",
+    configResolved(c) { out = path.resolve(c.root, c.build.outDir); },
+    closeBundle() {
+      const tpl = fs.readFileSync("src/pwa/sw.js", "utf8"), hash = crypto.createHash("sha256").update(tpl);
+      const files = fs.readdirSync(out, { recursive: true, withFileTypes: true })
+        .filter(f => f.isFile() && f.name !== "sw.js" && !f.name.startsWith("licences"))
+        .map(f => path.relative(out, path.join(f.parentPath, f.name)).split(path.sep).join("/")).sort();
+      files.forEach(f => hash.update(f).update(fs.readFileSync(path.join(out, f))));
+      const list = files.map(f => (f === "index.html" ? "./" : "./" + f));
+      fs.writeFileSync(path.join(out, "sw.js"), tpl.replace('"planning-__VERSION__"', JSON.stringify("planning-" + hash.digest("hex").slice(0, 12))).replace("= __FILES__", "= " + JSON.stringify(list)));
+    },
+  };
+}
+
+export default defineConfig({
+  // Chemins relatifs : la même version servira au site, à Tauri et à Capacitor.
+  base: "./",
+  plugins: [serviceWorker()],
+  build: {
+    target: "es2022",
+    // Les styles sont gardés tels quels pour ne rien changer à l'apparence.
+    cssMinify: false,
+  },
+});

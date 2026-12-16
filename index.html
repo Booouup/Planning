@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning</title>
+<meta name="description" content="Planning est une application d'organisation familiale et personnelle : tâches, notes simples, listes à cocher, calendrier et habitudes, avec un écran de réglages. Chaque élément peut être partagé avec la famille ou rester privé. Elle s'installe aussi comme application sur ordinateur, avec rappels. Interface sobre et haut de gamme, claire ou sombre, proche de TickTick ou Things.">
+<meta name="theme-color" content="#F1F2F4">
+<meta name="apple-mobile-web-app-title" content="Planning">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/src/styles/fonts.css">
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/styles/layout.css">
+<link rel="stylesheet" href="/src/styles/components.css">
+<link rel="stylesheet" href="/src/styles/corrections.css">
+<script src="/theme-init.js"></script>
+</head>
+<body>
+<div class="app">
+ <aside class="side">
+  <div class="brand"><span class="mark">P</span><b>Planning</b></div>
+  <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+  <div class="sidefoot">
+   <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
+   <button class="me" id="meBtn" data-act="editProfile" type="button"></button>
+   <div class="nav"><button type="button" id="setBtn" data-act="nav" data-v="settings"></button></div>
+   <button class="btn sm" id="inst" data-act="install" type="button" hidden></button>
+   <button class="btn sm" id="rem" data-act="remind" type="button" hidden>Activer les rappels</button>
+   <button class="btn sm" data-act="theme" type="button">Changer le thème</button>
+  </div>
+ </aside>
+ <section class="main">
+  <div class="top">
+   <div class="seg" id="seg" role="group" aria-label="Afficher"></div>
+   <label class="qa" for="qa"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <input id="qa" autocomplete="off" placeholder="Appeler l'école demain 9h  ·  note : …  ·  liste : …">
+    <button type="button" class="micbtn" id="srch" data-act="search" aria-label="Rechercher" title="Rechercher (touche /)"></button><button type="button" class="micbtn" id="mic" data-act="dictate" aria-label="Dicter une tâche" title="Dicter (date, heure, thème, priorité…)"></button><button type="button" class="pill" id="qv" data-act="qvis" aria-label="Visibilité de la prochaine tâche"></button><kbd>Entrée</kbd></label>
+   <button class="btn primary" data-act="menu" type="button" id="plusBtn">Nouveau</button>
+   <button class="iconbtn card gear" data-act="nav" data-v="settings" type="button" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
+  </div>
+  <div class="qprev" id="qprev" aria-live="polite"></div>
+  <div class="scroll" id="scroll"><div class="wrap" id="view"></div></div>
+ </section>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+<button class="fab" data-act="menu" type="button" aria-label="Ajouter"><svg class="ic" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="layer"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

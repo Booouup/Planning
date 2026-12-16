@@ -1,0 +1,26 @@
+/* Fenêtres de saisie : champs et éléments communs. */
+import { $, I, esc } from "../core/utils.js";
+import { S } from "../core/state.js";
+import { av, memb } from "../core/model.js";
+import { applyKind } from "./forms.js";
+
+/* Fenêtres de saisie */
+export const fld=(id,label,inner,cls)=>'<div class="fld'+(cls?" "+cls:"")+'">'+(id?'<label for="'+id+'">'+label+'</label>':'<span class="l">'+label+'</span>')+inner+'</div>';
+export const sel=(id,items,cur)=>'<select class="in" id="'+id+'">'+items.map(i=>'<option value="'+esc(i[0])+'"'+(String(i[0])===String(cur||"")?" selected":"")+'>'+esc(i[1])+'</option>').join("")+'</select>';
+export const opts=(g,items,cur,multi)=>'<div class="opts">'+items.map(i=>{const on=multi?cur.indexOf(String(i[0]))>=0:String(i[0])===String(cur);return'<button type="button" data-act="pick" data-g="'+g+'" data-v="'+esc(i[0])+'"'+(multi?" data-m=\"1\"":"")+' aria-pressed="'+on+'">'+(i[2]||"")+esc(i[1])+'</button>'}).join("")+'</div>';
+export function modal(html,locked){$("#layer").innerHTML='<div class="scrim" data-act="scrim"'+(locked?' data-locked="1"':"")+'><div class="modal card" role="dialog" aria-modal="true">'+html+'</div></div>';const f=$("#layer input");if(f)f.focus();applyVis();applyKind()}
+export function applyVis(){applyKind()}
+export const visF=(t)=>fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Personnel",I("lock")]],t.id?(t.priv?"priv":"shared"):(t.vis||S.qv)));
+export const closeModal=()=>{$("#layer").innerHTML=""};
+export const val=id=>{const e=document.getElementById(id);return e?e.value:""};
+export const pickv=g=>{const b=document.querySelector('#layer [data-g="'+g+'"][aria-pressed="true"]');return b?b.dataset.v:""};
+export const pickm=g=>Array.prototype.map.call(document.querySelectorAll('#layer [data-g="'+g+'"][aria-pressed="true"]'),b=>b.dataset.v);
+export const acts=(kind,id,save,priv)=>'<div class="acts">'+(id?'<button class="btn danger" type="button" data-act="del" data-k="'+kind+'" data-p="'+(priv?1:0)+'" data-id="'+esc(id)+'">Supprimer</button><span class="sp"></span>':"")+'<button class="btn" type="button" data-act="closeModal">Annuler</button><button class="btn primary" type="button" data-act="'+save+'" data-id="'+esc(id||"")+'" data-src="'+esc(kind)+'">Enregistrer</button></div>';
+export const memOpts=()=>S.members.map(m=>[m.id,m.name,av(m.id,18)]);
+
+export const itemRow=it=>'<div class="irow"><button type="button" class="chk sm'+(it.d?" on":"")+'" data-act="itemChk" aria-label="Coché">'+I("check")+'</button><input class="in iin" value="'+esc(it.t||"")+'" placeholder="Élément" autocomplete="off"><button type="button" class="iconbtn" data-act="itemDel" aria-label="Retirer">×</button></div>';
+export function cmtRow(c){const m=memb(c.by);return'<div class="cmt">'+av(c.by,24)+'<div><b>'+esc(m?m.name:"Quelqu\'un")+'</b> <small>'+esc(new Date(c.at).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</small><p>'+esc(c.t)+'</p></div></div>'}
+const cmtList=t=>(t.comments||[]).slice().sort((a,b)=>a.at-b.at).map(cmtRow).join("");
+/* Une fiche ouverte affiche les commentaires reçus entre-temps, sans toucher à la saisie en cours */
+export function refreshCmts(){const b=$("#cmts"),i=$("#f-cmt");if(!b||!i)return;const t=(S[i.dataset.src]||[]).find(x=>x.id===i.dataset.id);if(t)b.innerHTML=cmtList(t)}
+export const cmtBox=(t,src)=>t.id&&!t.priv?fld("","Commentaires",'<div id="cmts">'+cmtList(t)+'</div><div class="cadd"><input class="in" id="f-cmt" placeholder="Écrire un commentaire…" autocomplete="off" data-src="'+src+'" data-id="'+esc(t.id)+'"><button type="button" class="btn" data-act="cmtAdd">Envoyer</button></div>'):"";

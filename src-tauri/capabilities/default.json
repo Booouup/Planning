@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Seules les commandes de src/lib.rs sont utilisables par les écrans.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

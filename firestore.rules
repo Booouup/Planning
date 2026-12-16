@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Règles de sécurité, appliquées par le serveur quelle que soit l'application utilisée.
+// Tout ce qui n'est pas autorisé ici est refusé.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function connected() { return request.auth != null; }
+    function home(hid) { return /databases/$(db)/documents/households/$(hid); }
+    function pass(hid, uid) { return /databases/$(db)/documents/households/$(hid)/access/$(uid); }
+    function member(hid) { return connected() && exists(pass(hid, me())); }
+    function owner(hid) { return connected() && get(home(hid)).data.owner == me(); }
+
+    // Personnel : lisible et modifiable par son auteur seulement.
+    match /users/{uid}/{doc=**} {
+      allow read, write: if connected() && me() == uid;
+    }
+
+    match /households/{hid} {
+      allow get: if member(hid);
+      allow create: if connected() && request.resource.data.owner == me()
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'at'])
+        && existsAfter(pass(hid, me()));
+      allow update: if owner(hid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+
+      // Liste des personnes admises : on y entre en créant le foyer ou avec un code valable, utilisé une seule fois.
+      match /access/{uid} {
+        function invited() {
+          let code = request.resource.data.code;
+          let inv = /databases/$(db)/documents/invites/$(code);
+          return code is string && code.size() == 12 && exists(inv)
+            && get(inv).data.hid == hid && exists(pass(hid, get(inv).data.by))
+            && get(inv).data.exp > request.time && !existsAfter(inv);
+        }
+        function founding() { return !exists(home(hid)) && getAfter(home(hid)).data.owner == me(); }
+        allow get: if connected() && (me() == uid || member(hid));
+        allow list: if member(hid);
+        allow create: if connected() && me() == uid && (founding() || invited());
+        allow delete: if (owner(hid) && me() != uid) || (member(hid) && me() == uid && !owner(hid));
+      }
+
+      // Profils (prénom, couleur) : chacun ne modifie que le sien.
+      match /members/{uid} {
+        allow read: if member(hid);
+        allow create, update: if member(hid) && me() == uid;
+        allow delete: if member(hid) && (me() == uid || owner(hid));
+      }
+
+      // Éléments partagés.
+      match /{col}/{id} {
+        allow read, write: if col in ['tasks', 'lists', 'themes', 'events', 'habits', 'checks'] && member(hid);
+      }
+    }
+
+    // Invitations : impossibles à lister, valables 7 jours (8 au plus, pour les horloges mal réglées).
+    match /invites/{code} {
+      allow get: if connected();
+      allow create: if member(request.resource.data.hid) && request.resource.data.by == me() && code.size() == 12
+        && request.resource.data.exp is timestamp && request.resource.data.exp <= request.time + duration.value(8, 'd');
+      allow delete: if member(resource.data.hid) || (connected() && existsAfter(pass(resource.data.hid, me())));
+    }
+  }
+}
