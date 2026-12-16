@@ -37,8 +37,18 @@ jobs:
           workspaces: src-tauri -> target
       - run: npm ci
       - run: npm run build
-      - run: cargo test --lib
+      # Les erreurs sont recopiées dans le résumé, lisible sans ouvrir le journal.
+      # Tests sur Mac seulement : sous Windows, un programme de test Tauri ne peut pas démarrer sans manifeste.
+      - name: Vérifier le code natif
+        shell: bash
         working-directory: src-tauri
+        run: |
+          set -o pipefail
+          if [ "$RUNNER_OS" = "macOS" ]; then cmd="test --lib"; else cmd="check"; fi
+          cargo $cmd --message-format short 2>&1 | tee ../verification.log || {
+            grep -E "error|panicked" ../verification.log | head -n 9 | while read -r l; do echo "::error::$l"; done
+            exit 1
+          }
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
