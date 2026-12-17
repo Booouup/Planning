@@ -1,7 +1,7 @@
 /* Morceaux communs aux vues : lignes, sections, filtres. */
 import { ETI, I, REP, TODAY, dueLabel, esc, etype, ymd } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
-import { av, avs, checked, dkey, listName, nextDue, streak, thPill, thm, whoOf } from "../core/model.js";
+import { av, avs, checked, dkey, listName, nextDue, streak, thDesc, thPill, thTreeV, thm, whoOf } from "../core/model.js";
 
 /* Vues */
 const vis=x=>S.scope==="all"||(S.scope==="priv"?!!x.priv:!x.priv);
@@ -9,19 +9,22 @@ export function tabsT(){const m=S.view==="today"||S.view==="tasks"?"today":S.cal
 /* Filtre commun (étiquette et personne) : deux boutons qui déroulent leur rangée, valable pour Aujourd'hui, Semaine, Mois, Toutes, Priorités et Thèmes */
 /* Filtre par type d'élément */
 export const TYPES=[["task","Tâches"],["list","Listes à cocher"],["note","Notes"],["rdv","Rendez-vous"],["anniv","Anniversaires"],["sortie","Sorties"]];
+/* Filtre par thème : le thème choisi et tous ses sous-thèmes */
+export const okTh=x=>{const t=S.f.theme;if(!t||t==="all")return true;return !!thDesc(t)[x.theme]};
 export const okT=x=>!S.f.type||S.f.type==="all"||typeCls(x)===S.f.type;
 export const CCN={type:"Types",prio:"Priorités",theme:"Thèmes"};
 export function filterBar(){const f=S.f;let h="";
- const lname=f.list==="all"?"Toutes":((S.lists.find(l=>l.id===f.list)||{}).name||"Toutes"),wname=f.who==="all"?"Tout le monde":((S.members.find(m=>m.id===f.who)||{}).name||"Tout le monde"),chev=I("chev").replace('class="ic"','class="ic" style="width:14px;height:14px"'),tname=(TYPES.find(o=>o[0]===f.type)||[0,"Tous"])[1];
+ const lname=f.list==="all"?"Toutes":((S.lists.find(l=>l.id===f.list)||{}).name||"Toutes"),wname=f.who==="all"?"Tout le monde":((S.members.find(m=>m.id===f.who)||{}).name||"Tout le monde"),chev=I("chev").replace('class="ic"','class="ic" style="width:14px;height:14px"'),tname=(TYPES.find(o=>o[0]===f.type)||[0,"Tous"])[1],thc=f.theme&&f.theme!=="all"?thm(f.theme):null,thname=thc?thc.name:"Tous";
  const lstRow='<div class="tabs" role="group" aria-label="Étiquettes"><button class="chip" aria-pressed="'+(f.list==="all")+'" data-act="fList" data-v="all" type="button">Toutes</button>'+S.lists.map(l=>f.list===l.id?'<button class="chip" aria-pressed="true" aria-haspopup="menu" data-act="listMenu" data-id="'+esc(l.id)+'" type="button">'+esc(l.name)+I("chev").replace('class="ic"','class="ic" style="width:14px;height:14px"')+'</button>':'<button class="chip" aria-pressed="false" data-act="fList" data-v="'+esc(l.id)+'" type="button">'+esc(l.name)+'</button>').join("")+'<button class="chip" data-act="newList" type="button">'+I("plus")+'Étiquette</button>'+'</div>';
- h+='<div class="tabs toolbar fbar"><div class="tabs" style="margin:0"><button class="chip" aria-pressed="'+(S.fo==="list")+'" aria-expanded="'+(S.fo==="list")+'" data-act="fOpen" data-v="list" type="button">'+I("listi")+'<span class="fl">Étiquette : '+esc(lname)+'</span>'+chev+'</button><button class="chip" aria-pressed="'+(S.fo==="who")+'" aria-expanded="'+(S.fo==="who")+'" data-act="fOpen" data-v="who" type="button">'+I("users")+'<span class="fl">Pour : '+esc(wname)+'</span>'+chev+'</button><button class="chip" aria-pressed="'+(S.fo==="type")+'" aria-expanded="'+(S.fo==="type")+'" data-act="fOpen" data-v="type" type="button">'+I("tag")+'<span class="fl">Type : '+esc(tname)+'</span>'+chev+'</button></div><span class="fgrp"><button class="chip" data-act="ccMenu" type="button" aria-haspopup="menu">'+I("palette")+'<span class="fl">Couleurs : '+esc(CCN[pref("colorCode")]||CCN.type)+'</span></button><button class="chip" aria-pressed="'+!!pref("showDone")+'" data-act="fDone" type="button">Terminées</button></span></div>';
+ h+='<div class="tabs toolbar fbar"><div class="tabs" style="margin:0"><button class="chip" aria-pressed="'+(S.fo==="type")+'" aria-expanded="'+(S.fo==="type")+'" data-act="fOpen" data-v="type" type="button">'+I("tag")+'<span class="fl">Type : '+esc(tname)+'</span>'+chev+'</button><button class="chip" aria-pressed="'+(S.fo==="who")+'" aria-expanded="'+(S.fo==="who")+'" data-act="fOpen" data-v="who" type="button">'+I("users")+'<span class="fl">Pour : '+esc(wname)+'</span>'+chev+'</button><button class="chip" aria-pressed="'+(S.fo==="theme")+'" aria-expanded="'+(S.fo==="theme")+'" data-act="fOpen" data-v="theme" type="button">'+I("layers")+'<span class="fl">Thème : '+esc(thname)+'</span>'+chev+'</button><button class="chip" aria-pressed="'+(S.fo==="list")+'" aria-expanded="'+(S.fo==="list")+'" data-act="fOpen" data-v="list" type="button">'+I("listi")+'<span class="fl">Étiquette : '+esc(lname)+'</span>'+chev+'</button></div><span class="fgrp"><button class="chip" data-act="ccMenu" type="button" aria-haspopup="menu">'+I("palette")+'<span class="fl">Couleurs : '+esc(CCN[pref("colorCode")]||CCN.type)+'</span></button><button class="chip" aria-pressed="'+!!pref("showDone")+'" data-act="fDone" type="button">Terminées</button></span></div>';
  if(S.fo==="list")h+=lstRow;
+ if(S.fo==="theme")h+='<div class="tabs" role="group" aria-label="Thèmes et sous-thèmes"><button class="chip" aria-pressed="'+(!thc)+'" data-act="fTheme" data-v="all" type="button">Tous</button>'+thTreeV().map(o=>'<button class="chip'+(o.d?" subth":"")+'" aria-pressed="'+(f.theme===o.t.id)+'" data-act="fTheme" data-v="'+esc(o.t.id)+'" type="button" style="'+(o.d?"margin-left:"+Math.min(o.d,3)*10+"px;":"")+'--c:'+esc(o.t.color||"#6E7B8B")+'">'+(o.d?"↳ ":"")+esc(o.t.name)+'</button>').join("")+'</div>';
  if(S.fo==="type")h+='<div class="tabs" role="group" aria-label="Types d\'éléments"><button class="chip" aria-pressed="'+(!f.type||f.type==="all")+'" data-act="fType" data-v="all" type="button">Tous</button>'+TYPES.map(o=>'<button class="chip k-'+o[0]+'" aria-pressed="'+(f.type===o[0])+'" data-act="fType" data-v="'+o[0]+'" type="button">'+o[1]+'</button>').join("")+'</div>';
  if(S.fo==="who")h+='<div class="tabs" role="group" aria-label="Personnes"><button class="chip" aria-pressed="'+(f.who==="all")+'" data-act="fWho" data-v="all" type="button">Tout le monde</button>'+S.members.map(m=>'<button class="chip" aria-pressed="'+(f.who===m.id)+'" data-act="fWho" data-v="'+esc(m.id)+'" type="button">'+av(m.id,18)+esc(m.name)+'</button>').join("")+'</div>';
  return '<div class="fwrap">'+h+'</div>'}
 const okF=x=>(S.f.list==="all"||x.list===S.f.list)&&(S.f.who==="all"||!whoOf(x).length||whoOf(x).indexOf(S.f.who)>=0);
-export const FT=()=>T().filter(okF).filter(okT);
-export const FE=()=>E().filter(okT).filter(e=>(S.f.list==="all"||e.list===S.f.list)&&(S.f.who==="all"||!whoOf(e).length||whoOf(e).indexOf(S.f.who)>=0));
+export const FT=()=>T().filter(okF).filter(okT).filter(okTh);
+export const FE=()=>E().filter(okT).filter(okTh).filter(e=>(S.f.list==="all"||e.list===S.f.list)&&(S.f.who==="all"||!whoOf(e).length||whoOf(e).indexOf(S.f.who)>=0));
 /* Anniversaires : ils reviennent chaque année à la même date (copies pour l'année passée, l'année en cours et les deux suivantes) */
 const repOf=e=>e.repeat===undefined?(etype(e)==="anniv"?"yearly":""):e.repeat;
 const rec=e=>{const rp=repOf(e);if(!rp||!e.date)return[e];

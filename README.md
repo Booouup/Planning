@@ -193,6 +193,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.7** (18 décembre 2026) : visibilité par défaut.
 - **Destinataires** : un élément privé n'a pas de destinataire et affiche « Privé » avec le cadenas à l'endroit des pastilles de personnes ; un élément partagé sans choix précis affiche tous les membres du foyer (bulles, fiche, onglet Famille).
 - **Version 0.3.8** (18 décembre 2026) : destinataires et cadenas.
+- **Filtres Type et Thème** : le filtre propose, dans cet ordre, Type, Personne, Thème, Étiquette (PC et menu du téléphone). Le filtre par thème inclut les sous-thèmes ; l'onglet Thèmes n'affiche que la carte concernée. Icônes : Type = étiquette, Thème = couches empilées.
+- **Version 0.3.9** (18 décembre 2026) : filtres Type et Thème.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.

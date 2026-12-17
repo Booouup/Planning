@@ -13,7 +13,7 @@ import { addMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
-import { LATE_T, dayItems, lateTypes, listBox, rowFor } from "../views/parts.js";
+import { LATE_T, TYPES, dayItems, lateTypes, listBox, rowFor } from "../views/parts.js";
 import { holLine } from "../views/calendar.js";
 import { closeModal, cmtRow, itemRow, modal, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
@@ -105,14 +105,15 @@ export const A={
   d.innerHTML=[["type","Types d'éléments"],["prio","Priorités"],["theme","Thèmes"]].map(o=>'<button type="button" role="menuitem" data-act="ccSet" data-v="'+o[0]+'">'+I("palette")+'Code couleurs : '+o[1]+(cur===o[0]?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
  ccSet(el){savePref("colorCode",el.dataset.v)},
  filterMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px";
-  const f=S.f,ln=f.list==="all"?"Toutes":((S.lists.find(l=>l.id===f.list)||{}).name||"Toutes"),wn=f.who==="all"?"Tout le monde":((S.members.find(m=>m.id===f.who)||{}).name||"Tout le monde");
-  d.innerHTML='<button type="button" role="menuitem" data-act="fMenuSub" data-v="list">'+I("listi")+'Étiquette : '+esc(ln)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="who">'+I("users")+'Personne : '+esc(wn)+'</button><button type="button" role="menuitem" data-act="fDone">'+I("check")+(pref("showDone")?"Masquer les terminées":"Afficher les terminées")+'</button>';document.body.appendChild(d)},
+  const f=S.f,ln=f.list==="all"?"Toutes":((S.lists.find(l=>l.id===f.list)||{}).name||"Toutes"),wn=f.who==="all"?"Tout le monde":((S.members.find(m=>m.id===f.who)||{}).name||"Tout le monde"),tn=(TYPES.find(o=>o[0]===f.type)||[0,"Tous"])[1],hn=f.theme&&f.theme!=="all"&&thm(f.theme)?thm(f.theme).name:"Tous";
+  d.innerHTML='<button type="button" role="menuitem" data-act="fMenuSub" data-v="type">'+I("tag")+'Type : '+esc(tn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="who">'+I("users")+'Personne : '+esc(wn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="theme">'+I("layers")+'Thème : '+esc(hn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="list">'+I("listi")+'Étiquette : '+esc(ln)+'</button><button type="button" role="menuitem" data-act="fDone">'+I("check")+(pref("showDone")?"Masquer les terminées":"Afficher les terminées")+'</button>';document.body.appendChild(d)},
  fMenuSub(el){const b=document.querySelector(".ffab");if(!b)return;const r=b.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px;max-height:60vh;overflow:auto";
-  const f=S.f;d.innerHTML=el.dataset.v==="list"?'<button type="button" role="menuitem" data-act="fList" data-v="all">Toutes'+(f.list==="all"?" ✓":"")+'</button>'+S.lists.map(l=>'<button type="button" role="menuitem" data-act="fList" data-v="'+esc(l.id)+'">'+esc(l.name)+(f.list===l.id?" ✓":"")+'</button>').join(""):'<button type="button" role="menuitem" data-act="fWho" data-v="all">Tout le monde'+(f.who==="all"?" ✓":"")+'</button>'+S.members.map(m=>'<button type="button" role="menuitem" data-act="fWho" data-v="'+esc(m.id)+'">'+esc(m.name)+(f.who===m.id?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
+  const f=S.f;d.innerHTML=el.dataset.v==="type"?'<button type="button" role="menuitem" data-act="fType" data-v="all">Tous'+(!f.type||f.type==="all"?" ✓":"")+'</button>'+TYPES.map(o=>'<button type="button" role="menuitem" data-act="fType" data-v="'+o[0]+'">'+o[1]+(f.type===o[0]?" ✓":"")+'</button>').join(""):el.dataset.v==="theme"?'<button type="button" role="menuitem" data-act="fTheme" data-v="all">Tous'+(!f.theme||f.theme==="all"?" ✓":"")+'</button>'+thTreeV().map(o=>'<button type="button" role="menuitem" data-act="fTheme" data-v="'+esc(o.t.id)+'" style="padding-left:'+(14+o.d*14)+'px">'+(o.d?"↳ ":"")+esc(o.t.name)+(f.theme===o.t.id?" ✓":"")+'</button>').join(""):el.dataset.v==="list"?'<button type="button" role="menuitem" data-act="fList" data-v="all">Toutes'+(f.list==="all"?" ✓":"")+'</button>'+S.lists.map(l=>'<button type="button" role="menuitem" data-act="fList" data-v="'+esc(l.id)+'">'+esc(l.name)+(f.list===l.id?" ✓":"")+'</button>').join(""):'<button type="button" role="menuitem" data-act="fWho" data-v="all">Tout le monde'+(f.who==="all"?" ✓":"")+'</button>'+S.members.map(m=>'<button type="button" role="menuitem" data-act="fWho" data-v="'+esc(m.id)+'">'+esc(m.name)+(f.who===m.id?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
  fOpen(el){S.fo=S.fo===el.dataset.v?"":el.dataset.v;render()},
  fList(el){S.f.list=el.dataset.v;S.fo="";render()},
  annivSort(el){savePref("annivSort",el.dataset.v)},
  newAnniv(){taskForm({kind:"event",etype:"anniv",vis:"shared"})},
+ fTheme(el){S.f.theme=el.dataset.v;S.fo="";render()},
  fType(el){S.f.type=el.dataset.v;S.fo="";render()},
  fWho(el){S.f.who=el.dataset.v;S.fo="";render()},
  fDone(){savePref("showDone",!pref("showDone"))},

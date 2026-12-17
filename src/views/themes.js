@@ -25,7 +25,7 @@ function thCard(t){const ids=thDesc(t.id),n=FT().filter(x=>ids[x.theme]&&!x.done
 export function vThemes(){
  const cur=thm(S.theme);if(cur)return vTheme(cur);
  let h='<div class="head"><div><div class="eyebrow">Regrouper par sujet</div><h1 class="h1">Thèmes</h1></div><button class="btn accent" data-act="newTheme" type="button">'+I("plus")+'Nouveau thème</button></div>';
- const ths=thRootsV();
+ const ths=thRootsV().filter(t=>!S.f.theme||S.f.theme==="all"||!!thDesc(t.id)[S.f.theme]);
  if(!ths.length)return h+'<div class="card empty" style="padding:30px">Un thème réunit au même endroit tout ce qui concerne un sujet : tâches, listes, notes et événements. Par exemple « Pharmacie », « Travaux » ou « Projet livre ». Vous pourrez ensuite le découper en sous-thèmes (rendez-vous, fournisseurs…). Créez votre premier thème, puis choisissez-le dans le champ « Thème » de n\'importe quel élément.</div>';
  return h+'<div class="tg">'+ths.map(thCard).join("")+'</div>'}
 function vTheme(th){
