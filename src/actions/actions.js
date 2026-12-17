@@ -1,7 +1,7 @@
 /* Toutes les actions des boutons (attribut data-act). */
 import { $, I, TODAY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
-import { checked, nextDue, thDesc, thTree, thm } from "../core/model.js";
+import { checked, nextDue, thDesc, thTreeV, thm } from "../core/model.js";
 import { exportJson } from "../core/backup.js";
 import { applyImport, unknownMembers } from "../core/importer.js";
 import { desktop, installUpdate, mac, saveBackup, setAuto, Desk } from "../platform/desktop.js";
@@ -80,7 +80,7 @@ export const A={
  newTheme(el){themeForm({parent:(el&&el.dataset&&el.dataset.parent)||""})},
  openTheme(el){const t=thm(el.dataset.id);if(t)themeForm(t)},
  themesMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="left:"+Math.max(10,Math.min(r.left+r.width/2-120,innerWidth-250))+"px;bottom:"+(innerHeight-r.top+10)+"px;max-height:60vh;overflow:auto;min-width:230px";
-  d.innerHTML='<button type="button" role="menuitem" data-act="nav" data-v="themes">'+I("tag")+'Tous les thèmes</button>'+thTree().map(o=>'<button type="button" role="menuitem" data-act="themeOpen" data-id="'+esc(o.t.id)+'" style="padding-left:'+(12+16*o.d)+'px"><span class="tdot" style="background:'+esc(o.t.color||"#6E7B8B")+'"></span>'+esc(o.t.name)+'</button>').join("");document.body.appendChild(d)},
+  d.innerHTML='<button type="button" role="menuitem" data-act="nav" data-v="themes">'+I("tag")+'Tous les thèmes</button>'+thTreeV().map(o=>'<button type="button" role="menuitem" data-act="themeOpen" data-id="'+esc(o.t.id)+'" style="padding-left:'+(12+16*o.d)+'px"><span class="tdot" style="background:'+esc(o.t.color||"#6E7B8B")+'"></span>'+esc(o.t.name)+'</button>').join("");document.body.appendChild(d)},
  themesTab(el){if(S.view==="themes"&&!S.theme){A.themesMenu(el);return}S.view="themes";S.theme=null;$("#scroll").scrollTop=0;render()},
  themeOpen(el){S.view="themes";S.theme=el.dataset.id;$("#scroll").scrollTop=0;render()},
  themeBack(){const t=thm(S.theme);S.theme=t&&t.parent&&thm(t.parent)?t.parent:null;$("#scroll").scrollTop=0;render()},

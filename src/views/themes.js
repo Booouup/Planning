@@ -1,7 +1,7 @@
 /* Vue Thèmes et sous-thèmes. */
 import { I, TODAY, dueLabel, esc, ETI, etype } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
-import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm } from "../core/model.js";
+import { cmpTask, nk, thCmp, thDesc, thKidsV, thRootsV, thPath, thm } from "../core/model.js";
 import { FE, FT, ccVars, eventRow, listBox, lk, section, taskRow, typeCls } from "./parts.js";
 
 /* Contenu affiché sur la carte : ce qui reste à faire ou à venir. D'abord les éléments du thème,
@@ -18,18 +18,18 @@ function thItems(id,max){
  const r=a.length-max;
  return a.length?'<ul class="tci">'+a.slice(0,max).map(thItem).join("")+(r>0?'<li class="tcr">+ '+r+(r>1?" autres":" autre")+'</li>':"")+'</ul>':""}
 const thAdd=t=>'<button type="button" class="tcadd" aria-haspopup="menu" data-act="thAdd" data-theme="'+esc(t.id)+'" aria-label="Ajouter dans '+esc(t.name)+'" title="Ajouter">'+I("plus")+'</button>';
-const thSubs=(id,lv)=>thKids(id).map(k=>'<section class="tcs" style="--tc:'+esc(k.color||"#6E7B8B")+';"><div class="tcst"><button type="button" class="tcsh" data-act="themeOpen" data-id="'+esc(k.id)+'" aria-label="Ouvrir le sous-thème '+esc(k.name)+'">'+I("tag")+'<span>'+esc(k.name)+'</span>'+I("r")+'</button>'+thAdd(k)+'</div>'+thSubs(k.id,lv+1)+(thItems(k.id,SUB_MAX)||(thKids(k.id).length?"":'<p class="tcv">Rien en cours</p>'))+'</section>').join("");
+const thSubs=(id,lv)=>thKidsV(id).map(k=>'<section class="tcs" style="--tc:'+esc(k.color||"#6E7B8B")+';"><div class="tcst"><button type="button" class="tcsh" data-act="themeOpen" data-id="'+esc(k.id)+'" aria-label="Ouvrir le sous-thème '+esc(k.name)+'">'+I("tag")+'<span>'+esc(k.name)+'</span>'+I("r")+'</button>'+thAdd(k)+'</div>'+thSubs(k.id,lv+1)+(thItems(k.id,SUB_MAX)||(thKidsV(k.id).length?"":'<p class="tcv">Rien en cours</p>'))+'</section>').join("");
 function thBody(t){const a=thItems(t.id,CARD_MAX),b=thSubs(t.id,0);return a||b?'<div class="tcb">'+b+a+'</div>':""}
-function thCard(t){const ids=thDesc(t.id),n=FT().filter(x=>ids[x.theme]&&!x.done&&x.kind!=="note").length+FE().filter(x=>ids[x.theme]&&x.date>=TODAY()).length,tot=FT().filter(x=>ids[x.theme]).length+FE().filter(x=>ids[x.theme]).length,k=thKids(t.id).length;
+function thCard(t){const ids=thDesc(t.id),n=FT().filter(x=>ids[x.theme]&&!x.done&&x.kind!=="note").length+FE().filter(x=>ids[x.theme]&&x.date>=TODAY()).length,tot=FT().filter(x=>ids[x.theme]).length+FE().filter(x=>ids[x.theme]).length,k=thKidsV(t.id).length;
  return'<div class="tcw"><div role="button" tabindex="0" class="card tc" style="--tc:'+esc(t.color||"#6E7B8B")+'" data-act="themeOpen" data-drag="theme" data-tdrop="'+esc(t.id)+'" data-id="'+esc(t.id)+'"><b>'+esc(t.name)+(t.priv?lk():"")+'</b><small>'+(n?n+" à venir ou à faire":"Rien en cours")+" · "+tot+" au total"+(k?" · "+k+(k>1?" sous-thèmes":" sous-thème"):"")+(t.due?" · échéance "+esc(dueLabel(t.due).toLowerCase()):"")+'</small>'+thBody(t)+'</div>'+thAdd(t)+'<button type="button" class="rdel tcdel" data-act="themeDel" data-id="'+esc(t.id)+'" aria-label="Supprimer">'+I("trash")+'</button></div>'}
 export function vThemes(){
  const cur=thm(S.theme);if(cur)return vTheme(cur);
  let h='<div class="head"><div><div class="eyebrow">Regrouper par sujet</div><h1 class="h1">Thèmes</h1></div><button class="btn accent" data-act="newTheme" type="button">'+I("plus")+'Nouveau thème</button></div>';
- const ths=S.themes.filter(t=>!t.parent||!thm(t.parent)).sort(thCmp);
+ const ths=thRootsV();
  if(!ths.length)return h+'<div class="card empty" style="padding:30px">Un thème réunit au même endroit tout ce qui concerne un sujet : tâches, listes, notes et événements. Par exemple « Pharmacie », « Travaux » ou « Projet livre ». Vous pourrez ensuite le découper en sous-thèmes (rendez-vous, fournisseurs…). Créez votre premier thème, puis choisissez-le dans le champ « Thème » de n\'importe quel élément.</div>';
  return h+'<div class="tg">'+ths.map(thCard).join("")+'</div>'}
 function vTheme(th){
- const ids=thDesc(th.id),tk=FT().filter(x=>ids[x.theme]),ev=FE().filter(x=>ids[x.theme]),kids=thKids(th.id);
+ const ids=thDesc(th.id),tk=FT().filter(x=>ids[x.theme]),ev=FE().filter(x=>ids[x.theme]),kids=thKidsV(th.id);
  const todo=tk.filter(x=>!x.done&&x.kind!=="note").sort(cmpTask),notes=tk.filter(x=>!x.done&&x.kind==="note").sort((a,b)=>nk(a)-nk(b));
  const up=ev.filter(x=>x.date>=TODAY()).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
  const par=thm(th.parent);

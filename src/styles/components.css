@@ -526,3 +526,5 @@ html[data-ci="f"] .row.it .chk{border-color:var(--ink)}
 /* Boutons flottants déplaçables (maintenir puis glisser) */
 .fab,.ffab,.cfab{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
 .fabdrag{transform:scale(1.12);box-shadow:0 10px 28px rgba(19,21,26,.35);transition:none!important}
+/* « + » : le doigt ne fait pas défiler la page quand on le déplace */
+@media (max-width:860px){.fab{touch-action:none}}

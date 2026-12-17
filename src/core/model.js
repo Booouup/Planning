@@ -35,3 +35,9 @@ export function nextDue(d,rep){let n=d;for(let i=0;i<800;i++){const x=pd(n);
 
 /* Personnes concernées par un élément : tableau (vide = toute la famille) ; les anciennes tâches gardent un seul prénom en texte */
 export const whoOf=x=>Array.isArray(x&&x.who)?x.who:(x&&x.who?[x.who]:[]);
+
+/* Thèmes visibles selon le choix Tout / Privé / Famille : un thème qui n'est pas dans le choix n'est pas affiché, ni ses sous-thèmes de l'autre visibilité */
+export const thVis=t=>S.scope==="all"||(S.scope==="priv"?!!t.priv:!t.priv);
+export const thKidsV=id=>S.themes.filter(t=>t.parent===id&&t.id!==id&&thVis(t)).sort(thCmp);
+export const thRootsV=()=>S.themes.filter(t=>thVis(t)&&(!t.parent||!thm(t.parent)||!thVis(thm(t.parent)))).sort(thCmp);
+export const thTreeV=()=>{const out=[],seen={};const walk=(t,d)=>{if(seen[t.id]||d>5)return;seen[t.id]=1;out.push({t:t,d:d});thKidsV(t.id).forEach(k=>walk(k,d+1))};thRootsV().forEach(t=>walk(t,0));return out};

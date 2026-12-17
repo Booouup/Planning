@@ -185,6 +185,10 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Bulles** : rond de validation sans coche, juste à côté de l'icône, sans trait de séparation.
 - **Téléphone** : maquette au format Galaxy S24+ ; barre d'onglets défilante ; boutons flottants (+, filtre, couleurs) déplaçables en maintenant « + » (vague), sans passer sur les onglets.
 - **Version 0.3.5** (18 décembre 2026) : regroupe ces changements.
+- **Thèmes et visibilité** : avec « Privé » seuls les thèmes privés s'affichent (menu et cartes), avec « Famille » seuls les thèmes partagés.
+- **Le récap** : la carte « En retard » est toujours affichée (vide : « Rien en retard »).
+- **Bouton « + » du téléphone** : se déplace jusqu'au bord de l'écran et jusqu'au début de la barre d'onglets ; près du haut, le filtre et les couleurs passent en dessous ; le doigt ne fait plus défiler la page pendant le déplacement.
+- **Version 0.3.6** (18 décembre 2026) : ces trois corrections.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
