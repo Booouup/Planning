@@ -176,6 +176,15 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Bulles de la semaine et du mois** : entièrement remplies de leur couleur (fond et contour), comme dans Aujourd'hui et Toutes.
 - **Intensité des couleurs** : Réglages > Affichage > Intensité des couleurs (Douce par défaut, Moyenne, Forte) rend les bulles plus ou moins colorées, partout ; plus le fond est marqué, plus les textes et petits éléments des bulles sont foncés.
 - **Version 0.3.4** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
+- **Types d'événements** : « Événement » est remplacé par Rendez-vous (bleu), Anniversaire (fuchsia, icône cadeau) et Sortie (marron). Les anciens événements deviennent des sorties. Recherche, fiche, saisie rapide et dictée les reconnaissent.
+- **Anniversaires** : répétition annuelle par défaut (29 février : le 28 les années non bissextiles). Nouvel onglet Anniversaires : liste triée par date (le prochain d'abord) ou de A à Z, avec âge et délai. Dans Le récap, « Plus tard » n'affiche que le prochain anniversaire de chacun, dans la durée choisie (Réglages > Affichage : 14, 30 ou 60 jours).
+- **Formulaire de création unifié** : pour tous les types, Titre, Visibilité, Date, Heure de début et de fin, Qui participe (tout le monde sélectionné ; le premier appui sur une personne désélectionne les autres), Étiquette, Thème, Priorité, Répétition (sauf notes), Rappel. Les dates sont vides par défaut. Les boutons Annuler/Enregistrer restent visibles en bas, au-dessus du clavier sur téléphone. Les tâches peuvent concerner plusieurs personnes.
+- **Répétition des événements** : rendez-vous et sorties se répètent ; les occurrences ne se déplacent pas.
+- **Le récap** : « Toutes » est supprimé, « Aujourd'hui » devient « Le récap » (En retard, Aujourd'hui, Plus tard, Sans date, côte à côte). Glisser une bulle d'une carte à l'autre change sa date (Plus tard = demain, Sans date retire la date, jamais vers En retard) ; réorganiser n'est permis que dans Aujourd'hui et Sans date. Bouton « Types » dans En retard (tâches et listes par défaut).
+- **Filtre par type** d'élément (Tâches, Listes, Notes, Rendez-vous, Anniversaires, Sorties).
+- **Bulles** : rond de validation sans coche, juste à côté de l'icône, sans trait de séparation.
+- **Téléphone** : maquette au format Galaxy S24+ ; barre d'onglets défilante ; boutons flottants (+, filtre, couleurs) déplaçables en maintenant « + » (vague), sans passer sur les onglets.
+- **Version 0.3.5** (18 décembre 2026) : regroupe ces changements.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.

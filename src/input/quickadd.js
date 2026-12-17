@@ -11,7 +11,7 @@ import { taskForm } from "../forms/forms.js";
 export const qa=$("#qa");
 $("#mic").innerHTML=I("mic");$("#srch").innerHTML=I("search");
 export function voiceForm(o){const th=thm(o.theme),vis=(th&&th.priv)||o.priv?"priv":undefined;
- if(o.kind==="event")taskForm({kind:"event",title:o.title,date:o.due||TODAY(),time:o.time,list:o.list,theme:o.theme,vis:vis});
+ if(o.kind==="event")taskForm({kind:"event",etype:o.etype,title:o.title,date:o.due||TODAY(),time:o.time,list:o.list,theme:o.theme,vis:vis});
  else taskForm({kind:o.kind,title:o.title,due:o.due,time:o.time,list:o.list,theme:o.theme,prio:o.prio,who:o.who,vis:vis})}
 qa.addEventListener("input",()=>{const o=parseVoice(qa.value);$("#qprev").innerHTML=qa.value.trim()?o.tags.map(t=>'<span class="pill acc">'+esc(t[0])+'</span>').join(""):""});
 qa.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const o=parseVoice(qa.value);if(!o.title)return;

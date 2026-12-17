@@ -1,5 +1,5 @@
 /* Vue Thèmes et sous-thèmes. */
-import { I, TODAY, dueLabel, esc } from "../core/utils.js";
+import { I, TODAY, dueLabel, esc, ETI, etype } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
 import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm } from "../core/model.js";
 import { FE, FT, ccVars, eventRow, listBox, lk, section, taskRow, typeCls } from "./parts.js";
@@ -11,7 +11,7 @@ function thItem(x){
  const ev=!!x.date,note=x.kind==="note",id=esc(x.id),d=ev?x.date:x.due,its=x.items||[],m=[];
  if(x.kind==="list")m.push(its.filter(i=>i.d).length+"/"+its.length);
  if(d)m.push('<span'+(!ev&&!note&&d<TODAY()?' class="lt"':"")+'>'+esc(dueLabel(d))+(x.time?" "+esc(x.time):"")+'</span>');
- return'<li class="k-'+typeCls(x)+'" style="'+ccVars(x)+'"><span class="tcl">'+(ev||note?I(ev?"cal":"note"):'<button type="button" class="chk sm p'+(x.prio||0)+'" data-act="toggleTask" data-id="'+id+'" aria-label="Terminer : '+esc(x.title)+'">'+I("check")+'</button>')+'</span><button type="button" class="tct" data-act="'+(ev?"openEvent":"openTask")+'" data-drag="'+(ev?"event":"task")+'" data-id="'+id+'"><span>'+esc(x.title)+'</span>'+(m.length?'<span class="tcm">'+m.join(" · ")+'</span>':"")+'</button>'+'</li>'}
+ return'<li class="k-'+typeCls(x)+'" style="'+ccVars(x)+'"><span class="tcl">'+(ev||note?I(ev?ETI[etype(x)]:"note"):'<button type="button" class="chk sm p'+(x.prio||0)+'" data-act="toggleTask" data-id="'+id+'" aria-label="Terminer : '+esc(x.title)+'"></button>')+'</span><button type="button" class="tct" data-act="'+(ev?"openEvent":"openTask")+'" data-drag="'+(ev?"event":"task")+'" data-id="'+id+'"><span>'+esc(x.title)+'</span>'+(m.length?'<span class="tcm">'+m.join(" · ")+'</span>':"")+'</button>'+'</li>'}
 function thItems(id,max){
  const tk=FT().filter(x=>x.theme===id&&!x.done),a=tk.filter(x=>x.kind!=="note").sort(cmpTask)
   .concat(FE().filter(x=>x.theme===id&&x.date>=TODAY()).sort((p,q)=>(p.date+(p.time||"")).localeCompare(q.date+(q.time||""))),tk.filter(x=>x.kind==="note").sort((p,q)=>nk(p)-nk(q)));

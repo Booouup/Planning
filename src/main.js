@@ -18,6 +18,7 @@ import { refreshCmts } from "./forms/fields.js";
 import { homeForm } from "./forms/account.js";
 import { savePref } from "./actions/actions.js";
 import { offerMove } from "./actions/account.js";
+import "./ui/fabdrag.js";
 
 /* Démarrage */
 let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();refreshCmts();offerMove()})};

@@ -23,7 +23,7 @@
 .cell .e[data-drag]{cursor:grab}
 body.dnd,body.dnd *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .ghost{position:fixed;z-index:90;pointer-events:none;max-width:260px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--accent);box-shadow:var(--shadow);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.k-task{--c:var(--k-task)}.k-list{--c:var(--k-list)}.k-note{--c:var(--k-note)}.k-event{--c:var(--k-event)}
+.k-task{--c:var(--k-task)}.k-list{--c:var(--k-list)}.k-note{--c:var(--k-note)}.k-event{--c:var(--k-event)}.k-rdv{--c:var(--k-event)}.k-anniv{--c:#D94FA8}.k-sortie{--c:#A9683A}
 .row.it .time{padding-top:2px}
 .sp22{width:22px;flex:none}
 .time .ti{display:inline-grid;color:var(--c)}
@@ -224,7 +224,7 @@ textarea.in{height:76px;padding:10px 12px;resize:vertical}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
  .tabbar{overflow-x:auto}.tabbar button{flex:1 0 62px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink3);padding:6px 0;border-radius:10px}
  .tabbar button[aria-current="page"]{color:var(--accent)}
- .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);z-index:41}
+ .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(184px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);z-index:41}
  .two{grid-template-columns:1fr}
  #plusBtn,.qa kbd{display:none}
  .mx{grid-template-columns:1fr}.mx .ax{display:none}
@@ -410,7 +410,7 @@ html[data-size="l"]{zoom:1.15}
 /* Téléphone : un bouton flottant « Filtre » remplace la barre Étiquette / Pour (le PC ne change pas) */
 .ffab{display:none}
 @media (max-width:860px){
- .ffab{display:grid;place-items:center;position:fixed;right:23px;bottom:calc(140px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);z-index:41}
+ .ffab{display:grid;place-items:center;position:fixed;right:23px;bottom:calc(248px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);z-index:41}
  .ffab[hidden]{display:none!important}
  .ffab[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
  .fwrap{display:none}
@@ -449,7 +449,7 @@ html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
 .fgrp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .cfab{display:none}
 @media (max-width:860px){
- .cfab{display:grid;place-items:center;position:fixed;right:23px;bottom:calc(194px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);z-index:41}
+ .cfab{display:grid;place-items:center;position:fixed;right:23px;bottom:calc(302px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);z-index:41}
  .cfab[hidden]{display:none!important}
  .fbar .fgrp{display:none}
  .fbar>.tabs{flex:1}
@@ -499,3 +499,30 @@ html[data-ci="f"] :is(.row.it,.tci li) .pill{background:color-mix(in srgb,var(--
 html[data-ci="m"] :is(.row.it,.tci li) .ic,html[data-ci="f"] :is(.row.it,.tci li) .ic{color:var(--ink);opacity:1}
 html[data-ci="f"] :is(.row.it,.tci li) .t b{font-weight:700}
 html[data-ci="f"] .row.it .chk{border-color:var(--ink)}
+/* Bulles d'éléments : le rond de validation est centré (verticalement, entre l'icône du type et le nom) et ne porte plus de dessin de coche */
+.row.it>.lead{align-self:center;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.row.it .chk svg,.tci .chk svg{display:none}
+/* Le rond de validation est sur la même ligne que l'icône du type et le nom (première ligne de la bulle) */
+.row.it>.lead{align-self:flex-start;margin-top:0}
+/* Bulles d'éléments : plus de trait entre l'icône du type et le reste de la bulle */
+.row.it .bar2{display:none}
+/* Bulles d'éléments : le rond de validation se place juste à côté de l'icône du type (la zone de l'icône n'est plus élargie) */
+.row.it .time{width:auto;min-width:0;flex:none}
+/* Bulles d'éléments : un peu plus d'espace entre l'icône du type, le rond et le titre */
+.row.it.row.it{gap:12px}
+/* Le récap : la carte où l'on peut lâcher un élément est encadrée */
+.sec.drop{outline:2px dashed var(--accent);outline-offset:6px;border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+/* Sélecteur Le récap / Semaine / Mois : à la taille de ses boutons sur grand écran */
+@media (min-width:601px){.seg.tmode{width:fit-content}}
+.three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+@media (max-width:420px){.three{grid-template-columns:1fr 1fr}.three>:first-child{grid-column:1/-1}}
+/* Fenêtres de saisie : « Annuler / Enregistrer » restent toujours visibles en bas, même en faisant défiler, et au-dessus du clavier du téléphone */
+.modal .acts{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:var(--panel);border-top:1px solid var(--line);z-index:2}
+.scrim{height:var(--vvh,100%);top:var(--vvt,0);bottom:auto}
+@media (max-width:600px){.modal .acts{bottom:-22px}.modal .acts .btn{flex:1;justify-content:center}.modal .acts .sp{display:none}}
+/* Barre d'onglets du téléphone : jamais de lettres qui se chevauchent ; si les onglets ne tiennent pas, on la fait défiler */
+@media (max-width:860px){.tabbar{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabbar::-webkit-scrollbar{display:none}
+ .tabbar button{flex:1 0 auto;min-width:64px;padding:6px 10px;white-space:nowrap;overflow:visible;font-size:11px}}
+/* Boutons flottants déplaçables (maintenir puis glisser) */
+.fab,.ffab,.cfab{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.fabdrag{transform:scale(1.12);box-shadow:0 10px 28px rgba(19,21,26,.35);transition:none!important}

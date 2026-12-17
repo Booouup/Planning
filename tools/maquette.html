@@ -65,7 +65,7 @@ iframe{display:block;width:100%;height:100%;border:0}
   </aside>
 </div>
 <script type="module">
-const TAILLES = { pc: [1280, 800], mobile: [410, 864] };
+const TAILLES = { pc: [1280, 800], mobile: [404, 852] }; // Galaxy S24+ : écran 384 x 832, plus le cadre de 10 px
 const cadre = document.getElementById("cadre"), vue = document.querySelector("iframe"), zone = document.querySelector("main");
 const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
 
@@ -115,6 +115,7 @@ function exemples() {
     events: [
       { id: "e1", title: "Réunion école", date: jour(2), time: "18:00", end: "19:00", place: "École", notes: "", theme: "", remind: "none", who: [], by: "local", at },
       { id: "e2", title: "Dîner chez Mamie", date: jour(0), time: "19:30", end: "", place: "", notes: "", theme: "", remind: "none", who: [], by: "u2", at },
+      ...[["Mamie Josette",-3,1948],["Papi Gérard",5,1946],["Bruno",11,1983],["Léa",19,2014],["Tante Nadine",26,1975],["Oncle Marc",33,1972],["Camille (cousine)",41,1995],["Hugo (cousin)",48,2001],["Sophie, ma sœur",57,1985],["Thomas, mon frère",66,1988],["Maîtresse Julie",74,1990],["Voisine Mme Roche",90,1951],["Karim, copain de Léa",104,2014],["Inès, copine de Léa",118,2013],["Collègue Pauline",132,1992],["Collègue David",150,1987],["Parrain Antoine",180,1970],["Marraine Claire",230,1973],["Ancien voisin Paul",290,1960],["Alice",330,1984]].map(([title, n, an], k) => ({ id: "a" + (k + 1), title, kind: "event", etype: "anniv", date: an + jour(n).slice(4), time: "", end: "", place: "", notes: "", theme: "", remind: "none", who: [], by: "local", at })),
     ],
     habits: [{ id: "h1", name: "Lire 15 minutes", days: tous, who: [], by: "local", at }, { id: "h2", name: "Arroser les plantes", days: tous, who: ["u3"], by: "local", at }],
     checks: [1, 2, 3].map(i => ({ id: `h1_${jour(-i)}_local`, habit: "h1", date: jour(-i), uid: "local" })),
@@ -134,7 +135,7 @@ function barres() {
 let format = "pc";
 function ajuster() {
   let [w, h] = TAILLES[format], e = Math.min(zone.clientWidth / w, zone.clientHeight / h, 1);
-  if (format === "mobile") { e = Math.min(zone.clientWidth / w, zone.clientHeight / 700, 1); h = zone.clientHeight / e; }
+  if (format === "mobile") { e = Math.min(zone.clientWidth / w, zone.clientHeight / h, 1); }
   if (format === "pc") { e = Math.min(zone.clientWidth / 1100, zone.clientHeight / 680, 1); w = zone.clientWidth / e; h = zone.clientHeight / e; }
   cadre.className = format; cadre.style.cssText = `width:${w}px;height:${h}px;transform:translate(-50%,0) scale(${e})`;
   barres();

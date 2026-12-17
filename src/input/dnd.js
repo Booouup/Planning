@@ -1,5 +1,5 @@
 /* Glisser-déposer. */
-import { $, TODAY, addD, fmt } from "../core/utils.js";
+import { $, TODAY, addD, etype, fmt } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm } from "../core/model.js";
 import { Store } from "../store/store.js";
@@ -29,6 +29,13 @@ function dropRow(d,t){
   if(x.id===d.it.id&&dateOf(x)!==date)patch[x.kind==="event"?"date":"due"]=date;
   if(Object.keys(patch).length)W(Store.upd(colOf(x),x.id,patch,x.priv))});
  if(dateOf(d.it)!==date)toast(date?"Déplacé au "+fmt(date,{day:"numeric",month:"long"}):"Déplacé dans « Sans date »")}
+/* Le récap : groupes En retard, Aujourd'hui, Plus tard, Sans date. Déplacements permis d'un groupe à l'autre, jamais vers « En retard ». */
+const gOf=x=>{const d=dateOf(x),t=TODAY();return!d?"none":d<t?"late":d===t?"today":"later"};
+const GOK={late:["today","later"],today:["later"],later:["today","none"],none:["today","later"]};
+function dropGrp(d,g){
+ const it=d.it,t=TODAY(),date=g==="today"?t:g==="later"?addD(t,1):"";
+ W(Store.upd(colOf(it),it.id,it.kind==="event"?{date:date}:{due:date},it.priv));
+ toast(g==="none"?"Date retirée : « Sans date »":"Déplacé dans « "+(g==="today"?"Aujourd'hui":"Plus tard")+" » : "+fmt(date,{day:"numeric",month:"long"}))}
 function dropQuad(d,n){
  const it=d.it;if(it.kind==="event")return;
  const pr=[3,2,1,0][n-1];
@@ -56,6 +63,11 @@ function place(x,y){
   if(DR.s.d.k==="theme"&&id&&(td.classList.contains("subth")||td.classList.contains("tc"))){const r=td.getBoundingClientRect(),f=td.classList.contains("subth")?(y-r.top)/r.height:(x-r.left)/r.width;pos=f<.28?"b":f>.72?"a":"i"}
   td.classList.add(pos==="b"?"ins-b":pos==="a"?"ins-a":"drop");DR.tgt={type:"theme",id:id,pos:pos}}
  else if(DR.s.d.k==="theme"){}
+ else if(el&&S.view==="today"){const it=DR.s.d.it,sc=el.closest(".sec[data-g]"),ev=it.kind==="event";
+  if(sc&&!(ev&&(etype(it)==="anniv"||sc.dataset.g==="none"))){const src=gOf(it),dst=sc.dataset.g;
+   if(dst!==src){if((GOK[src]||[]).indexOf(dst)>=0){sc.classList.add("drop");DR.tgt={type:"grp",g:dst}}}
+   else if(dst==="today"||dst==="none"){const r=el.closest(".row[data-drag]");if(r&&r.dataset.id!==it.id){const col=r.dataset.drag==="event"?"events":"tasks",tg=(col==="events"?S.events:S.tasks).find(z=>z.id===r.dataset.id);
+    if(tg&&canDrop(it,tg)&&dateOf(tg)===dateOf(it)){const b=r.getBoundingClientRect(),after=y>b.top+b.height/2;r.classList.add(after?"ins-a":"ins-b");DR.tgt={type:"row",id:r.dataset.id,col:col,after:after}}}}}}
  else if(el&&S.view==="prio"){const qd=el.closest(".q[data-q]");if(qd){qd.classList.add("drop");DR.tgt={type:"quad",n:+qd.dataset.q}}}
  else if(el&&S.view!=="cats"&&S.view!=="themes"&&S.view!=="more"){const c=el.closest(".cell[data-d],.wkd[data-d]");
   if(c){c.classList.add("drop");DR.tgt={type:"cell",date:c.dataset.d}}
@@ -71,7 +83,7 @@ function endDrag(drop){
  DR.s=null;document.removeEventListener("touchmove",noscroll);if(!s)return;
  if(DR.ghost){DR.ghost.remove();DR.ghost=null}
  document.body.classList.remove("dnd");s.el.classList.remove("dragging");clearMarks();
- if(s.active){dragEnd=Date.now();const t=DR.tgt;DR.tgt=null;if(drop&&t){if(t.type==="cell")dropDate(s.d,t.date);else if(t.type==="row")dropRow(s.d,t);else if(t.type==="quad")dropQuad(s.d,t.n);else if(t.type==="theme")dropTheme(s.d,t.id,t.pos)}}}
+ if(s.active){dragEnd=Date.now();const t=DR.tgt;DR.tgt=null;if(drop&&t){if(t.type==="cell")dropDate(s.d,t.date);else if(t.type==="row")dropRow(s.d,t);else if(t.type==="quad")dropQuad(s.d,t.n);else if(t.type==="grp")dropGrp(s.d,t.g);else if(t.type==="theme")dropTheme(s.d,t.id,t.pos)}}}
 document.addEventListener("click",e=>{if(Date.now()-dragEnd<400){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener("pointerdown",e=>{
  if(e.button>0||document.querySelector(".scrim"))return;

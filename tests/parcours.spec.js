@@ -59,7 +59,7 @@ test.describe("avec des données", () => {
 
   test("événement : créer, puis transformer en tâche", async ({ page }) => {
     await page.locator("#plusBtn").click(); await page.locator(".menu [data-act=newTask]").click();
-    await page.locator("#layer [data-g=kind][data-v=event]").click();
+    await page.locator("#layer [data-g=kind][data-v=event], #layer [data-g=kind][data-v=sortie]").first().click();
     await page.locator("#f-title").fill("Dentiste"); await page.locator("#f-due").fill("2026-06-17");
     await page.locator("#f-time").fill("11:00"); await page.locator("#f-end").fill("11:30"); await page.locator("#f-place").fill("Centre");
     await page.locator("#layer [data-g=who][data-v=u2]").click(); await save(page);

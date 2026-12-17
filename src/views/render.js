@@ -8,6 +8,7 @@ import { vToday } from "./today.js";
 import { vTasks } from "./tasks.js";
 import { vCal } from "./calendar.js";
 import { vHabits } from "./habits.js";
+import { vAnnivs } from "./annivs.js";
 import { vFam } from "./family.js";
 import { eisen, vPrio } from "./priorities.js";
 import { vCats } from "./tags.js";
@@ -15,11 +16,11 @@ import { vThemes } from "./themes.js";
 import { vSettings } from "./settings.js";
 import { moreIsOpen, navCur, navHid, navList, navShown } from "./nav.js";
 
-const VIEWS={today:vToday,tasks:vTasks,cal:vCal,habits:vHabits,fam:vFam,prio:vPrio,cats:vCats,themes:vThemes,settings:vSettings};
+const VIEWS={today:vToday,tasks:vTasks,cal:vCal,habits:vHabits,annivs:vAnnivs,fam:vFam,prio:vPrio,cats:vCats,themes:vThemes,settings:vSettings};
 /* État de la synchronisation, seul, sans redessiner l'écran */
 export function renderSync(){
  const sy=$("#sync"),pq=Store.pending,offl=navigator.onLine===false;sy.className="sync"+(Store.local||offl||pq?" off":"");sy.lastElementChild.textContent=Store.local?"Mode local, non partagé":offl?"Hors ligne"+(pq?" · "+pq+" en attente":""):pq?"Synchronisation… ("+pq+")":"Partagé en direct";}
-export function render(){document.documentElement.dataset.size=pref("size")||"m";document.documentElement.dataset.ci=pref("colorInt")||"d";document.documentElement.dataset.cc=pref("colorCode")||"type";document.documentElement.dataset.dayview=pref("dayView")||"popup";
+export function render(){if(S.view==="tasks")S.view="today";document.documentElement.dataset.size=pref("size")||"m";document.documentElement.dataset.ci=pref("colorInt")||"d";document.documentElement.dataset.cc=pref("colorCode")||"type";document.documentElement.dataset.dayview=pref("dayView")||"popup";
  const hi=eisen()[1].length;
  const cnt=T().filter(x=>!x.done&&x.due&&x.due<=TODAY()).length;
  $("#nav").innerHTML=navShown().map(n=>'<button type="button" data-act="'+(n[0]==="more"?"moreToggle":"nav")+'" data-v="'+n[0]+'"'+(n[0]==="themes"?' data-tdrop=""':"")+(navCur(n[0])&&!(n[0]==="themes"&&S.theme)?' aria-current="page"':"")+'>'+I(n[2])+n[1]+(n[0]==="tasks"&&cnt?'<span class="n">'+cnt+'</span>':"")+(n[0]==="prio"&&hi?'<span class="n">'+hi+'</span>':"")+'</button>'+(n[0]==="more"&&moreIsOpen()?navList().filter(x=>navHid().indexOf(x[0])>=0).map(x=>'<button type="button" class="subth" style="padding-left:40px" data-act="nav" data-v="'+x[0]+'"'+(S.view===x[0]?' aria-current="page"':"")+'>'+esc(x[1])+'</button>').join(""):"")+(n[0]==="themes"?thTree().map(o=>'<button type="button" class="subth" style="padding-left:'+(40+14*o.d)+'px" data-tdrop="'+esc(o.t.id)+'" data-drag="theme" data-id="'+esc(o.t.id)+'" data-act="themeOpen" data-id="'+esc(o.t.id)+'"'+(S.view==="themes"&&S.theme===o.t.id?' aria-current="page"':"")+'><span class="tdot" style="background:'+esc(o.t.color||"#6E7B8B")+'"></span>'+esc(o.t.name)+'</button>').join(""):"")).join("");

@@ -13,7 +13,7 @@ import { addMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
-import { dayItems, listBox, rowFor } from "../views/parts.js";
+import { LATE_T, dayItems, lateTypes, listBox, rowFor } from "../views/parts.js";
 import { holLine } from "../views/calendar.js";
 import { closeModal, cmtRow, itemRow, modal, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
@@ -94,6 +94,13 @@ export const A={
   if(!el.dataset.armed){const c=themeCount(id),orig=el.innerHTML;el.dataset.armed="1";el.classList.add("armed");el.innerHTML=I("trash")+"Tout supprimer"+(c?" ("+c+") ":" ")+"?";setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove("armed");el.innerHTML=orig}},3000);return}
   themeCascade(id)},
  catSel(el){S.cat=el.dataset.v;render()},
+ whoPick(el){const c=el.closest("[data-who]");if(!c)return;const bs=[...c.querySelectorAll("button")];
+  if(c.dataset.all==="1"){c.dataset.all="0";bs.forEach(b=>b.setAttribute("aria-pressed",String(b===el)));return}
+  el.setAttribute("aria-pressed",String(el.getAttribute("aria-pressed")!=="true"));
+  if(!bs.some(b=>b.getAttribute("aria-pressed")==="true")){c.dataset.all="1";bs.forEach(b=>b.setAttribute("aria-pressed","true"))}},
+ lateMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=lateTypes();d.className="menu card";d.setAttribute("role","menu");d.style.cssText="left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
+  d.innerHTML='<div class="eyebrow" style="padding:8px 12px 2px">Afficher dans « En retard »</div>'+LATE_T.map(o=>'<button type="button" role="menuitemcheckbox" aria-checked="'+(cur.indexOf(o[0])>=0)+'" data-act="lateType" data-v="'+o[0]+'">'+(cur.indexOf(o[0])>=0?"✓ ":"　")+o[1]+'</button>').join("");document.body.appendChild(d)},
+ lateType(el){const v=el.dataset.v,c=lateTypes(),n=c.indexOf(v)>=0?c.filter(x=>x!==v):c.concat(v);savePref("lateTypes",n)},
  ccMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=pref("colorCode")||"type",mob=el.classList.contains("cfab");d.className="menu card";d.setAttribute("role","menu");d.style.cssText=mob?"right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px":"left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
   d.innerHTML=[["type","Types d'éléments"],["prio","Priorités"],["theme","Thèmes"]].map(o=>'<button type="button" role="menuitem" data-act="ccSet" data-v="'+o[0]+'">'+I("palette")+'Code couleurs : '+o[1]+(cur===o[0]?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
  ccSet(el){savePref("colorCode",el.dataset.v)},
@@ -104,6 +111,9 @@ export const A={
   const f=S.f;d.innerHTML=el.dataset.v==="list"?'<button type="button" role="menuitem" data-act="fList" data-v="all">Toutes'+(f.list==="all"?" ✓":"")+'</button>'+S.lists.map(l=>'<button type="button" role="menuitem" data-act="fList" data-v="'+esc(l.id)+'">'+esc(l.name)+(f.list===l.id?" ✓":"")+'</button>').join(""):'<button type="button" role="menuitem" data-act="fWho" data-v="all">Tout le monde'+(f.who==="all"?" ✓":"")+'</button>'+S.members.map(m=>'<button type="button" role="menuitem" data-act="fWho" data-v="'+esc(m.id)+'">'+esc(m.name)+(f.who===m.id?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
  fOpen(el){S.fo=S.fo===el.dataset.v?"":el.dataset.v;render()},
  fList(el){S.f.list=el.dataset.v;S.fo="";render()},
+ annivSort(el){savePref("annivSort",el.dataset.v)},
+ newAnniv(){taskForm({kind:"event",etype:"anniv"})},
+ fType(el){S.f.type=el.dataset.v;S.fo="";render()},
  fWho(el){S.f.who=el.dataset.v;S.fo="";render()},
  fDone(){savePref("showDone",!pref("showDone"))},
  async deskAuto(){try{await setAuto(!Desk.auto)}catch(e){toast("Réglage impossible sur cet ordinateur.")}render()},

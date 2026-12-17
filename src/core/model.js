@@ -32,3 +32,6 @@ export function nextDue(d,rep){let n=d;for(let i=0;i<800;i++){const x=pd(n);
  else if(rep==="weekdays"){do{x.setDate(x.getDate()+1)}while(x.getDay()===0||x.getDay()===6)}
  else if(rep==="yearly")x.setFullYear(x.getFullYear()+1);else x.setMonth(x.getMonth()+1);
  n=ymd(x);if(n>TODAY())break}return n}
+
+/* Personnes concernées par un élément : tableau (vide = toute la famille) ; les anciennes tâches gardent un seul prénom en texte */
+export const whoOf=x=>Array.isArray(x&&x.who)?x.who:(x&&x.who?[x.who]:[]);

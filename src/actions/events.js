@@ -14,7 +14,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest&&e.target.closest("[data-g=vis],[data-g=kind]"))setTimeout(()=>{applyVis();applyKind()},0);
  const old=document.querySelector(".menu"),el=e.target.closest("[data-act]");
  if(old&&!(el&&el.closest(".menu")))old.remove();
- if(!el)return;if((el.dataset.act==="menu"||el.dataset.act==="listMenu"||el.dataset.act==="themesMenu"||el.dataset.act==="themesTab"||el.dataset.act==="ccMenu"||el.dataset.act==="filterMenu"||el.dataset.act==="moreMenu")&&old)return;
+ if(!el)return;if((el.dataset.act==="menu"||el.dataset.act==="listMenu"||el.dataset.act==="themesMenu"||el.dataset.act==="themesTab"||el.dataset.act==="ccMenu"||el.dataset.act==="lateMenu"||el.dataset.act==="filterMenu"||el.dataset.act==="moreMenu")&&old)return;
  if(old&&el.dataset.act==="thAdd"&&old.dataset.th===el.dataset.theme)return;
  if(A[el.dataset.act])A[el.dataset.act](el,e);
  if(el.closest(".menu")&&document.querySelector(".menu"))document.querySelector(".menu").remove()});
