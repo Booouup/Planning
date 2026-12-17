@@ -189,6 +189,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Le récap** : la carte « En retard » est toujours affichée (vide : « Rien en retard »).
 - **Bouton « + » du téléphone** : se déplace jusqu'au bord de l'écran et jusqu'au début de la barre d'onglets ; près du haut, le filtre et les couleurs passent en dessous ; le doigt ne fait plus défiler la page pendant le déplacement.
 - **Version 0.3.6** (18 décembre 2026) : ces trois corrections.
+- **Visibilité par défaut** : à la création (éléments, habitudes, thèmes, sous-thèmes, saisie rapide), elle suit le choix affiché : Tout → Famille, Privé → Privé, Famille → Famille. Exception : « Nouvel anniversaire » propose toujours Famille.
+- **Version 0.3.7** (18 décembre 2026) : visibilité par défaut.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.

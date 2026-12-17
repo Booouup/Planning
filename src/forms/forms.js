@@ -41,7 +41,7 @@ export function themeForm(t){keep(t);
  fld("f-parent","Placé dans",sel("f-parent",[["","Aucun (thème principal)"]].concat(thTree().filter(o=>!ex[o.t.id]).map(o=>[o.t.id,thLabel(o)])),t.parent||""))+
  fld("","Couleur",'<div class="opts">'+COLORS.map(c=>'<button type="button" class="sw" style="--c:'+c+'" data-act="pick" data-g="tcol" data-v="'+c+'" aria-label="Couleur" aria-pressed="'+(col===c)+'"></button>').join("")+'</div>')+
  fld("f-tdue","Échéance (facultatif)",'<input class="in" type="date" id="f-tdue" value="'+esc(t.due||"")+'">')+
- fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Privé",I("lock")]],t.id?(t.priv?"priv":"shared"):(pt?(pt.priv?"priv":"shared"):"priv")))+
+ fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Privé",I("lock")]],t.id?(t.priv?"priv":"shared"):(pt&&pt.priv?"priv":S.qv)))+
  '<p class="sub" style="margin:-4px 0 0">Un thème privé n\'est visible que par vous, ainsi que les éléments qui lui sont rattachés.</p>'+acts("themes",t.id,"saveTheme",t.priv))}
 export function profileForm(first){
  const m=memb(S.uid)||(Cloud.ready&&localMember())||{};

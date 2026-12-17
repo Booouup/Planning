@@ -72,7 +72,7 @@ export const A={
   modal('<h3>Supprimer l\'étiquette ?</h3><p class="sub" style="margin:0">« '+esc(l.name)+' » sera retirée pour toute la famille. '+(n?(n>1?"Les "+n+" tâches qu'elle contient sont conservées":"La tâche qu'elle contient est conservée")+", sans étiquette.":"Elle ne contient aucune tâche.")+'</p><div class="acts"><button class="btn" type="button" data-act="closeModal">Annuler</button><button class="btn danger" type="button" data-act="del" data-k="lists" data-p="0" data-armed="1" data-id="'+esc(l.id)+'">Supprimer</button></div>')},
  toggleHabit(el){const h=el.dataset.id,d=el.dataset.d,hb=S.habits.find(x=>x.id===h),pv=!!(hb&&hb.priv),cid=[h,d,S.uid].join("_");
   if(checked(h,d,S.uid))W(Store.del("checks",cid,pv));else put("checks",cid,{habit:h,date:d,uid:S.uid},pv)},
- scope(el){S.scope=el.dataset.v;if(S.scope!=="all")S.qv=S.scope;render()},
+ scope(el){S.scope=el.dataset.v;S.qv=S.scope==="priv"?"priv":"shared";render()},
  qvis(){S.qv=S.qv==="priv"?"shared":"priv";render()},
  async install(){if(installState()!=="guide"){await askInstall();return}
   modal('<h3>Installer Planning</h3><p class="sub" style="margin:0">Sur iPhone et iPad, l\'installation se fait depuis Safari :</p><p class="sub" style="margin:0">1. Touchez le bouton Partager de Safari.<br>2. Choisissez « Sur l\'écran d\'accueil ».<br>3. Touchez « Ajouter ».</p><div class="acts"><button class="btn primary" type="button" data-act="closeModal">J\'ai compris</button></div>')},
@@ -112,7 +112,7 @@ export const A={
  fOpen(el){S.fo=S.fo===el.dataset.v?"":el.dataset.v;render()},
  fList(el){S.f.list=el.dataset.v;S.fo="";render()},
  annivSort(el){savePref("annivSort",el.dataset.v)},
- newAnniv(){taskForm({kind:"event",etype:"anniv"})},
+ newAnniv(){taskForm({kind:"event",etype:"anniv",vis:"shared"})},
  fType(el){S.f.type=el.dataset.v;S.fo="";render()},
  fWho(el){S.f.who=el.dataset.v;S.fo="";render()},
  fDone(){savePref("showDone",!pref("showDone"))},
