@@ -480,3 +480,8 @@ html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
 @media (max-width:860px){.cell .dr{gap:0}}
 /* Semaine : chaque bulle tient sur une seule ligne, « heure (s'il y en a une) puis nom », coupée par … si trop longue */
 .wkd .e,.wk .wkd .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;hyphens:none;overflow-wrap:normal;word-break:normal}
+/* Semaine et Mois : les bulles sont entièrement remplies de leur couleur, comme dans Aujourd'hui et Toutes */
+.wkd .e,.cell .e,.cell .e.tk,.wkd .e.tk{background:color-mix(in srgb,var(--c,var(--accent)) 15%,var(--panel2));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 38%,var(--line));border-radius:8px;color:var(--ink);padding-left:6px}
+.wkd .e:hover,.cell .e:hover{background:color-mix(in srgb,var(--c,var(--accent)) 22%,var(--panel))}
+.wkd .e.dn,.cell .e.dn{background:var(--panel2);border-color:var(--line)}
+@media (max-width:860px){.wkd .e,.cell .e,.cell .e.tk{border-radius:5px;padding-left:3px}}

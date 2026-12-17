@@ -173,7 +173,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Semaine et Mois sur téléphone** : comme sur PC, avec les bulles et leur texte (une seule ligne, « heure puis nom », coupée par … si trop longue) ; plus de simples nombres.
 - **Jours fériés** : seul le nom du jour, en rouge, juste sous la date (mois, semaine, liste du jour, Aujourd'hui), avant les éléments.
 - **Priorité simple** : elle se choisit à la création, se modifie dans la fiche, et ne dépend jamais de la date d'échéance. Le code couleurs « Priorités » suit ce choix.
-- **Version 0.3.2** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
+- **Bulles de la semaine et du mois** : entièrement remplies de leur couleur (fond et contour), comme dans Aujourd'hui et Toutes.
+- **Version 0.3.3** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
