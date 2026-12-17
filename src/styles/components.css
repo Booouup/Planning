@@ -424,21 +424,21 @@ html[data-size="l"]{zoom:1.15}
 .opts [data-g="prio"][aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:#fff;box-shadow:none}
 .opts [data-g="prio"][data-v="1"][aria-pressed="true"]{color:#5A4A12}
 /* Aujourd'hui et Toutes : la bulle est teintée selon son type, comme dans le calendrier (tâche verte, note orange, liste violette, événement bleu) */
-.tcols .row.it{background:color-mix(in srgb,var(--c) 15%,var(--panel2));border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
-.tcols .row.it:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel))}
+.tcols .row.it{background:color-mix(in srgb,var(--c) var(--ci-bg),var(--panel2));border-color:color-mix(in srgb,var(--c) var(--ci-bd),var(--line))}
+.tcols .row.it:hover{background:color-mix(in srgb,var(--c) var(--ci-hv),var(--panel))}
 .tcols .row.it.done{background:var(--panel2);border-color:var(--line)}
 /* Semaine et Mois : toutes les bulles suivent le code couleur du type (tâche verte, note orange, liste violette, événement bleu) */
-.wk~.sec .row.it,.split:has(.cal) .row.it,.dayw .row.it{background:color-mix(in srgb,var(--c) 15%,var(--panel2));border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
-.wk~.sec .row.it:hover,.split:has(.cal) .row.it:hover,.dayw .row.it:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel))}
+.wk~.sec .row.it,.split:has(.cal) .row.it,.dayw .row.it{background:color-mix(in srgb,var(--c) var(--ci-bg),var(--panel2));border-color:color-mix(in srgb,var(--c) var(--ci-bd),var(--line))}
+.wk~.sec .row.it:hover,.split:has(.cal) .row.it:hover,.dayw .row.it:hover{background:color-mix(in srgb,var(--c) var(--ci-hv),var(--panel))}
 .wk~.sec .row.it.done,.split:has(.cal) .row.it.done,.dayw .row.it.done{background:var(--panel2);border-color:var(--line)}
 .cell .e.tk,.wkd .e.tk{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent);border-left:0;padding-left:6px;color:var(--ink)}
 /* Code couleur partout : toutes les bulles d'éléments (tâche verte, note orange, liste violette, événement bleu), quel que soit l'onglet */
-.row.it.row.it,.tci li{background:color-mix(in srgb,var(--c) 15%,var(--panel2));border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
-.row.it.row.it:hover,.tci li:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel))}
+.row.it.row.it,.tci li{background:color-mix(in srgb,var(--c) var(--ci-bg),var(--panel2));border-color:color-mix(in srgb,var(--c) var(--ci-bd),var(--line))}
+.row.it.row.it:hover,.tci li:hover{background:color-mix(in srgb,var(--c) var(--ci-hv),var(--panel))}
 .row.it.row.it.done{background:var(--panel2);border-color:var(--line)}
 /* Cartes de thèmes et sous-thèmes : les bulles d'éléments suivent aussi le code couleur (la ligne « + n autres » reste neutre) */
-.tci li[class*="k-"],.tcs .tci li[class*="k-"]{background:color-mix(in srgb,var(--c) 15%,var(--panel2));border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
-.tci li[class*="k-"]:hover,.tcs .tci li[class*="k-"]:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel));border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.tci li[class*="k-"],.tcs .tci li[class*="k-"]{background:color-mix(in srgb,var(--c) var(--ci-bg),var(--panel2));border-color:color-mix(in srgb,var(--c) var(--ci-bd),var(--line))}
+.tci li[class*="k-"]:hover,.tcs .tci li[class*="k-"]:hover{background:color-mix(in srgb,var(--c) var(--ci-hv),var(--panel));border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
 .tci li.tcr,.tcs .tci li.tcr{background:none;border:0}
 
 .mx.simple{grid-template-columns:1fr 1fr}
@@ -481,7 +481,21 @@ html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
 /* Semaine : chaque bulle tient sur une seule ligne, « heure (s'il y en a une) puis nom », coupée par … si trop longue */
 .wkd .e,.wk .wkd .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;hyphens:none;overflow-wrap:normal;word-break:normal}
 /* Semaine et Mois : les bulles sont entièrement remplies de leur couleur, comme dans Aujourd'hui et Toutes */
-.wkd .e,.cell .e,.cell .e.tk,.wkd .e.tk{background:color-mix(in srgb,var(--c,var(--accent)) 15%,var(--panel2));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 38%,var(--line));border-radius:8px;color:var(--ink);padding-left:6px}
-.wkd .e:hover,.cell .e:hover{background:color-mix(in srgb,var(--c,var(--accent)) 22%,var(--panel))}
+.wkd .e,.cell .e,.cell .e.tk,.wkd .e.tk{background:color-mix(in srgb,var(--c,var(--accent)) var(--ci-bg),var(--panel2));border:1px solid color-mix(in srgb,var(--c,var(--accent)) var(--ci-bd),var(--line));border-radius:8px;color:var(--ink);padding-left:6px}
+.wkd .e:hover,.cell .e:hover{background:color-mix(in srgb,var(--c,var(--accent)) var(--ci-hv),var(--panel))}
 .wkd .e.dn,.cell .e.dn{background:var(--panel2);border-color:var(--line)}
 @media (max-width:860px){.wkd .e,.cell .e,.cell .e.tk{border-radius:5px;padding-left:3px}}
+/* Intensité des couleurs des bulles (réglage « Intensité des couleurs ») */
+html{--ci-bg:15%;--ci-bd:38%;--ci-hv:22%}
+html[data-ci="m"]{--ci-bg:32%;--ci-bd:55%;--ci-hv:42%}
+html[data-ci="f"]{--ci-bg:55%;--ci-bd:75%;--ci-hv:65%}
+/* Intensité des couleurs : plus le fond est marqué, plus les textes et petits éléments des bulles sont foncés et nets */
+html[data-ci="m"] :is(.row.it,.tci li,.wkd .e,.cell .e){--ink2:var(--ink);--ink3:color-mix(in srgb,var(--ink) 85%,transparent)}
+html[data-ci="f"] :is(.row.it,.tci li,.wkd .e,.cell .e){--ink2:var(--ink);--ink3:var(--ink);font-weight:500}
+html[data-ci="m"] :is(.row.it,.tci li) :is(.pill,.tag,.lt,.ti,.time,small){color:var(--ink)}
+html[data-ci="f"] :is(.row.it,.tci li) :is(.pill,.tag,.lt,.ti,.time,small){color:var(--ink);font-weight:600}
+html[data-ci="m"] :is(.row.it,.tci li) .pill{background:color-mix(in srgb,var(--panel) 65%,transparent);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+html[data-ci="f"] :is(.row.it,.tci li) .pill{background:color-mix(in srgb,var(--panel) 85%,transparent);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+html[data-ci="m"] :is(.row.it,.tci li) .ic,html[data-ci="f"] :is(.row.it,.tci li) .ic{color:var(--ink);opacity:1}
+html[data-ci="f"] :is(.row.it,.tci li) .t b{font-weight:700}
+html[data-ci="f"] .row.it .chk{border-color:var(--ink)}
