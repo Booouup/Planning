@@ -31,11 +31,8 @@ function dropRow(d,t){
  if(dateOf(d.it)!==date)toast(date?"Déplacé au "+fmt(date,{day:"numeric",month:"long"}):"Déplacé dans « Sans date »")}
 function dropQuad(d,n){
  const it=d.it;if(it.kind==="event")return;
- const lim=addD(TODAY(),Number(pref("urgentDays"))),imp=n<=2,urg=n===1||n===3,p={};
- const pr=[3,2,1,0][n-1];if((it.prio||0)!==pr)p.prio=pr;
- if(urg&&!(it.due&&it.due<=lim))p.due=TODAY();
- if(!urg&&it.due&&it.due<=lim)p.due=addD(lim,1);
- if(Object.keys(p).length){W(Store.upd("tasks",it.id,p,it.priv));toast("Déplacé vers « "+["Urgent et important","Important mais pas urgent","Urgent mais pas important","Ni urgent ni important"][n-1]+" »")}}
+ const pr=[3,2,1,0][n-1];
+ if((it.prio||0)!==pr){W(Store.upd("tasks",it.id,{prio:pr},it.priv));toast("Priorité : "+["haute","moyenne","basse","aucune"][n-1])}}
 function okTheme(d,id){if(d.k==="theme"){const o=d.it;return id!==o.id&&!thDesc(o.id)[id]}return true}
 function dropTheme(d,id,pos){
  const it=d.it;

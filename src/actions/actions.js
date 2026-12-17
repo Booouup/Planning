@@ -14,6 +14,7 @@ import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
 import { dayItems, listBox, rowFor } from "../views/parts.js";
+import { holLine } from "../views/calendar.js";
 import { closeModal, cmtRow, itemRow, modal, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
 import { viewItem } from "../forms/view.js";
@@ -36,7 +37,7 @@ function srGo(it,ev){const d=ev?it.date:it.due;
  S.found=it.id;render();srFlash(it.id)}
 /* Téléphone, semaine : les éléments du jour s'affichent dans une fenêtre, seulement quand on appuie sur le jour */
 function dayModal(){const it=dayItems(S.sel);
- modal('<div class="dayw"><h3>'+esc(cap(fmt(S.sel,{weekday:"long",day:"numeric",month:"long"})))+'</h3><div style="margin:10px 0 12px"><button class="btn sm" data-act="newTask" data-d="'+S.sel+'" type="button">'+I("plus")+'Ajouter à cette date</button></div>'+(it.length?listBox(it.map(rowFor).join("")):'<div class="card empty">Journée libre.</div>')+'<div class="acts"><button class="btn" data-act="closeModal" type="button">Fermer</button></div></div>')}
+ modal('<div class="dayw"><h3>'+esc(cap(fmt(S.sel,{weekday:"long",day:"numeric",month:"long"})))+'</h3>'+holLine(S.sel)+'<div style="margin:10px 0 12px"><button class="btn sm" data-act="newTask" data-d="'+S.sel+'" type="button">'+I("plus")+'Ajouter à cette date</button></div>'+(it.length?listBox(it.map(rowFor).join("")):'<div class="card empty">Journée libre.</div>')+'<div class="acts"><button class="btn" data-act="closeModal" type="button">Fermer</button></div></div>')}
 const overDay=()=>{if(document.querySelector("#layer .dayw"))$("#layer").dataset.stack="1"};
 export const A={
  nav(el){S.view=el.dataset.v;if(S.moreOpen===false&&navHid().indexOf(S.view)>=0)S.moreOpen=null;if(S.view==="themes")S.theme=null;$("#scroll").scrollTop=0;render()},

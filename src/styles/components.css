@@ -219,7 +219,7 @@ textarea.in{height:76px;padding:10px 12px;resize:vertical}
  .h1{font-size:36px}
  .g3{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:30px}
  .split{grid-template-columns:1fr}
- .cell{min-height:58px;padding:4px}.cell .e{display:none}.cell .tk{display:none}
+ .cell{min-height:58px;padding:4px}
  .cell .mini{display:flex;gap:2px;flex-wrap:wrap}.cell .mini i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--accent))}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
  .tabbar{overflow-x:auto}.tabbar button{flex:1 0 62px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink3);padding:6px 0;border-radius:10px}
@@ -369,20 +369,24 @@ html[data-size="l"]{zoom:1.15}
  .wk>.wkd{padding:5px 2px;gap:3px;border-radius:9px;min-height:120px;min-width:0}
  .wkd .wh{flex-direction:column;align-items:center;gap:0;font-size:10px;text-align:center}
  .wkd .wh b{font-size:14px}
- .wkd .e,.wkd .wadd{display:none}
- .wkd{padding:0}.wk>.wkd{min-height:0}
- .wkd .wh{padding:8px 2px 10px;height:100%;justify-content:flex-start;gap:6px}
- .wkd .wn{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--soft);color:var(--ink);font:600 12px var(--body);font-style:normal}
- .wkd .wn:empty{background:none}
+ .wkd .wadd{display:none}
+ .wk>.wkd{min-height:150px;padding:5px 2px}
+ .wkd .wh{padding:0 0 4px;justify-content:flex-start;gap:2px}
+ .wkd .wn{display:none}
+ /* Les bulles gardent leur texte à l'intérieur : retour à la ligne, coupure des longs mots, 4 lignes au plus */
+ .wkd .e{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;font-size:9.5px;line-height:1.2;padding:3px 3px;border-radius:5px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;hyphens:auto;white-space:normal;min-width:0;max-width:100%}
 }
 
 
 @media (max-width:860px){
  /* Mois sur téléphone : seulement le nombre d'éléments par jour, le détail s'affiche en dessous au clic */
- .split:has(.cal) .cell{min-height:54px;align-items:center;gap:4px}
- .cell .mini,.cell .more{display:none}
- .cell .cn{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--soft);color:var(--ink);font:600 12px var(--body);font-style:normal}
- .cell .cn:empty{background:none}
+ .split:has(.cal) .cell{min-height:84px;align-items:stretch;gap:2px;padding:3px 2px}
+ .cell .mini,.cell .cn{display:none}
+ .cell .more{display:block;font-size:9px;padding-left:2px}
+ /* Les bulles gardent leur texte à l'intérieur de la case : une ligne, coupée par … */
+ .split:has(.cal) .cell .e{display:block;font-size:9.5px;line-height:1.2;padding:1px 3px;border-radius:4px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .split:has(.cal) .cell .tk{display:block}
+ .split:has(.cal) .cell .d{align-self:flex-start}
 }
 
 @media (max-width:860px){html[data-dayview="popup"] .split:has(.cal)>div:last-child{display:none}}
@@ -436,8 +440,9 @@ html[data-size="l"]{zoom:1.15}
 .tci li[class*="k-"],.tcs .tci li[class*="k-"]{background:color-mix(in srgb,var(--c) 15%,var(--panel2));border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
 .tci li[class*="k-"]:hover,.tcs .tci li[class*="k-"]:hover{background:color-mix(in srgb,var(--c) 22%,var(--panel));border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
 .tci li.tcr,.tcs .tci li.tcr{background:none;border:0}
-/* Priorités sur téléphone : urgent et important, urgent mais pas important, important mais pas urgent, ni urgent ni important */
-@media (max-width:860px){.mx .q[data-q="1"]{order:1}.mx .q[data-q="3"]{order:2}.mx .q[data-q="2"]{order:3}.mx .q[data-q="4"]{order:4}}
+
+.mx.simple{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.mx.simple{grid-template-columns:1fr}}
 /* Code couleurs des bulles : « Types » (par défaut) garde la couleur du type ; « Priorités » et « Thèmes » reprennent la couleur portée par chaque bulle */
 html[data-cc="prio"] [style*="--cq"]{--c:var(--cq)}
 html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
@@ -456,3 +461,22 @@ html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
 .wkd.fer{background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
 .wkd>.hol{padding:0 4px 4px;text-align:center;white-space:normal}
 @media (max-width:860px){.cell .hol{display:none}.wkd>.hol{font-size:9px;padding:0 1px 3px}}
+/* Jours fériés : « Férié · Nom » à côté de la date */
+.cell .dr{display:flex;align-items:center;gap:5px;min-width:0}
+.cell .dr .hol{min-width:0}
+.hol b{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.92em}
+.hol.hold{display:inline-block;font:600 15px var(--body);letter-spacing:0;vertical-align:middle;margin-left:6px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);max-width:100%;white-space:normal}
+@media (max-width:860px){.cell .hol{display:block!important}.cell .hol .hn{display:none}.wkd>.hol .hn{display:none}}
+@media (max-width:860px){.cell .hol{font-size:8px}.cell .dr{gap:2px}}
+/* Jours fériés : seulement le nom, en rouge, avant les éléments */
+.hol{color:#D64545}
+.hol.hold{background:color-mix(in srgb,#D64545 12%,transparent)}
+.cell.fer,.wkd.fer{background:color-mix(in srgb,#D64545 6%,var(--panel))}
+@media (max-width:860px){.cell .hol{font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkd>.hol{white-space:normal;overflow-wrap:anywhere}}
+.holl{display:block;font-size:15px;font-weight:700;margin:6px 0 8px;white-space:normal}
+/* Nom du jour férié juste sous la date */
+.cell .dr{flex-direction:column;align-items:flex-start;gap:0}
+.hol.hold{display:block;width:max-content;max-width:100%;margin:8px 0 0}
+@media (max-width:860px){.cell .dr{gap:0}}
+/* Semaine : chaque bulle tient sur une seule ligne, « heure (s'il y en a une) puis nom », coupée par … si trop longue */
+.wkd .e,.wk .wkd .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;hyphens:none;overflow-wrap:normal;word-break:normal}

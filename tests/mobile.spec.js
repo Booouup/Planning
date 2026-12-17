@@ -59,10 +59,10 @@ test("la couleur choisie reste visible", async ({ page }) => {
   }
 });
 
-test("priorités : noms de la matrice d'Eisenhower", async ({ page }) => {
+test("priorités : une case par niveau de priorité", async ({ page }) => {
   await prepare(page); await page.goto("/"); await go(page, "prio");
-  await expect(page.locator("#view .q header b")).toHaveText(["Urgent et important", "Important mais pas urgent", "Urgent mais pas important", "Ni urgent ni important"]);
-  await expect(page.locator("#view .q header small")).toHaveText(["Faire", "Planifier", "Déléguer", "Éliminer"]);
+  await expect(page.locator("#view .q header b")).toHaveText(["Haute", "Moyenne", "Basse", "Aucune"]);
+  await expect(page.locator("#view .q header small")).toHaveText(["Priorité haute", "Priorité moyenne", "Priorité basse", "Sans priorité"]);
 });
 
 test("le bouton flottant ajoute tâche, habitude et thème", async ({ page }) => {

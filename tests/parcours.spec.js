@@ -87,13 +87,14 @@ test.describe("avec des données", () => {
     expect(m).toHaveLength(1); expect(m[0]).toContain("À faire : Appeler le plombier dans");
   });
 
-  test("matrice d'Eisenhower : glisser d'une case à l'autre", async ({ page }) => {
+  test("priorités : glisser d'une case à l'autre change la priorité", async ({ page }) => {
+    test.skip(test.info().project.name === "origine", "La version d'origine garde la matrice d'Eisenhower");
     await go(page, "prio");
     await expect(page.locator('[data-q="1"]')).toContainText("Appeler le plombier");
-    await drag(page, row(page, "t4"), page.locator('[data-q="1"] header'));
-    expect(await one(page, "tasks", "t4")).toMatchObject({ prio: 3, due: "2026-06-17" });
+    await drag(page, row(page, "t4"), page.locator('[data-q="4"] header'));
+    expect(await one(page, "tasks", "t4")).toMatchObject({ prio: 0 });
     await drag(page, row(page, "t1"), page.locator('[data-q="2"] header'));
-    expect(await one(page, "tasks", "t1")).toMatchObject({ prio: 2, due: "2026-06-20" });
+    expect(await one(page, "tasks", "t1")).toMatchObject({ prio: 2 });
   });
 
   test("réordonner les tâches", async ({ page }) => {
@@ -227,10 +228,6 @@ test.describe("avec des données", () => {
     await b.click(); await expect(html).toHaveAttribute("data-theme", "light");
   });
 
-  test("réglages : seuils de la matrice", async ({ page }) => {
-    await page.locator("#setBtn").click(); await page.locator("[data-pref=impMin]").selectOption("3"); await page.locator("[data-pref=urgentDays]").selectOption("0");
-    await go(page, "prio"); await expect(page.locator('[data-q="3"]')).toContainText("Payer la cantine"); await expect(page.locator('[data-q="4"]')).toContainText("Cadeau surprise");
-  });
 });
 
 test("dictée vocale (micro simulé)", async ({ page }) => {

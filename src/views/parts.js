@@ -1,5 +1,5 @@
 /* Morceaux communs aux vues : lignes, sections, filtres. */
-import { I, REP, TODAY, addD, dueLabel, esc } from "../core/utils.js";
+import { I, REP, TODAY, dueLabel, esc } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
 import { av, avs, checked, dkey, listName, streak, thPill, thm } from "../core/model.js";
 
@@ -20,8 +20,9 @@ export const FT=()=>T().filter(okF);
 export const FE=()=>E().filter(e=>S.f.list==="all"&&(S.f.who==="all"||!e.who||!e.who.length||e.who.indexOf(S.f.who)>=0));
 export const T=()=>S.tasks.filter(vis),E=()=>S.events.filter(vis),H=()=>S.habits.filter(vis);
 export const lk=()=>'<span class="pill">'+I("lock")+'Privé</span>';
-/* Code couleurs des bulles : chaque bulle porte sa couleur de priorité (--cq, cadrans de la matrice) et de thème (--ct) ; le CSS choisit laquelle utiliser selon le réglage « colorCode » */
-export const ccVars=x=>{const imp=(x.prio||0)>=Number(pref("impMin")),d=x.kind==="event"?x.date:x.due,urg=!!d&&d<=addD(TODAY(),Number(pref("urgentDays"))),q=imp?(urg?"#D64545":"#F2D673"):(urg?"#F08A24":"#8A93A0"),th=thm(x.theme);return"--cq:"+q+";--ct:"+((th&&th.color)||"#8A93A0")+";"};
+/* Code couleurs des bulles : chaque bulle porte la couleur de sa priorité (--cq : haute rouge, moyenne orange, basse jaune clair, aucune gris, comme dans le formulaire) et de son thème (--ct) ; le CSS choisit laquelle utiliser selon le réglage « colorCode » */
+const PRC={3:"#D64545",2:"#F08A24",1:"#F2D673",0:"#8A93A0"};
+export const ccVars=x=>{const th=thm(x.theme);return"--cq:"+(PRC[x.prio||0]||PRC[0])+";--ct:"+((th&&th.color)||"#8A93A0")+";"};
 export const typeCls=x=>{const k=x.kind||"task";return k==="event"?"event":k==="list"?"list":k==="note"?"note":"task"};
 const tIcon=k=>I(k==="list"?"listi":k==="note"?"note":"tasks");
 const grip=()=>'<span class="grip" title="Glisser pour déplacer">'+I("grip")+'</span>';

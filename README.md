@@ -136,7 +136,7 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Polices incluses** dans l'application au lieu d'être chargées depuis Google. Le rendu est le même.
 - **Bouton « Liste de courses »** retiré de l'onglet Tâches. Une liste se crée avec « Nouvelle tâche » ou en tapant « liste : courses ».
 - **Téléphone** : les boutons « Nouvelle tâche », « Nouvelle habitude » et « Nouveau thème » du haut sont retirés, car le bouton flottant + les remplace. « Thème » est ajouté à son menu, aussi sur ordinateur.
-- **Priorités** : les quatre cases portent les noms de la matrice d'Eisenhower.
+- **Priorités** : une case par niveau (Haute, Moyenne, Basse, Aucune), sans lien avec la date d'échéance. On change la priorité d'une tâche en la glissant d'une case à l'autre, ou dans sa fiche. Les anciens réglages de la matrice d'Eisenhower (seuils d'importance et d'urgence) sont supprimés.
 - **Thèmes** : le bloc de progression (terminées, à faire, en retard) est retiré. L'échéance du thème, s'il y en a une, s'affiche au-dessus de son titre.
 - **Cartes de thèmes** : elles affichent les éléments en cours ou à venir du thème (6 au maximum), puis chaque sous-thème dans son propre encadré (3 éléments au maximum). Un bouton + permet d'y ajouter directement un élément ou un sous-thème.
 - **Couleurs** : la pastille choisie garde sa couleur au lieu de devenir noire.
@@ -162,15 +162,18 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Toutes en colonnes** (comme Aujourd'hui) : En retard avec Sans date dessous, Aujourd'hui, À venir ; tâches, listes, notes et événements y sont réunis.
 - **Semaine et Mois sur téléphone** : chaque jour n'affiche que le nombre d'éléments. Mois : un appui ouvre une fenêtre du jour (qui se superpose à la fiche d'un élément) ou la liste en bas, au choix dans Réglages > Détail d'un jour du mois sur téléphone. Semaine : la liste du jour s'affiche toujours en bas. On change de semaine ou de mois en glissant le doigt. Titre, mois et boutons tiennent sur une ligne.
 - **Filtres** : boutons Étiquette et Pour (une seule ligne) dans Aujourd'hui, Semaine, Mois, Toutes, Priorités et Thèmes, avec le même filtre partout. Sur téléphone, un bouton rond « Filtre » (icône d'entonnoir) est posé au-dessus du bouton +.
-- **Code couleurs des bulles** : bouton « Couleurs » (PC) ou rond à palette au-dessus du filtre (téléphone), aussi dans Réglages. Trois codes : Types d'éléments (par défaut : tâche verte, note orange, liste violette, événement bleu), Priorités (matrice : rouge urgent et important, orange urgent pas important, jaune clair important pas urgent, gris sinon) et Thèmes (couleur du thème de la bulle). Il s'applique à toutes les bulles, y compris les cartes de thèmes et de sous-thèmes.
+- **Code couleurs des bulles** : bouton « Couleurs » (PC) ou rond à palette au-dessus du filtre (téléphone), aussi dans Réglages. Trois codes : Types d'éléments (par défaut : tâche verte, note orange, liste violette, événement bleu), Priorités (la priorité choisie dans la fiche : haute rouge, moyenne orange, basse jaune clair, aucune gris) et Thèmes (couleur du thème de la bulle). Il s'applique à toutes les bulles, y compris les cartes de thèmes et de sous-thèmes.
 - **Priorité pour tout** : le choix Aucune / Basse / Moyenne / Haute est proposé pour une tâche, une liste, une note et un événement, avec les couleurs rouge, orange, jaune clair et gris.
-- **Priorités sur téléphone** : cartes dans l'ordre urgent et important, urgent pas important, important pas urgent, ni l'un ni l'autre.
+- **Priorités sur téléphone** : les cartes s'empilent dans l'ordre Haute, Moyenne, Basse, Aucune.
 - **Onglet Thèmes sur téléphone** : un premier appui affiche « Tous les thèmes » ; un appui de plus sur « Thèmes » ouvre l'arbre des thèmes et sous-thèmes, un troisième le referme.
 - **Fenêtres superposées** : fermer la fiche d'un élément ouverte au-dessus de la fenêtre d'un jour ne ferme que la fiche. Un clic en dehors ferme seulement la fenêtre du dessus.
 - **Correction** : au lâcher d'un glissement, le dernier survol est pris en compte (le déplacement visait parfois la mauvaise cible).
 - **Jours fériés** : calculés automatiquement (France, ou La Réunion avec le 20 décembre), choix dans Réglages > Affichage. Ils s'affichent dans le mois et la semaine du calendrier (nom et fond teinté), dans la liste du jour choisi et dans Aujourd'hui.
 - **Fabrication automatique** : envoyer une étiquette « vX.Y.Z » sur GitHub lance la fabrication des installateurs, sans cliquer sur « Run workflow ».
-- **Version 0.3.1** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
+- **Semaine et Mois sur téléphone** : comme sur PC, avec les bulles et leur texte (une seule ligne, « heure puis nom », coupée par … si trop longue) ; plus de simples nombres.
+- **Jours fériés** : seul le nom du jour, en rouge, juste sous la date (mois, semaine, liste du jour, Aujourd'hui), avant les éléments.
+- **Priorité simple** : elle se choisit à la création, se modifie dans la fiche, et ne dépend jamais de la date d'échéance. Le code couleurs « Priorités » suit ce choix.
+- **Version 0.3.2** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
