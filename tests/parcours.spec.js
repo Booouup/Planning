@@ -43,11 +43,11 @@ test.describe("avec des données", () => {
     await row(page, "t5").locator(".its .chk").nth(1).click();
     await row(page, "t5").locator(".its .chk").nth(2).click();
     expect((await one(page, "tasks", "t5")).done).toBe(true);
-    await page.locator("[data-act=shop]").click();
+    await page.locator("#view .head [data-act=newTask]").click(); await page.locator("#layer [data-g=kind][data-v=list]").click(); await page.locator("#f-title").fill("Pique-nique");
     await page.locator("#f-items .iin").first().fill("Œufs"); await page.locator("#f-items .iin").first().press("Enter");
     await expect(page.locator("#f-items .iin")).toHaveCount(2);
     await save(page);
-    expect((await stored(page, "tasks")).at(-1)).toMatchObject({ title: "Liste de courses", kind: "list", list: "l1", items: [{ t: "Œufs", d: 0 }] });
+    expect((await stored(page, "tasks")).at(-1)).toMatchObject({ title: "Pique-nique", kind: "list", items: [{ t: "Œufs", d: 0 }] });
   });
 
   test("événement : créer, puis transformer en tâche", async ({ page }) => {
@@ -116,7 +116,7 @@ test.describe("avec des données", () => {
     expect((await one(page, "themes", "th2")).ord).toBeLessThan((await one(page, "themes", "th1")).ord);
     await drag(page, page.locator('#view .tc[data-id="th2"]'), page.locator('#view .tc[data-id="th1"]'));
     expect((await one(page, "themes", "th2")).parent).toBe("th1");
-    await page.locator('#view .tc[data-id="th1"]').click();
+    await page.locator('#view .tc[data-id="th1"] > b').click();
     await page.locator("#view [data-act=newTheme]").click(); await page.locator("#f-title").fill("Salle de bain");
     await page.locator('#layer [data-g=vis][data-v=shared]').click(); await save(page);
     const sb = (await stored(page, "themes")).at(-1); expect(sb).toMatchObject({ name: "Salle de bain", parent: "th1" });

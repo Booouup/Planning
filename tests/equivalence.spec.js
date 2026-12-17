@@ -4,6 +4,7 @@ import { test, expect, prepare, DATA } from "./helpers.js";
 
 const FIX = fs.readFileSync(new URL("../src/styles/corrections.css", import.meta.url), "utf8");
 const VIEWS = ["today", "tasks", "prio", "cats", "themes", "cal", "week", "habits", "fam", "settings", "theme", "form", "search"];
+const EISENHOWER = { 1: ["Urgent et important", "Faire"], 2: ["Important mais pas urgent", "Planifier"], 3: ["Urgent mais pas important", "Déléguer"], 4: ["Ni urgent ni important", "Éliminer"] };
 const SIZES = { ordinateur: { width: 1280, height: 900 }, telephone: { width: 390, height: 844 } };
 
 async function shot(browser, url, size, mode, view) {
@@ -26,6 +27,12 @@ async function shot(browser, url, size, mode, view) {
   await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready; });
   // Ajouts des étapes 2 et 3 (installation, rappels, invitations) : testés à part.
   await page.evaluate(() => { document.querySelector("#appsec")?.remove(); const fam = document.querySelector("#famsec") || (document.querySelector("#view .mem") && document.querySelector("#view > .sec:last-child")); if (fam) fam.remove(); for (const s of ["#inst", "#rem"]) { const b = document.querySelector(s); b.hidden = true; b.innerHTML = ""; } });
+  // Changements demandés : appliqués aussi à l'original avant de comparer.
+  await page.evaluate(n => document.querySelectorAll('#view .q').forEach(q => { const [b, s] = n[q.dataset.q]; q.querySelector('header b').textContent = b; q.querySelector('header small').textContent = s; }), EISENHOWER);
+  await page.addStyleTag({ content: '.opts .sw[aria-pressed="true"]{background:var(--c);border-color:var(--panel)}' });
+  // Les cartes de thèmes affichent maintenant leur contenu : le reste de la carte doit être identique.
+  await page.evaluate(() => document.querySelectorAll('#view .tc').forEach(c => { c.querySelector('.tcb')?.remove(); if (c.tagName === 'BUTTON') { c.removeAttribute('type'); c.outerHTML = c.outerHTML.replace(/^<button /, '<div role="button" tabindex="0" ').replace(/<\/button>$/, '</div>'); } }));
+  await page.evaluate(() => document.querySelectorAll('#view [data-act=shop], #view .prog, #view .tcadd').forEach(b => b.remove()));
   const html = await page.evaluate(() => [".app", "#tabbar", "#layer"].map(s => document.querySelector(s).outerHTML).join("\n"));
   const png = await page.screenshot({ animations: "disabled", caret: "hide" });
   await ctx.close();

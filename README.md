@@ -100,6 +100,7 @@ Les données saisies dans Claude ne sont pas lisibles ici automatiquement.
 |---|---|
 | `npm install` | Installe les outils (une fois) |
 | `npm start` | Construit et ouvre l'application |
+| `npm run maquette` | Aperçu PC / Mobile avec des données d'exemple, pour indiquer des changements |
 | `npm run dev` | Mode développement, la page se recharge à chaque modification |
 | `npm run build` | Fabrique la version finale dans `dist/` |
 | `npm test` | Lance tous les tests (environ 4 minutes, avec Microsoft Edge, Java et les outils Firebase). Aucun ne touche au vrai projet |
@@ -133,6 +134,12 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Défilement corrigé.** Hors de Claude, le bas des écrans longs (Réglages par exemple) était inaccessible. Voir `src/styles/corrections.css`.
 - **Rubrique « Cet appareil »** ajoutée dans Réglages, pour l'installation et les rappels. Ces boutons n'étaient que dans le menu de gauche, absent sur téléphone.
 - **Polices incluses** dans l'application au lieu d'être chargées depuis Google. Le rendu est le même.
+- **Bouton « Liste de courses »** retiré de l'onglet Tâches. Une liste se crée avec « Nouvelle tâche » ou en tapant « liste : courses ».
+- **Téléphone** : les boutons « Nouvelle tâche », « Nouvelle habitude » et « Nouveau thème » du haut sont retirés, car le bouton flottant + les remplace. « Thème » est ajouté à son menu, aussi sur ordinateur.
+- **Priorités** : les quatre cases portent les noms de la matrice d'Eisenhower.
+- **Thèmes** : le bloc de progression (terminées, à faire, en retard) est retiré. L'échéance du thème, s'il y en a une, s'affiche au-dessus de son titre.
+- **Cartes de thèmes** : elles affichent les éléments en cours ou à venir du thème (6 au maximum), puis chaque sous-thème dans son propre encadré (3 éléments au maximum). Un bouton + permet d'y ajouter directement un élément ou un sous-thème.
+- **Couleurs** : la pastille choisie garde sa couleur au lieu de devenir noire.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
 - **Formulaires** : seuls les champs modifiés sont envoyés. Si l'élément a été supprimé entre-temps par quelqu'un d'autre, un message le signale.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette de Planning</title>
+<!-- Le vrai Planning, en mode local et avec des données d'exemple. Lancement : npm run maquette -->
+<link rel="stylesheet" href="/src/styles/fonts.css">
+<style>
+:root{--fond:#E3E5E9;--ink:#13151A;--ink2:#4A505C;--line:rgba(19,21,26,.15);--accent:#0C6B58}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--fond);color:var(--ink);font:400 14px/1.45 Geist,system-ui,sans-serif;overflow:hidden}
+header{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px}
+.seg{display:flex;gap:4px;padding:4px;background:#fff;border-radius:12px}
+button{font:500 14px/1.2 Geist,system-ui,sans-serif;color:var(--ink);min-height:36px;padding:0 14px;border:0;border-radius:9px;background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#reset{border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header p{color:var(--ink2);margin-left:auto}
+#corps{flex:1;min-height:0;display:flex;gap:16px;margin:4px 16px 16px}
+main{flex:1;min-width:0;min-height:0;position:relative}
+#pointer[aria-pressed=true]{background:var(--accent);color:#fff}
+#pointer{border:1px solid var(--line)}
+aside{width:270px;overflow:auto;background:#fff;border-radius:14px;padding:16px}
+aside[hidden]{display:none}
+aside h2{font-size:15px;font-weight:600}
+aside p{color:var(--ink2);margin-top:4px}
+aside ol{list-style:none;padding:0}
+aside li{border-top:1px solid var(--line);padding:12px 0;margin-top:12px;overflow-wrap:anywhere}
+aside li small{display:block;color:var(--ink2);font-size:13px}
+aside li button{min-height:30px;padding:0;color:#B4400A}
+#saisie{margin-top:12px}
+textarea{display:block;width:100%;height:84px;margin:8px 0;padding:10px;font:inherit;border:1px solid var(--line);border-radius:10px;resize:vertical}
+#saisie button[type=submit]{background:var(--ink);color:#fff}
+@media(max-width:700px){#corps{flex-direction:column}aside{width:auto;max-height:45%}}
+#cadre{position:absolute;left:50%;top:50%;overflow:hidden;background:#F1F2F4;transform-origin:center;box-shadow:0 24px 60px -24px rgba(19,21,26,.45)}
+#cadre.pc{border-radius:14px;border:1px solid var(--line)}
+#cadre.mobile{border-radius:44px;border:10px solid #13151A}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="seg" role="group" aria-label="Taille d'écran">
+    <button type="button" data-f="pc">PC</button>
+    <button type="button" data-f="mobile">Mobile</button>
+  </div>
+  <button type="button" id="pointer" aria-pressed="false">Indiquer un changement</button>
+  <button type="button" id="reset">Remettre les exemples</button>
+  <p>Données d'exemple, sans lien avec votre compte</p>
+</header>
+<div id="corps">
+  <main><div id="cadre"><iframe title="Planning"></iframe></div></main>
+  <aside hidden>
+    <h2>Vos remarques</h2>
+    <p id="aide"></p>
+    <form id="saisie" hidden>
+      <label for="texte"></label>
+      <textarea id="texte" placeholder="Par exemple : plus grand, autre couleur, à supprimer…"></textarea>
+      <button type="submit">Ajouter</button> <button type="button" id="annuler">Annuler</button>
+    </form>
+    <ol></ol>
+  </aside>
+</div>
+<script type="module">
+const TAILLES = { pc: [1280, 800], mobile: [410, 864] };
+const cadre = document.getElementById("cadre"), vue = document.querySelector("iframe"), zone = document.querySelector("main");
+const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
+
+function exemples() {
+  const at = Date.now() - 5 * 864e5; let n = 0;
+  const t = (title, o = {}) => ({ id: "t" + ++n, title, kind: "task", items: [], notes: "", due: "", time: "", list: "", theme: "", who: "", prio: 0, repeat: "", done: false, doneAt: 0, by: "local", at: at + n, remind: "none", ...o });
+  const tous = [0, 1, 2, 3, 4, 5, 6];
+  const data = {
+    members: [{ id: "local", name: "Alice", color: "#0C8F74", at }, { id: "u2", name: "Bruno", color: "#5B6CE0", at }, { id: "u3", name: "Léa", color: "#D99A2B", at }],
+    lists: [{ id: "l1", name: "Courses", at }, { id: "l2", name: "Maison", at }, { id: "l3", name: "École", at }],
+    themes: [{ id: "th1", name: "Travaux", color: "#D99A2B", parent: "", at: at + 1 }, { id: "th3", name: "Cuisine", color: "#D99A2B", parent: "th1", at: at + 2 }, { id: "th2", name: "Vacances", color: "#2E9BD6", parent: "", at: at + 3 }],
+    tasks: [
+      t("Appeler le plombier", { due: jour(0), time: "14:00", list: "l2", theme: "th1", who: "local", prio: 3 }),
+      t("Payer la cantine", { due: jour(-1), list: "l3", who: "u2", prio: 2, comments: [{ by: "u2", t: "Avant vendredi", at }] }),
+      t("Courses de la semaine", { kind: "list", items: [{ t: "Pommes", d: 1 }, { t: "Pain", d: 0 }, { t: "Lait", d: 0 }], due: jour(0), list: "l1" }),
+      t("Choisir le carrelage", { theme: "th3", due: jour(3) }),
+      t("Réserver le train", { theme: "th2", due: jour(5), prio: 2, who: "local" }),
+      t("Repeindre le volet", { list: "l2", prio: 1 }),
+      t("Code du portail", { kind: "note", notes: "Demander à la voisine" }),
+      t("Ranger le garage", { due: jour(-1), who: "local", done: true, doneAt: Date.now() - 864e5, doneBy: "local" }),
+    ],
+    events: [
+      { id: "e1", title: "Réunion école", date: jour(2), time: "18:00", end: "19:00", place: "École", notes: "", theme: "", remind: "none", who: [], by: "local", at },
+      { id: "e2", title: "Dîner chez Mamie", date: jour(0), time: "19:30", end: "", place: "", notes: "", theme: "", remind: "none", who: [], by: "u2", at },
+    ],
+    habits: [{ id: "h1", name: "Lire 15 minutes", days: tous, who: [], by: "local", at }, { id: "h2", name: "Arroser les plantes", days: tous, who: ["u3"], by: "local", at }],
+    checks: [1, 2, 3].map(i => ({ id: `h1_${jour(-i)}_local`, habit: "h1", date: jour(-i), uid: "local" })),
+    "p:tasks": [t("Cadeau surprise pour Bruno", { due: jour(1) })],
+  };
+  Object.keys(localStorage).filter(k => k.startsWith("foyer:")).forEach(k => localStorage.removeItem(k));
+  for (const k in data) localStorage.setItem("foyer:" + k, JSON.stringify(data[k]));
+}
+
+// Un téléphone n'affiche pas de barres de défilement permanentes
+function barres() {
+  const d = vue.contentDocument; if (!d || !d.head) return;
+  let st = d.getElementById("maquette-barres"); if (!st) { st = d.createElement("style"); st.id = "maquette-barres"; d.head.append(st); }
+  st.textContent = format === "mobile" ? "*{scrollbar-width:none!important}" : "";
+}
+
+let format = "pc";
+function ajuster() {
+  const [w, h] = TAILLES[format], e = Math.min(zone.clientWidth / w, zone.clientHeight / h, 1);
+  cadre.className = format; cadre.style.cssText = `width:${w}px;height:${h}px;transform:translate(-50%,-50%) scale(${e})`;
+  barres();
+  document.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === format));
+}
+document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { format = b.dataset.f; ajuster(); }));
+document.getElementById("reset").addEventListener("click", () => { exemples(); vue.contentWindow.location.reload(); });
+new ResizeObserver(ajuster).observe(zone);
+if (!localStorage.getItem("foyer:members")) exemples();
+
+/* Remarques : un clic désigne un élément au lieu de l'activer. Chacune est envoyée à Claude (voir vite.config.js) ; son état est gardé dans localStorage, clé « maquette:remarques ». */
+const CLE = "maquette:remarques", $ = q => document.querySelector(q);
+const lire = () => JSON.parse(localStorage.getItem(CLE) || "[]"), ecrire = l => { localStorage.setItem(CLE, JSON.stringify(l)); lister(); };
+let actif = false, choisi = null, survol = null, fiche = null, vueActive = "";
+const court = (t, n) => { t = (t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
+const nom = e => court(e.getAttribute("aria-label") || e.innerText || e.placeholder, 60) || "cet élément";
+const chemin = e => { const p = []; for (; e && e.tagName !== "BODY" && p.length < 5; e = e.parentElement) p.unshift(e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + [...e.classList].map(c => "." + c).join("") + (e.dataset.act ? "[data-act=" + e.dataset.act + "]" : "")); return p.join(" > "); };
+const entourer = (e, oui) => { if (e) { e.style.outline = oui ? "3px solid #E0533D" : ""; e.style.outlineOffset = oui ? "2px" : ""; } };
+function lister() {
+  const l = lire(), ol = $("aside ol"); $("aside").hidden = !actif && !l.length; ol.replaceChildren();
+  $("#aide").textContent = fiche ? "" : actif ? "Cliquez sur l'élément à changer dans Planning." : "Claude traite vos remarques au fur et à mesure.";
+  l.forEach((x, i) => { const li = document.createElement("li"), p = document.createElement("div"), d = document.createElement("small"), b = document.createElement("button"); p.textContent = x.remarque; d.textContent = (x.format === "pc" ? "PC" : "Mobile") + " · " + x.ecran + " · « " + x.element + " »"; const st = document.createElement("small"); st.textContent = x.etat || "Envoyée"; st.style.cssText = "font-weight:600;color:" + (/^Fait/.test(x.etat) ? "#0C6B58" : "#13151A"); b.type = "button"; b.textContent = "Retirer de la liste"; b.onclick = () => ecrire(lire().filter((_, j) => j !== i)); li.append(p, d, st, b); ol.append(li); });
+}
+function fermer() { entourer(choisi, false); choisi = fiche = null; $("#saisie").hidden = true; lister(); }
+function mode(v) { actif = v; $("#pointer").setAttribute("aria-pressed", v); entourer(survol, false); survol = null; fermer(); }
+function brancher() {
+  barres(); const d = vue.contentDocument; choisi = survol = null; lister();
+  // Après une modification de Planning, on revient au même écran, et la remarque en cours est gardée.
+  const bouton = v => d.querySelector(`#nav [data-act=nav][data-v="${v}"]`);
+  if (vueActive && vueActive !== "today") setTimeout(() => { const b = bouton(vueActive); if (b) { const a = actif; actif = false; b.click(); actif = a; } }, 150);
+  setTimeout(() => new d.defaultView.MutationObserver(() => { const b = d.querySelector("#nav [aria-current]"); if (b) vueActive = b.dataset.v; }).observe(d.querySelector("#nav"), { childList: true, subtree: true, attributes: true }), 400);
+  const cible = e => (e.target.closest && (e.target.closest("button,input,select,textarea,a,.pill,h1,h2,h3,svg") || e.target)) || null;
+  d.addEventListener("pointerover", e => { if (!actif || choisi) return; entourer(survol, false); survol = cible(e); entourer(survol, true); }, true);
+  for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "touchstart", "touchend", "dragstart", "contextmenu", "keydown"]) d.defaultView.addEventListener(t, e => { if (actif) { e.stopImmediatePropagation(); if (t !== "touchstart" && t !== "touchend") e.preventDefault(); } }, { capture: true, passive: false });
+  d.defaultView.addEventListener("click", e => {
+    if (!actif) return; e.preventDefault(); e.stopImmediatePropagation();
+    entourer(survol, false); entourer(choisi, false); survol = null; choisi = cible(e); if (!choisi) return; entourer(choisi, true);
+    const h = d.querySelector("#layer h3") || d.querySelector("#view .h1");
+    fiche = { format, ecran: court(h && h.innerText, 40) || "Planning", element: nom(choisi), chemin: chemin(choisi), theme: d.documentElement.dataset.theme || "auto" };
+    $("#saisie").hidden = false; $("#saisie label").textContent = "Que changer pour « " + nom(choisi) + " » ?"; lister(); $("#texte").focus();
+  }, true);
+}
+$("#pointer").addEventListener("click", () => mode(!actif)); $("#annuler").addEventListener("click", fermer);
+$("#saisie").addEventListener("submit", e => {
+  e.preventDefault(); const t = $("#texte").value.trim(); if (!t || !fiche) return $("#texte").focus();
+  entourer(choisi, false); const x = { id: Date.now().toString(36), remarque: t, ...fiche };
+  $("#texte").value = ""; choisi = fiche = null; $("#saisie").hidden = true; ecrire(lire().concat([x]));
+  const etat = v => ecrire(lire().map(y => y.id === x.id && !y.etat ? { ...y, etat: v } : y));
+  fetch("/__remarque", { method: "POST", body: JSON.stringify(x) }).then(r => { if (!r.ok) throw 0; }).catch(() => etat("Non envoyée : dites-le à Claude"));
+});
+addEventListener("storage", lister);
+/* Appelé par Claude pour indiquer l'avancement */
+window.etatRemarque = (id, v) => ecrire(lire().map(y => y.id === id ? { ...y, etat: v } : y));
+vue.addEventListener("load", brancher); vue.src = "/"; ajuster();
+</script>
+</body>
+</html>

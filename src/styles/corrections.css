@@ -4,3 +4,13 @@
    le bas des écrans longs était inaccessible. La zone centrale et le menu défilent maintenant. */
 .app{grid-template-rows:minmax(0,1fr)}
 .side{overflow-y:auto}
+
+/* Sur téléphone, le bouton flottant + fait déjà la même chose que les boutons « Nouvelle… » du haut.
+   « Nouvel élément » et « Sous-thème » restent : ils ajoutent directement dans le thème ouvert. */
+@media (max-width:860px){
+ .head .btn[data-act="newTask"]:not([data-theme]),.head .btn[data-act="newHabit"],.head .btn[data-act="newTheme"]:not([data-parent]){display:none}
+ .head>div:not(:has(>:not([data-act="newTask"]:not([data-theme])))){display:none}
+}
+
+/* La pastille de couleur choisie devenait noire : elle garde sa couleur, avec un anneau autour. */
+.opts .sw[aria-pressed="true"]{background:var(--c);border-color:var(--panel)}

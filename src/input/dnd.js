@@ -35,7 +35,7 @@ function dropQuad(d,n){
  const pr=[3,2,1,0][n-1];if((it.prio||0)!==pr)p.prio=pr;
  if(urg&&!(it.due&&it.due<=lim))p.due=TODAY();
  if(!urg&&it.due&&it.due<=lim)p.due=addD(lim,1);
- if(Object.keys(p).length){W(Store.upd("tasks",it.id,p,it.priv));toast("Déplacé vers « "+["À faire maintenant","À planifier","À déléguer ou expédier","À écarter ou plus tard"][n-1]+" »")}}
+ if(Object.keys(p).length){W(Store.upd("tasks",it.id,p,it.priv));toast("Déplacé vers « "+["Urgent et important","Important mais pas urgent","Urgent mais pas important","Ni urgent ni important"][n-1]+" »")}}
 function okTheme(d,id){if(d.k==="theme"){const o=d.it;return id!==o.id&&!thDesc(o.id)[id]}return true}
 function dropTheme(d,id,pos){
  const it=d.it;

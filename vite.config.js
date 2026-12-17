@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { defineConfig } from "vite";
 
@@ -22,10 +23,29 @@ function serviceWorker() {
   };
 }
 
+// Maquette seulement (npm run maquette) : chaque remarque est ajoutée à un fichier temporaire, que Claude surveille.
+function remarques() {
+  const file = path.join(os.tmpdir(), "planning-remarques.jsonl");
+  return {
+    name: "planning-remarques",
+    apply: "serve",
+    configureServer(server) {
+      // Servie telle quelle, pour ne pas se recharger (et perdre la saisie) à chaque modification de Planning.
+      server.middlewares.use("/maquette", (q, r) => { r.setHeader("Content-Type", "text/html; charset=utf-8"); r.end(fs.readFileSync("tools/maquette.html")); });
+      server.middlewares.use("/__remarque", (q, r) => {
+        // Seule la maquette elle-même peut écrire, pas un autre site ouvert dans le navigateur.
+        if (q.method !== "POST" || q.headers.origin !== "http://" + q.headers.host || !/^localhost:/.test(q.headers.host)) { r.statusCode = 403; return r.end(); }
+        let b = ""; q.on("data", c => { b += c; if (b.length > 10000) q.destroy(); });
+        q.on("end", () => { try { fs.appendFileSync(file, JSON.stringify(JSON.parse(b)) + "\n"); r.statusCode = 204; } catch (e) { r.statusCode = 400; } r.end(); });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Chemins relatifs : la même version servira au site, à Tauri et à Capacitor.
   base: "./",
-  plugins: [serviceWorker()],
+  plugins: [serviceWorker(), remarques()],
   build: {
     target: "es2022",
     // Les styles sont gardés tels quels pour ne rien changer à l'apparence.

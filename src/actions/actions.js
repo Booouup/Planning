@@ -9,7 +9,7 @@ import { askInstall, askNotif, installState } from "../platform/web.js";
 import { Store } from "../store/store.js";
 import { W, put, stripD, toTrash } from "../store/mutations.js";
 import { toast, toastUndo } from "../ui/toast.js";
-import { menu } from "../ui/menu.js";
+import { addMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
@@ -98,9 +98,6 @@ export const A={
   const col=i.dataset.src==="events"?"events":"tasks",it=S[col].find(x=>x.id===i.dataset.id);if(!it)return;
   const c={by:S.uid,t:txt,at:Date.now()},arr=(it.comments||[]).concat([c]);it.comments=arr;
   W(Store.append(col,it.id,"comments",c,it.priv));$("#cmts").insertAdjacentHTML("beforeend",cmtRow(c));i.value="";i.focus()},
- shop(){const t=S.tasks.find(x=>!x.priv&&x.kind==="list"&&norm(x.title).trim()==="liste de courses");
-  if(t){taskForm(t);return}
-  const l=S.lists.find(x=>norm(x.name)==="courses");taskForm({kind:"list",title:"Liste de courses",list:l?l.id:"",vis:"shared"})},
  famTasks(el){S.f.who=el.dataset.id;S.f.list="all";S.view="tasks";$("#scroll").scrollTop=0;render()},
  calMode(el){const m=el.dataset.v;if(m===S.calMode)return;S.calMode=m;if(m==="week")S.wk=mondayOf(S.sel||TODAY());else S.cal=(S.sel||TODAY()).slice(0,8)+"01";render()},
  themeDup(el){const t=thm(el.dataset.id);if(!t)return;const ids=thDesc(t.id),map={},ths=S.themes.filter(x=>ids[x.id]);ths.forEach(x=>{map[x.id]=rid()});
@@ -137,6 +134,7 @@ export const A={
  editProfile(){profileForm(false)},
  theme(){const r=document.documentElement,c=r.dataset.theme||"auto",n=c==="auto"?"dark":c==="dark"?"light":"auto";if(n==="auto")delete r.dataset.theme;else r.dataset.theme=n;try{localStorage.setItem("foyer:theme",n)}catch(e){}toast("Thème : "+({auto:"automatique",dark:"sombre",light:"clair"})[n])},
  menu(el){menu(el)},
+ thAdd(el){addMenu(el)},
  closeModal(){closeModal()},
  scrim(el,e){if(e.target===el&&!el.dataset.locked)closeModal()},
  pick(el){if(el.dataset.m)el.setAttribute("aria-pressed",el.getAttribute("aria-pressed")!=="true");else{document.querySelectorAll('#layer [data-g="'+el.dataset.g+'"]').forEach(b=>b.setAttribute("aria-pressed","false"));el.setAttribute("aria-pressed","true")}},

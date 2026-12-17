@@ -1,0 +1,74 @@
+/* Téléphone : les ajouts passent par le bouton flottant, sans doublon en haut des écrans. */
+import { test, expect, prepare, DATA, stored, save } from "./helpers.js";
+
+test.use({ viewport: { width: 390, height: 844 } });
+// L'onglet Thèmes ouvre d'abord la liste des thèmes
+const go = async (page, v) => { if (v === "themes") { await page.locator("#tabbar button", { hasText: "Thèmes" }).click(); await page.locator(".menu [data-v=themes]").click(); } else await page.locator(`#tabbar [data-v="${v}"]`).click(); };
+
+test("pas de bouton « Nouvelle… » en haut, sauf dans un thème", async ({ page }) => {
+  await prepare(page); await page.goto("/");
+  for (const v of ["today", "tasks", "prio", "cats", "themes", "habits"]) { await go(page, v); await expect(page.locator("#view .h1")).toBeVisible(); await expect(page.locator("#view .head .btn:visible")).toHaveCount(0); await expect(page.locator(".fab")).toBeVisible(); }
+  await go(page, "themes"); await page.locator("#view .tc[data-id=th1] > b").click();
+  await expect(page.locator("#view .head [data-act=newTask]")).toBeVisible(); await expect(page.locator("#view .head [data-act=newTheme]")).toBeVisible();
+});
+
+test("thème ouvert : pas de bloc de progression, échéance au-dessus du titre", async ({ page }) => {
+  const themes = DATA.themes.map(t => (t.id === "th1" ? { ...t, due: "2026-06-30" } : t));
+  await prepare(page, { ...DATA, themes }); await page.goto("/"); await go(page, "themes"); await page.locator("#view .tc[data-id=th1] > b").click();
+  await expect(page.locator("#view .prog")).toHaveCount(0); await expect(page.locator("#view .head .eyebrow")).toContainText("30 juin");
+});
+
+test("cartes de thèmes : contenu visible, ouvrable et à cocher", async ({ page }) => {
+  const extra = Array.from({ length: 6 }, (_, i) => ({ ...DATA.tasks[3], id: "x" + i, title: "Plus " + i, theme: "th2" }));
+  const events = DATA.events.map(e => ({ ...e, theme: "th1" }));
+  await prepare(page, { ...DATA, events, tasks: DATA.tasks.map(t => (t.id === "t6" ? { ...t, theme: "th1" } : t.id === "t7" ? { ...t, theme: "th1" } : t.id === "t5" ? { ...t, theme: "th2" } : t)).concat(extra) });
+  await page.goto("/"); await go(page, "themes");
+  const c1 = page.locator("#view .tc[data-id=th1]"), c2 = page.locator("#view .tc[data-id=th2]");
+  await expect(c1.locator(".tct > span:first-child")).toHaveText(["Appeler le plombier", "Réunion école", "Code du portail", "Choisir le carrelage"]);
+  await expect(c1.locator(".tcs .tcsh")).toHaveText(DATA.themes.find(t => t.id === "th3").name); await expect(c1.locator(".tcs .tct")).toHaveText(["Choisir le carrelage"]);
+  await expect(c2.locator(".tct")).toHaveCount(6); await expect(c2.locator(".tcr")).toHaveText("+ 1 autre");
+  await c1.locator(".tct", { hasText: "Réunion école" }).click(); await expect(page.locator("#f-title")).toHaveValue("Réunion école"); await page.keyboard.press("Escape");
+  await c1.locator(".tct", { hasText: "plombier" }).click(); await expect(page.locator("#f-title")).toHaveValue("Appeler le plombier"); await page.keyboard.press("Escape");
+  await c1.locator("[data-act=toggleTask][data-id=t1]").click(); await expect(c1.locator(".tct")).toHaveCount(3);
+  expect((await stored(page, "tasks")).find(t => t.id === "t1").done).toBe(true);
+  await c1.locator("> b").click(); await page.locator("#view .tc[data-id=th3]").waitFor(); await expect(page.locator("#view .tc[data-id=th3] .tct")).toHaveText(/Choisir le carrelage/);
+  await go(page, "themes"); await page.locator("#view .tc[data-id=th1] .tcsh").click(); await expect(page.locator("#view .h1")).toHaveText(DATA.themes.find(t => t.id === "th3").name);
+});
+
+test("cartes de thèmes : le bouton + ajoute dans le bon thème", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "themes");
+  for (const [sel, theme] of [[".tcw > .tcadd[data-theme=th1]", "th1"], [".tcs .tcadd[data-theme=th3]", "th3"]]) {
+    await page.locator("#view " + sel).click(); await page.locator(".menu [data-act=newTask]").click(); await page.locator("#f-title").fill("Ajout " + theme); await save(page);
+    await expect(page.locator("#view .tc[data-id=th1]")).toContainText("Ajout " + theme);
+    expect((await stored(page, "tasks")).find(t => t.title === "Ajout " + theme).theme).toBe(theme);
+  }
+  await expect(page.locator("#view .tcs .tct", { hasText: "Ajout th3" })).toBeVisible();
+  await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await expect(page.locator(".menu")).toHaveCount(0);
+  await page.locator("#view .tcs .tcadd[data-theme=th3]").click(); const m = await page.locator(".menu").boundingBox(); expect(m.x >= 0 && m.x + m.width <= 390 && m.y >= 0 && m.y + m.height <= 844).toBe(true);
+  await expect(page.locator(".menu button")).toHaveText(["Sous-thème", "Élément"]); await page.locator(".menu [data-act=newTheme]").click(); await page.locator("#f-title").fill("Plans"); await save(page);
+  expect((await stored(page, "themes")).find(t => t.name === "Plans").parent).toBe("th3"); await expect(page.locator("#view .tcsh", { hasText: "Plans" })).toBeVisible();
+});
+
+test("la couleur choisie reste visible", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "themes");
+  await page.locator(".fab").click(); await page.locator(".menu [data-act=newTheme]").click();
+  for (const b of await page.locator("#layer .sw").all()) {
+    await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true");
+    const [fond, voulu] = await b.evaluate(e => { const t = document.createElement("i"); t.style.color = e.dataset.v; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return [getComputedStyle(e).backgroundColor, c]; });
+    expect(fond).toBe(voulu);
+  }
+});
+
+test("priorités : noms de la matrice d'Eisenhower", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "prio");
+  await expect(page.locator("#view .q header b")).toHaveText(["Urgent et important", "Important mais pas urgent", "Urgent mais pas important", "Ni urgent ni important"]);
+  await expect(page.locator("#view .q header small")).toHaveText(["Faire", "Planifier", "Déléguer", "Éliminer"]);
+});
+
+test("le bouton flottant ajoute tâche, habitude et thème", async ({ page }) => {
+  await prepare(page); await page.goto("/");
+  for (const [act, col, key] of [["newTask", "tasks", "title"], ["newHabit", "habits", "name"], ["newTheme", "themes", "name"]]) {
+    await page.locator(".fab").click(); await page.locator(`.menu [data-act=${act}]`).click(); await page.locator("#f-title").fill("Essai " + act); await save(page);
+    await expect.poll(async () => (await stored(page, col)).concat(await stored(page, "p:" + col)).some(x => x[key] === "Essai " + act)).toBe(true);
+  }
+});

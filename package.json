@@ -1,6 +1,6 @@
 {
   "name": "planning",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Planning familial et personnel : tâches, notes, listes, calendrier, habitudes.",
@@ -10,6 +10,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "node tools/tests.mjs",
+    "maquette": "vite --mode test --port 4180 --strictPort --open /maquette",
     "tauri": "tauri"
   },
   "devDependencies": {

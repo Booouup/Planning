@@ -13,6 +13,7 @@ document.addEventListener("click",e=>{
  const old=document.querySelector(".menu"),el=e.target.closest("[data-act]");
  if(old&&!(el&&el.closest(".menu")))old.remove();
  if(!el)return;if((el.dataset.act==="menu"||el.dataset.act==="listMenu"||el.dataset.act==="themesMenu"||el.dataset.act==="moreMenu")&&old)return;
+ if(old&&el.dataset.act==="thAdd"&&old.dataset.th===el.dataset.theme)return;
  if(A[el.dataset.act])A[el.dataset.act](el,e);
  if(el.closest(".menu")&&document.querySelector(".menu"))document.querySelector(".menu").remove()});
 document.addEventListener("keydown",e=>{
