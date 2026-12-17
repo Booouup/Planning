@@ -1,9 +1,9 @@
 /* Téléphone : les ajouts passent par le bouton flottant, sans doublon en haut des écrans. */
-import { test, expect, prepare, DATA, stored, save } from "./helpers.js";
+import { openForm, test, expect, prepare, DATA, stored, save } from "./helpers.js";
 
 test.use({ viewport: { width: 390, height: 844 } });
 // L'onglet Thèmes ouvre d'abord la liste des thèmes
-const go = async (page, v) => { if (v === "themes") { await page.locator("#tabbar button", { hasText: "Thèmes" }).click(); await page.locator(".menu [data-v=themes]").click(); } else await page.locator(`#tabbar [data-v="${v}"]`).click(); };
+const go = async (page, v) => { if (v === "themes") { await page.locator("#tabbar button", { hasText: "Thèmes" }).click(); if (await page.locator(".menu").count()) await page.locator(".menu [data-v=themes]").click(); } else if (v === "today") await page.evaluate(() => { const e = document.createElement("button"); e.dataset.act = "nav"; e.dataset.v = "today"; document.body.appendChild(e); e.click(); e.remove(); }); else await page.locator(`#tabbar [data-v="${v}"]`).click(); };
 
 test("pas de bouton « Nouvelle… » en haut, sauf dans un thème", async ({ page }) => {
   await prepare(page); await page.goto("/");
@@ -24,11 +24,11 @@ test("cartes de thèmes : contenu visible, ouvrable et à cocher", async ({ page
   await prepare(page, { ...DATA, events, tasks: DATA.tasks.map(t => (t.id === "t6" ? { ...t, theme: "th1" } : t.id === "t7" ? { ...t, theme: "th1" } : t.id === "t5" ? { ...t, theme: "th2" } : t)).concat(extra) });
   await page.goto("/"); await go(page, "themes");
   const c1 = page.locator("#view .tc[data-id=th1]"), c2 = page.locator("#view .tc[data-id=th2]");
-  await expect(c1.locator(".tct > span:first-child")).toHaveText(["Appeler le plombier", "Réunion école", "Code du portail", "Choisir le carrelage"]);
+  await expect(c1.locator(".tct > span:first-child")).toHaveText(["Choisir le carrelage", "Appeler le plombier", "Réunion école", "Code du portail"]);
   await expect(c1.locator(".tcs .tcsh")).toHaveText(DATA.themes.find(t => t.id === "th3").name); await expect(c1.locator(".tcs .tct")).toHaveText(["Choisir le carrelage"]);
   await expect(c2.locator(".tct")).toHaveCount(6); await expect(c2.locator(".tcr")).toHaveText("+ 1 autre");
-  await c1.locator(".tct", { hasText: "Réunion école" }).click(); await expect(page.locator("#f-title")).toHaveValue("Réunion école"); await page.keyboard.press("Escape");
-  await c1.locator(".tct", { hasText: "plombier" }).click(); await expect(page.locator("#f-title")).toHaveValue("Appeler le plombier"); await page.keyboard.press("Escape");
+  await openForm(c1.locator(".tct", { hasText: "Réunion école" })); await expect(page.locator("#f-title")).toHaveValue("Réunion école"); await page.keyboard.press("Escape");
+  await openForm(c1.locator(".tct", { hasText: "plombier" })); await expect(page.locator("#f-title")).toHaveValue("Appeler le plombier"); await page.keyboard.press("Escape");
   await c1.locator("[data-act=toggleTask][data-id=t1]").click(); await expect(c1.locator(".tct")).toHaveCount(3);
   expect((await stored(page, "tasks")).find(t => t.id === "t1").done).toBe(true);
   await c1.locator("> b").click(); await page.locator("#view .tc[data-id=th3]").waitFor(); await expect(page.locator("#view .tc[data-id=th3] .tct")).toHaveText(/Choisir le carrelage/);

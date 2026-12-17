@@ -47,12 +47,23 @@ export async function prepare(page, data = DATA, extra = {}) {
 
 export const stored = (page, col) => page.evaluate(c => JSON.parse(localStorage.getItem("foyer:" + c) || "[]"), col);
 export const one = async (page, col, id) => (await stored(page, col)).find(x => x.id === id);
-export const go = (page, v) => page.locator(`#nav [data-act="nav"][data-v="${v}"]`).click();
+// Aujourd'hui et Calendrier ne sont plus des onglets du menu : on y accède comme le fait le sélecteur de la page Tâches.
+export const go = async (page, v) => {
+  const b = page.locator(`#nav [data-act="nav"][data-v="${v}"]`);
+  if (await b.count()) await b.click();
+  else await page.evaluate(v => { const e = document.createElement("button"); e.dataset.act = "nav"; e.dataset.v = v; document.body.appendChild(e); e.click(); e.remove(); }, v);
+};
+// Un clic ouvre une fiche en lecture seule (nouvelle version) ou directement le formulaire (version d'origine).
+export const openForm = async loc => {
+  await loc.click(); const page = loc.page();
+  await page.locator("#layer .modal").waitFor();
+  const m = page.locator("#layer [data-act=editItem]"); if (await m.count()) await m.click();
+};
 export const row = (page, id) => page.locator(`#view .row[data-id="${id}"]`);
 export const save = page => page.locator("#layer .btn.primary").last().click();
 
 export async function drag(page, from, to, fx = 0.5, fy = 0.5) {
-  await from.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 5; i++) { try { await from.scrollIntoViewIfNeeded(); break } catch (e) { if (i === 4) throw e; await page.waitForTimeout(150) } }
   const a = await from.boundingBox(), b = await to.boundingBox();
   await page.mouse.move(a.x + Math.min(a.width / 2, 200), a.y + Math.min(a.height / 2, 14));
   await page.mouse.down();

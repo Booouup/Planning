@@ -11,14 +11,15 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{display:flex;flex-direction:column;background:var(--fond);color:var(--ink);font:400 14px/1.45 Geist,system-ui,sans-serif;overflow:hidden}
-header{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px}
+header{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:8px 16px 0}
 .seg{display:flex;gap:4px;padding:4px;background:#fff;border-radius:12px}
 button{font:500 14px/1.2 Geist,system-ui,sans-serif;color:var(--ink);min-height:36px;padding:0 14px;border:0;border-radius:9px;background:none;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
 #reset{border:1px solid var(--line)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header p{color:var(--ink2);margin-left:auto}
-#corps{flex:1;min-height:0;display:flex;gap:16px;margin:4px 16px 16px}
+#corps{flex:1;min-height:0;display:flex;gap:16px;margin:8px 16px 16px}
 main{flex:1;min-width:0;min-height:0;position:relative}
 #pointer[aria-pressed=true]{background:var(--accent);color:#fff}
 #pointer{border:1px solid var(--line)}
@@ -34,7 +35,7 @@ aside li button{min-height:30px;padding:0;color:#B4400A}
 textarea{display:block;width:100%;height:84px;margin:8px 0;padding:10px;font:inherit;border:1px solid var(--line);border-radius:10px;resize:vertical}
 #saisie button[type=submit]{background:var(--ink);color:#fff}
 @media(max-width:700px){#corps{flex-direction:column}aside{width:auto;max-height:45%}}
-#cadre{position:absolute;left:50%;top:50%;overflow:hidden;background:#F1F2F4;transform-origin:center;box-shadow:0 24px 60px -24px rgba(19,21,26,.45)}
+#cadre{position:absolute;left:50%;top:0;overflow:hidden;background:#F1F2F4;transform-origin:top center;box-shadow:0 24px 60px -24px rgba(19,21,26,.45)}
 #cadre.pc{border-radius:14px;border:1px solid var(--line)}
 #cadre.mobile{border-radius:44px;border:10px solid #13151A}
 iframe{display:block;width:100%;height:100%;border:0}
@@ -46,8 +47,8 @@ iframe{display:block;width:100%;height:100%;border:0}
     <button type="button" data-f="pc">PC</button>
     <button type="button" data-f="mobile">Mobile</button>
   </div>
-  <button type="button" id="pointer" aria-pressed="false">Indiquer un changement</button>
-  <button type="button" id="reset">Remettre les exemples</button>
+  <button type="button" id="pointer" aria-pressed="false" hidden>Indiquer un changement</button>
+  <button type="button" id="reset" hidden>Remettre les exemples</button>
   <p>Données d'exemple, sans lien avec votre compte</p>
 </header>
 <div id="corps">
@@ -75,7 +76,9 @@ function exemples() {
   const data = {
     members: [{ id: "local", name: "Alice", color: "#0C8F74", at }, { id: "u2", name: "Bruno", color: "#5B6CE0", at }, { id: "u3", name: "Léa", color: "#D99A2B", at }],
     lists: [{ id: "l1", name: "Courses", at }, { id: "l2", name: "Maison", at }, { id: "l3", name: "École", at }],
-    themes: [{ id: "th1", name: "Travaux", color: "#D99A2B", parent: "", at: at + 1 }, { id: "th3", name: "Cuisine", color: "#D99A2B", parent: "th1", at: at + 2 }, { id: "th2", name: "Vacances", color: "#2E9BD6", parent: "", at: at + 3 }],
+    themes: [{ id: "th1", name: "Travaux", color: "#D99A2B", parent: "", at: at + 1 }, { id: "th3", name: "Cuisine", color: "#D99A2B", parent: "th1", at: at + 2 }, { id: "th2", name: "Vacances", color: "#2E9BD6", parent: "", at: at + 3 },
+      { id: "th4", name: "Été en Bretagne", color: "#2E9BD6", parent: "th2", at: at + 4 }, { id: "th5", name: "Anniversaire de Léa", color: "#D6527A", parent: "", at: at + 5 },
+      { id: "th6", name: "Rentrée scolaire", color: "#5B6CE0", parent: "", at: at + 6 }, { id: "th7", name: "Jardin", color: "#0C8F74", parent: "", at: at + 7 }, { id: "th8", name: "Salle de bain", color: "#D99A2B", parent: "th1", at: at + 8 }, { id: "th9", name: "Plan de travail", color: "#E0703A", parent: "th3", at: at + 9 }],
     tasks: [
       t("Appeler le plombier", { due: jour(0), time: "14:00", list: "l2", theme: "th1", who: "local", prio: 3 }),
       t("Payer la cantine", { due: jour(-1), list: "l3", who: "u2", prio: 2, comments: [{ by: "u2", t: "Avant vendredi", at }] }),
@@ -84,6 +87,29 @@ function exemples() {
       t("Réserver le train", { theme: "th2", due: jour(5), prio: 2, who: "local" }),
       t("Repeindre le volet", { list: "l2", prio: 1 }),
       t("Code du portail", { kind: "note", notes: "Demander à la voisine" }),
+      t("Louer une maison", { theme: "th4", due: jour(9), prio: 3, who: "local" }),
+      t("Valise d'été", { kind: "list", theme: "th4", items: [{ t: "Maillots", d: 0 }, { t: "Crème solaire", d: 1 }, { t: "Chapeaux", d: 0 }, { t: "Livres", d: 0 }] }),
+      t("Itinéraire en voiture", { theme: "th4", due: jour(12), who: "u2" }),
+      t("Choisir le gâteau", { theme: "th5", due: jour(6), prio: 2, who: "u3" }),
+      t("Liste des invités", { kind: "list", theme: "th5", items: [{ t: "Camille", d: 1 }, { t: "Hugo", d: 1 }, { t: "Inès", d: 0 }, { t: "Tom", d: 0 }] }),
+      t("Acheter les ballons", { theme: "th5", due: jour(7) }),
+      t("Idées cadeaux", { kind: "note", theme: "th5", notes: "Un livre, un jeu de société, un carnet" }),
+      t("Acheter les fournitures", { kind: "list", theme: "th6", list: "l3", items: [{ t: "Cahiers", d: 1 }, { t: "Stylos", d: 1 }, { t: "Trousse", d: 0 }, { t: "Cartable", d: 0 }] }),
+      t("Inscrire Léa à la danse", { theme: "th6", due: jour(4), prio: 2, who: "local" }),
+      t("Signer le carnet de liaison", { theme: "th6", due: jour(1), list: "l3", who: "u2" }),
+      t("Tailler la haie", { theme: "th7", due: jour(8), who: "u2" }),
+      t("Planter les bulbes", { kind: "list", theme: "th7", items: [{ t: "Tulipes", d: 0 }, { t: "Jonquilles", d: 0 }] }),
+      t("Réparer le joint de la douche", { theme: "th8", due: jour(2), prio: 1 }),
+      t("Commander la vasque", { theme: "th8", due: jour(10), prio: 2, who: "local" }),
+      t("Devis du plombier", { theme: "th1", due: jour(1), prio: 3, who: "local" }),
+      t("Prendre rendez-vous chez le dentiste", { due: jour(4), who: "u3", prio: 2 }),
+      t("Renouveler l'assurance", { due: jour(-2), prio: 3, who: "u2" }),
+      t("Sortir les poubelles", { due: jour(0), list: "l2", who: "u3" }),
+      t("Acheter un cadeau pour Mamie", { due: jour(0), prio: 1 }),
+      t("Liste pour le week-end", { kind: "list", list: "l1", due: jour(2), items: [{ t: "Fromage", d: 0 }, { t: "Légumes", d: 0 }, { t: "Café", d: 1 }] }),
+      t("Mot de passe du wifi invités", { kind: "note", notes: "Affiché sur le frigo" }),
+      t("Mesurer le plan de travail", { theme: "th9", due: jour(2), who: "local" }),
+      t("Comparer les devis de granit", { theme: "th9", prio: 2 }),
       t("Ranger le garage", { due: jour(-1), who: "local", done: true, doneAt: Date.now() - 864e5, doneBy: "local" }),
     ],
     events: [
@@ -107,8 +133,10 @@ function barres() {
 
 let format = "pc";
 function ajuster() {
-  const [w, h] = TAILLES[format], e = Math.min(zone.clientWidth / w, zone.clientHeight / h, 1);
-  cadre.className = format; cadre.style.cssText = `width:${w}px;height:${h}px;transform:translate(-50%,-50%) scale(${e})`;
+  let [w, h] = TAILLES[format], e = Math.min(zone.clientWidth / w, zone.clientHeight / h, 1);
+  if (format === "mobile") { e = Math.min(zone.clientWidth / w, zone.clientHeight / 700, 1); h = zone.clientHeight / e; }
+  if (format === "pc") { e = Math.min(zone.clientWidth / 1100, zone.clientHeight / 680, 1); w = zone.clientWidth / e; h = zone.clientHeight / e; }
+  cadre.className = format; cadre.style.cssText = `width:${w}px;height:${h}px;transform:translate(-50%,0) scale(${e})`;
   barres();
   document.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === format));
 }

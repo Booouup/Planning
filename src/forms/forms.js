@@ -17,7 +17,7 @@ export function taskForm(t){keep(t);
  '<div class="two ke">'+fld("f-end","Fin",'<input class="in" type="time" id="f-end" value="'+esc(t.end||"")+'">')+fld("f-place","Lieu",'<input class="in" id="f-place" value="'+esc(t.place||"")+'" autocomplete="off">')+'</div>'+
  fld("","Qui participe ? (aucun choix = toute la famille)",opts("who",memOpts(),k==="event"&&Array.isArray(t.who)?t.who:[],true),"kep")+
  '<div class="two">'+fld("f-list","Étiquette",sel("f-list",[["","Aucune"]].concat(S.lists.map(l=>[l.id,l.name]),[["__new","+ Nouvelle étiquette…"]]),t.list)+'<div class="ncat" id="ncat" hidden><input class="in" id="f-newcat" placeholder="Nom de l\'étiquette" autocomplete="off"><button class="btn primary" type="button" data-act="catAdd">Ajouter</button><button class="btn" type="button" data-act="catCancel" aria-label="Annuler">✕</button></div>',"kp")+fld("f-theme","Thème",sel("f-theme",[["","Aucun"]].concat(thTree().map(o=>[o.t.id,thLabel(o)])),t.theme))+fld("f-who","Pour",sel("f-who",[["","Tout le monde"]].concat(S.members.map(m=>[m.id,m.name])),typeof t.who==="string"?t.who:""),"kpw")+'</div>'+
- fld("","Priorité",opts("prio",[["0","Aucune"],["1","Basse"],["2","Moyenne"],["3","Haute"]],t.prio||0),"kt")+
+ fld("","Priorité",opts("prio",[["0","Aucune"],["1","Basse"],["2","Moyenne"],["3","Haute"]],t.prio||0),"kpr")+
  fld("f-rep","Répétition",sel("f-rep",[["","Jamais"],["daily","Chaque jour"],["weekdays","Jours ouvrés (lun–ven)"],["weekly","Chaque semaine"],["biweekly","Toutes les 2 semaines"],["monthly","Chaque mois"],["yearly","Chaque année"]],t.repeat),"kt")+
  fld("f-rem","Rappel",sel("f-rem",[["","Par défaut"],["none","Aucun"],["0","À l\'heure"],["10","10 minutes avant"],["30","30 minutes avant"],["60","1 heure avant"],["1440","La veille"]],t.remind),"kr")+
  fld("f-notes","Notes",'<textarea class="in" id="f-notes">'+esc(t.notes||"")+'</textarea>')+cmtBox(t,src)+acts(src,t.id,"saveTask",t.priv))}
@@ -41,8 +41,8 @@ export function themeForm(t){keep(t);
  fld("f-parent","Placé dans",sel("f-parent",[["","Aucun (thème principal)"]].concat(thTree().filter(o=>!ex[o.t.id]).map(o=>[o.t.id,thLabel(o)])),t.parent||""))+
  fld("","Couleur",'<div class="opts">'+COLORS.map(c=>'<button type="button" class="sw" style="--c:'+c+'" data-act="pick" data-g="tcol" data-v="'+c+'" aria-label="Couleur" aria-pressed="'+(col===c)+'"></button>').join("")+'</div>')+
  fld("f-tdue","Échéance (facultatif)",'<input class="in" type="date" id="f-tdue" value="'+esc(t.due||"")+'">')+
- fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Personnel",I("lock")]],t.id?(t.priv?"priv":"shared"):(pt?(pt.priv?"priv":"shared"):"priv")))+
- '<p class="sub" style="margin:-4px 0 0">Un thème personnel n\'est visible que par vous, ainsi que les éléments qui lui sont rattachés.</p>'+acts("themes",t.id,"saveTheme",t.priv))}
+ fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Privé",I("lock")]],t.id?(t.priv?"priv":"shared"):(pt?(pt.priv?"priv":"shared"):"priv")))+
+ '<p class="sub" style="margin:-4px 0 0">Un thème privé n\'est visible que par vous, ainsi que les éléments qui lui sont rattachés.</p>'+acts("themes",t.id,"saveTheme",t.priv))}
 export function profileForm(first){
  const m=memb(S.uid)||(Cloud.ready&&localMember())||{};
  modal('<h3>'+(first?"Bienvenue chez vous":"Mon profil")+'</h3>'+(first?'<p class="sub" style="margin:-6px 0 4px">Choisissez le prénom et la couleur qui vous représenteront dans la famille.</p>':"")+fld("f-title","Prénom",'<input class="in" id="f-title" value="'+esc(m.name||"")+'" autocomplete="off">')+

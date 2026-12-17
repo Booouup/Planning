@@ -71,7 +71,7 @@ test("bouton Installer : menu de gauche et Réglages", async ({ page, site }) =>
 
 test("iPhone : mode d'emploi pour l'écran d'accueil", async ({ browser, site }) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" });
-  const page = await c.newPage(); await prepare(page); await page.goto(site.url); await page.locator(".gear").click();
+  const page = await c.newPage(); await prepare(page); await page.goto(site.url); await page.locator("#tabbar [data-v=settings]").click();
   await page.locator("#appsec [data-act=install]").click(); await expect(page.locator("#layer")).toContainText("Sur l'écran d'accueil"); await save(page); await c.close();
 });
 

@@ -8,10 +8,11 @@ import { applyKind } from "./forms.js";
 export const fld=(id,label,inner,cls)=>'<div class="fld'+(cls?" "+cls:"")+'">'+(id?'<label for="'+id+'">'+label+'</label>':'<span class="l">'+label+'</span>')+inner+'</div>';
 export const sel=(id,items,cur)=>'<select class="in" id="'+id+'">'+items.map(i=>'<option value="'+esc(i[0])+'"'+(String(i[0])===String(cur||"")?" selected":"")+'>'+esc(i[1])+'</option>').join("")+'</select>';
 export const opts=(g,items,cur,multi)=>'<div class="opts">'+items.map(i=>{const on=multi?cur.indexOf(String(i[0]))>=0:String(i[0])===String(cur);return'<button type="button" data-act="pick" data-g="'+g+'" data-v="'+esc(i[0])+'"'+(multi?" data-m=\"1\"":"")+' aria-pressed="'+on+'">'+(i[2]||"")+esc(i[1])+'</button>'}).join("")+'</div>';
-export function modal(html,locked){$("#layer").innerHTML='<div class="scrim" data-act="scrim"'+(locked?' data-locked="1"':"")+'><div class="modal card" role="dialog" aria-modal="true">'+html+'</div></div>';const f=$("#layer input");if(f)f.focus();applyVis();applyKind()}
+export function modal(html,locked){const L=$("#layer"),h='<div class="scrim" data-act="scrim"'+(locked?' data-locked="1"':"")+'><div class="modal card" role="dialog" aria-modal="true">'+html+'</div></div>';if(L.dataset.stack){delete L.dataset.stack;L.insertAdjacentHTML("beforeend",h)}else L.innerHTML=h;const f=$("#layer input");if(f)f.focus();applyVis();applyKind()}
 export function applyVis(){applyKind()}
-export const visF=(t)=>fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Personnel",I("lock")]],t.id?(t.priv?"priv":"shared"):(t.vis||S.qv)));
-export const closeModal=()=>{$("#layer").innerHTML=""};
+export const visF=(t)=>fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Privé",I("lock")]],t.id?(t.priv?"priv":"shared"):(t.vis||S.qv)));
+/* Plusieurs fenêtres peuvent se superposer (fiche d'un élément au-dessus de la fenêtre d'un jour) : on ferme celle du dessus */
+export const closeModal=()=>{const L=$("#layer"),s=L.querySelectorAll(".scrim");if(s.length>1){s[s.length-1].remove();return}L.innerHTML=""};
 export const val=id=>{const e=document.getElementById(id);return e?e.value:""};
 export const pickv=g=>{const b=document.querySelector('#layer [data-g="'+g+'"][aria-pressed="true"]');return b?b.dataset.v:""};
 export const pickm=g=>Array.prototype.map.call(document.querySelectorAll('#layer [data-g="'+g+'"][aria-pressed="true"]'),b=>b.dataset.v);

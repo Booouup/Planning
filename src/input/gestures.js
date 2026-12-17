@@ -20,3 +20,16 @@ import { DR, markDragEnd } from "./dnd.js";
   else{const was=t.due||"";W(Store.upd("tasks",t.id,{due:addD(TODAY(),1)},t.priv));toastUndo("Reportée à demain",()=>W(Store.upd("tasks",t.id,{due:was},t.priv)))}});
  document.addEventListener("touchcancel",()=>{if(s&&s.on){s.r.style.transform="";s.r.classList.remove("sw-r","sw-l")}s=null});
 })();
+
+/* Semaine et mois sur téléphone : glisser le doigt à gauche = période suivante, à droite = période précédente */
+(function(){let s=null;
+ document.addEventListener("touchstart",e=>{s=null;if(e.touches.length!==1||document.querySelector(".scrim")||S.view!=="cal")return;
+  if(!e.target.closest||!e.target.closest("#view .wk,#view .cal"))return;
+  if(e.target.closest("[data-drag]"))return;
+  const p=e.touches[0];s={x:p.clientX,y:p.clientY}},{passive:true});
+ document.addEventListener("touchend",e=>{if(!s)return;const q=s;s=null;const p=e.changedTouches[0];if(!p)return;
+  const dx=p.clientX-q.x,dy=p.clientY-q.y;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  A.calMove({dataset:{v:dx<0?"1":"-1"}})},{passive:true});
+ document.addEventListener("touchcancel",()=>{s=null});
+})();

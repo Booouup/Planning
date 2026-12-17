@@ -17,7 +17,7 @@ export function authForm(mode,mail){const up=mode==="up";
  '<div class="acts"><button class="btn" type="button" data-act="authCancel">Annuler</button><button class="btn primary" type="button" data-act="authGo" data-v="'+mode+'">'+(up?"Créer le compte":"Se connecter")+'</button></div>',true)}
 
 export function homeForm(mode){const join=mode==="join";
- modal('<h3>Votre foyer</h3>'+P("Un foyer réunit les personnes qui partagent le planning. Vos éléments personnels restent visibles par vous seul.")+
+ modal('<h3>Votre foyer</h3>'+P("Un foyer réunit les personnes qui partagent le planning. Vos éléments privés restent visibles par vous seul.")+
  '<div class="opts">'+[["new","Créer un foyer"],["join","J'ai un code d'invitation"]].map(o=>'<button type="button" data-act="homeMode" data-v="'+o[0]+'" aria-pressed="'+((join?"join":"new")===o[0])+'">'+o[1]+'</button>').join("")+'</div>'+
  (join?fld("h-code","Code d'invitation",'<input class="in" id="h-code" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGH-JKMN">'):fld("h-name","Nom du foyer",'<input class="in" id="h-name" autocomplete="off" value="Maison">'))+
  '<div class="acts"><button class="btn" type="button" data-act="signOut">Se déconnecter</button><span class="sp"></span><button class="btn primary" type="button" data-act="homeGo" data-v="'+(join?"join":"new")+'">'+(join?"Rejoindre":"Créer")+'</button></div>',true)}
@@ -31,7 +31,7 @@ export function inviteForm(code){
  '<div class="acts"><button class="btn" type="button" data-act="closeModal">Fermer</button><button class="btn primary" type="button" data-act="inviteCopy" data-v="'+esc(code)+'">'+I("copy")+'Copier l\'invitation</button></div>')}
 
 export function moveForm(n){
- modal('<h3>Reprendre vos données ?</h3>'+P(n+" élément"+(n>1?"s ont été saisis":" a été saisi")+" sur cet appareil avant la connexion.")+P("Les éléments « Famille » seront visibles par votre foyer, les éléments « Perso » par vous seul.")+
+ modal('<h3>Reprendre vos données ?</h3>'+P(n+" élément"+(n>1?"s ont été saisis":" a été saisi")+" sur cet appareil avant la connexion.")+P("Les éléments « Famille » seront visibles par votre foyer, les éléments « Privé » par vous seul.")+
  '<div class="acts"><button class="btn" type="button" data-act="moveNo">Ne pas les reprendre</button><button class="btn primary" type="button" data-act="moveGo">Reprendre</button></div>',true)}
 
 export function confirmForm(title,text,act,label,d){

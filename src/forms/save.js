@@ -21,14 +21,14 @@ function commit(col,id,d,base){
  if(old)W(Store.del(col,id,!!old.priv));
  return put(col,old?id:rid(),full,priv)}
 export const SAVE={
- saveTask(id){const title=need();if(!title)return;const pv=pickv("vis")==="priv",k=pickv("kind")||"task";{const th=thm(val("f-theme"));if(th&&th.priv&&!pv)return toast("Ce thème est personnel : choisissez la visibilité « Personnel ».")}
+ saveTask(id){const title=need();if(!title)return;const pv=pickv("vis")==="priv",k=pickv("kind")||"task";{const th=thm(val("f-theme"));if(th&&th.priv&&!pv)return toast("Ce thème est privé : choisissez la visibilité « Privé ».")}
   const sb=document.querySelector('#layer [data-act="saveTask"]'),src=(sb&&sb.dataset.src)||"tasks",dst=k==="event"?"events":"tasks";let d,base;
   if(k==="event"){if(!val("f-due"))return toast("Choisissez une date.");
-   d={title,kind:"event",date:val("f-due"),time:val("f-time"),end:val("f-end"),place:val("f-place").trim(),notes:val("f-notes").trim(),theme:val("f-theme"),remind:val("f-rem"),who:pv?[]:pickm("who")};base={by:S.uid,at:Date.now()};
+   d={title,kind:"event",date:val("f-due"),time:val("f-time"),end:val("f-end"),place:val("f-place").trim(),notes:val("f-notes").trim(),theme:val("f-theme"),remind:val("f-rem"),prio:+pickv("prio")||0,who:pv?[]:pickm("who")};base={by:S.uid,at:Date.now()};
    if(d.date.slice(0,7)===S.cal.slice(0,7))S.sel=d.date}
   else{
    const items=k==="list"?Array.prototype.map.call(document.querySelectorAll("#f-items .irow"),r=>({t:r.querySelector("input").value.trim(),d:r.querySelector(".chk").classList.contains("on")?1:0})).filter(i=>i.t):[];
-   d={title,kind:k,items,notes:val("f-notes").trim(),due:val("f-due"),time:val("f-time"),list:val("f-list"),theme:val("f-theme"),who:pv?"":val("f-who"),prio:k==="note"?0:(+pickv("prio")||0),repeat:k==="note"?"":val("f-rep"),remind:k==="note"?"":val("f-rem")};
+   d={title,kind:k,items,notes:val("f-notes").trim(),due:val("f-due"),time:val("f-time"),list:val("f-list"),theme:val("f-theme"),who:pv?"":val("f-who"),prio:+pickv("prio")||0,repeat:k==="note"?"":val("f-rep"),remind:k==="note"?"":val("f-rem")};
    if(k==="note"){d.done=false;d.doneAt=0}
    if(k==="list"){const all=items.length>0&&items.every(i=>i.d),old=id&&src==="tasks"?S.tasks.find(x=>x.id===id):null;d.done=all;d.doneAt=all?((old&&old.done&&old.doneAt)||Date.now()):0;d.doneBy=all?((old&&old.doneBy)||S.uid):""}
    base={done:false,doneAt:0,by:S.uid,at:Date.now()}}
@@ -36,8 +36,8 @@ export const SAVE={
   else commit(dst,id,d,base);
   closeModal()},
  saveTheme(id){const name=need();if(!name)return;const pv=pickv("vis")==="priv",par=val("f-parent"),pt=thm(par);
-  if(pt&&pt.priv&&!pv)return toast("Le thème parent est personnel : choisissez la visibilité « Personnel ».");
-  if(!pv&&id&&thKids(id).some(k=>k.priv))return toast("Ce thème contient des sous-thèmes personnels : gardez-le personnel.");
+  if(pt&&pt.priv&&!pv)return toast("Le thème parent est privé : choisissez la visibilité « Privé ».");
+  if(!pv&&id&&thKids(id).some(k=>k.priv))return toast("Ce thème contient des sous-thèmes privés : gardez-le privé.");
   commit("themes",id,{name:name,color:pickv("tcol")||COLORS[0],parent:par,due:val("f-tdue")},{at:Date.now()});closeModal()},
  saveEvent(id){const title=need();if(!title)return;if(!val("f-date"))return toast("Choisissez une date.");const pv=pickv("vis")==="priv";const d={title,date:val("f-date"),time:val("f-time"),end:val("f-end"),place:val("f-place").trim(),notes:val("f-notes").trim(),who:pv?[]:pickm("who")};
   commit("events",id,d,{by:S.uid,at:Date.now()});if(d.date.slice(0,7)===S.cal.slice(0,7))S.sel=d.date;closeModal()},

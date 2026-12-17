@@ -40,20 +40,20 @@ function okTheme(d,id){if(d.k==="theme"){const o=d.it;return id!==o.id&&!thDesc(
 function dropTheme(d,id,pos){
  const it=d.it;
  if(d.k==="theme"&&(pos==="b"||pos==="a")){const tg=thm(id);if(!tg)return;const np=tg.parent||"",npt=thm(np);
-  if(npt&&npt.priv&&!it.priv)return toast("Le thème parent est personnel : ce thème doit l'être aussi.");
+  if(npt&&npt.priv&&!it.priv)return toast("Le thème parent est privé : ce thème doit l'être aussi.");
   const sib=(np?thKids(np):S.themes.filter(t=>!t.parent||!thm(t.parent)).sort(thCmp)).filter(t=>t.id!==it.id);
   let i=sib.findIndex(t=>t.id===id);if(i<0)return;if(pos==="a")i++;sib.splice(i,0,it);
   sib.forEach((t,k)=>{const o=(k+1)*1000;if(t.id===it.id)W(Store.upd("themes",t.id,{parent:np,ord:o},t.priv));else if(t.ord!==o)W(Store.upd("themes",t.id,{ord:o},t.priv))});
   toast("Ordre modifié");return}
  const pt=thm(id);
  if(d.k==="theme"){if((it.parent||"")===id)return;
-  if(pt&&pt.priv&&!it.priv)return toast("Le thème de destination est personnel : ce thème doit l'être aussi.");
+  if(pt&&pt.priv&&!it.priv)return toast("Le thème de destination est privé : ce thème doit l'être aussi.");
   W(Store.upd("themes",it.id,{parent:id,ord:Date.now()},it.priv));toast(pt?"Déplacé dans « "+thPath(pt)+" »":"Déplacé à la racine des thèmes");return}
  if((it.theme||"")===id)return;
- if(pt&&pt.priv&&!it.priv)return toast("Ce thème est personnel : passez d'abord l'élément en « Personnel ».");
+ if(pt&&pt.priv&&!it.priv)return toast("Ce thème est privé : passez d'abord l'élément en « Privé ».");
  W(Store.upd(colOf(it),it.id,{theme:id},it.priv));toast(pt?"Déplacé dans « "+thPath(pt)+" »":"Retiré de son thème")}
 function place(x,y){
- const g=DR.ghost;if(!g||!DR.s)return;g.style.left=Math.max(8,Math.min(x+14,innerWidth-280))+"px";g.style.top=(y+14)+"px";
+ const g=DR.ghost;if(!g||!DR.s)return;g.style.transform="translate("+Math.max(8,Math.min(x+14,innerWidth-280))+"px,"+(y+14)+"px) rotate(2deg) scale(1.04)";
  clearMarks();DR.tgt=null;const el=document.elementFromPoint(x,y),td=el&&el.closest("[data-tdrop]");
  if(td&&okTheme(DR.s.d,td.dataset.tdrop)){const id=td.dataset.tdrop;let pos="i";
   if(DR.s.d.k==="theme"&&id&&(td.classList.contains("subth")||td.classList.contains("tc"))){const r=td.getBoundingClientRect(),f=td.classList.contains("subth")?(y-r.top)/r.height:(x-r.left)/r.width;pos=f<.28?"b":f>.72?"a":"i"}
@@ -70,7 +70,8 @@ function beginDrag(){
  const g=document.createElement("div");g.className="ghost";g.textContent=s.d.it.title||s.d.it.name;document.body.appendChild(g);DR.ghost=g;
  document.addEventListener("touchmove",noscroll,{passive:false});place(s.lx,s.ly)}
 function endDrag(drop){
- clearTimeout(DR.tm);const s=DR.s;DR.s=null;document.removeEventListener("touchmove",noscroll);if(!s)return;
+ clearTimeout(DR.tm);const s=DR.s;if(s&&s.active&&drop&&DR.raf){cancelAnimationFrame(DR.raf);DR.raf=0;place(s.lx,s.ly)} /* dernier survol pris en compte avant de lâcher */
+ DR.s=null;document.removeEventListener("touchmove",noscroll);if(!s)return;
  if(DR.ghost){DR.ghost.remove();DR.ghost=null}
  document.body.classList.remove("dnd");s.el.classList.remove("dragging");clearMarks();
  if(s.active){dragEnd=Date.now();const t=DR.tgt;DR.tgt=null;if(drop&&t){if(t.type==="cell")dropDate(s.d,t.date);else if(t.type==="row")dropRow(s.d,t);else if(t.type==="quad")dropQuad(s.d,t.n);else if(t.type==="theme")dropTheme(s.d,t.id,t.pos)}}}
@@ -83,7 +84,7 @@ document.addEventListener("pointerdown",e=>{
  if(e.pointerType!=="mouse")DR.tm=setTimeout(beginDrag,380)});
 document.addEventListener("pointermove",e=>{
  const s=DR.s;if(!s||e.pointerId!==s.id)return;s.lx=e.clientX;s.ly=e.clientY;
- if(s.active){place(e.clientX,e.clientY);return}
+ if(s.active){if(!DR.raf)DR.raf=requestAnimationFrame(()=>{DR.raf=0;if(DR.s&&DR.s.active)place(DR.s.lx,DR.s.ly)});return}
  if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.type==="mouse"?6:10)){if(s.type==="mouse")beginDrag();else endDrag(false)}});
 document.addEventListener("pointerup",e=>{if(DR.s&&e.pointerId===DR.s.id)endDrag(true)});
 document.addEventListener("pointercancel",e=>{if(DR.s&&e.pointerId===DR.s.id)endDrag(false)});

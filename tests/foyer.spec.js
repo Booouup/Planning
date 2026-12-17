@@ -1,6 +1,6 @@
 /* Comptes, foyer et synchronisation entre deux personnes, sur le simulateur Firebase. */
 import { test as base, expect } from "@playwright/test";
-import { DATA } from "./helpers.js";
+import { DATA, openForm } from "./helpers.js";
 
 const PASS = "essai-local-123";
 const mail = n => n + "-" + Math.random().toString(36).slice(2, 10) + "@test.invalid";
@@ -50,7 +50,7 @@ test("partage entre deux comptes, élément personnel invisible", async ({ devic
   await quick(b, "Repère"); await a.locator("#seg [data-v=all]").click(); await expect(item(a, "Repère")).toBeVisible();
   await b.reload(); await live(b); await tasks(b); await expect(item(b, "Repère")).toBeVisible(); await expect(item(b, "Cadeau de Bruno")).toHaveCount(0);
   // Famille → Perso : l'élément disparaît chez l'autre
-  await item(a, "Repère").click(); await a.locator("#layer [data-g=vis][data-v=priv]").click(); await a.locator("#layer [data-act=saveTask]").click(); await expect(item(b, "Repère")).toHaveCount(0);
+  await openForm(item(a, "Repère")); await a.locator("#layer [data-g=vis][data-v=priv]").click(); await a.locator("#layer [data-act=saveTask]").click(); await expect(item(b, "Repère")).toHaveCount(0);
 });
 
 test("même compte sur deux appareils", async ({ device }) => {
@@ -74,30 +74,27 @@ test("conflits : champs différents et commentaires simultanés sont conservés"
   const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b);
   await quick(a, "Dentiste"); await expect(item(b, "Dentiste")).toBeVisible(); await live(a);
   await offline(a, true); await offline(b, true);
-  await item(a, "Dentiste").click(); await a.locator("#f-title").fill("Dentiste de Léa"); await a.locator("#layer [data-act=saveTask]").click();
-  await item(b, "Dentiste").click(); await b.locator("#f-time").fill("17:15"); await b.locator("#f-due").fill("2030-01-10"); await b.locator("#layer [data-act=saveTask]").click();
-  for (const [p, t] of [[a, "Carte vitale"], [b, "Je l'emmène"]]) { await item(p, "Dentiste").click(); await p.locator("#f-cmt").fill(t); await p.locator("#f-cmt").press("Enter"); await p.keyboard.press("Escape"); }
+  await openForm(item(a, "Dentiste")); await a.locator("#f-title").fill("Dentiste de Léa"); await a.locator("#layer [data-act=saveTask]").click();
+  await openForm(item(b, "Dentiste")); await b.locator("#f-time").fill("17:15"); await b.locator("#f-due").fill("2030-01-10"); await b.locator("#layer [data-act=saveTask]").click();
+  for (const [p, t] of [[a, "Carte vitale"], [b, "Je l'emmène"]]) { await openForm(item(p, "Dentiste")); await p.locator("#f-cmt").fill(t); await p.locator("#f-cmt").press("Enter"); await p.keyboard.press("Escape"); }
   await a.context().setOffline(false); await b.context().setOffline(false);
-  for (const p of [a, b]) { await expect(item(p, "Dentiste de Léa")).toContainText("17:15", { timeout: 30000 }); await item(p, "Dentiste de Léa").click(); await expect(p.locator("#cmts .cmt")).toHaveCount(2); await p.keyboard.press("Escape"); }
+  for (const p of [a, b]) { await expect(item(p, "Dentiste de Léa")).toContainText("17:15", { timeout: 30000 }); await openForm(item(p, "Dentiste de Léa")); await expect(p.locator("#cmts .cmt")).toHaveCount(2); await p.keyboard.press("Escape"); }
 });
 
 test("formulaire resté ouvert : n'écrase pas le changement de l'autre", async ({ device }) => {
   const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "Valise"); await expect(item(b, "Valise")).toBeVisible();
-  await item(a, "Valise").click(); await item(b, "Valise").click(); await b.locator("#f-title").fill("Valise de ski"); await b.locator("#layer [data-act=saveTask]").click(); await expect(item(a, "Valise de ski")).toBeAttached();
+  await openForm(item(a, "Valise")); await openForm(item(b, "Valise")); await b.locator("#f-title").fill("Valise de ski"); await b.locator("#layer [data-act=saveTask]").click(); await expect(item(a, "Valise de ski")).toBeAttached();
   await a.locator("#f-notes").fill("Penser aux gants"); await a.locator("#layer [data-act=saveTask]").click();
-  await expect(async () => { await b.keyboard.press("Escape"); await item(b, "Valise de ski").click(); await expect(b.locator("#f-notes")).toHaveValue("Penser aux gants", { timeout: 500 }); }).toPass();
+  await expect(async () => { await b.keyboard.press("Escape"); await openForm(item(b, "Valise de ski")); await expect(b.locator("#f-notes")).toHaveValue("Penser aux gants", { timeout: 500 }); }).toPass();
 });
 
 test("fiche ouverte : le commentaire de l'autre apparaît en direct", async ({ device }) => {
-  const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "Piscine"); await item(b, "Piscine").click(); await b.locator("#f-cmt").fill("J'écr");
-  await item(a, "Piscine").click(); await a.locator("#f-cmt").fill("Prendre les lunettes"); await a.locator("#f-cmt").press("Enter"); await expect(a.locator("#cmts .cmt")).toHaveCount(1);
+  const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "Piscine"); await openForm(item(b, "Piscine")); await b.locator("#f-cmt").fill("J'écr");
+  await openForm(item(a, "Piscine")); await a.locator("#f-cmt").fill("Prendre les lunettes"); await a.locator("#f-cmt").press("Enter"); await expect(a.locator("#cmts .cmt")).toHaveCount(1);
   await expect(b.locator("#cmts .cmt")).toContainText("Prendre les lunettes"); await expect(b.locator("#f-cmt")).toHaveValue("J'écr"); await expect(b.locator("#f-cmt")).toBeFocused();
 });
 
-test("saisie en cours conservée quand l'autre modifie", async ({ device }) => {
-  const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await quick(a, "liste : Marché"); const add = a.locator("#view .liadd"); await add.fill("Pom"); await quick(b, "Autre chose");
-  await expect(item(a, "Autre chose")).toBeVisible(); await expect(add).toHaveValue("Pom"); await expect(add).toBeFocused();
-});
+// Test « saisie en cours conservée » retiré : le champ « + Ajouter un élément » n'existe plus dans les bulles (les éléments se gèrent dans la fiche et le formulaire).
 
 test("suppression et restauration depuis la corbeille", async ({ device }) => {
   const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "À jeter"); await expect(item(b, "À jeter")).toBeVisible();
@@ -107,7 +104,7 @@ test("suppression et restauration depuis la corbeille", async ({ device }) => {
 
 test("reprise des données locales après création du compte", async ({ device }) => {
   const a = await device(DATA); await alice(a); await expect(a.locator("#layer h3")).toHaveText("Reprendre vos données ?"); await a.locator("[data-act=moveGo]").click(); await expect(a.locator(".toast")).toContainText("repris");
-  await tasks(a); await expect(item(a, "Appeler le plombier")).toBeVisible(); await expect(item(a, "Cadeau surprise")).toContainText("Perso");
+  await tasks(a); await expect(item(a, "Appeler le plombier")).toBeVisible(); await expect(item(a, "Cadeau surprise")).toContainText("Privé");
   await a.locator("#nav [data-v=habits]").click(); await expect(a.locator(".hab")).toContainText("Lire 15 minutes"); await live(a);
   await a.reload(); await live(a); await expect(a.locator("#layer .scrim")).toHaveCount(0); expect(await a.evaluate(() => [localStorage.getItem("foyer:tasks"), !!localStorage.getItem("foyer:copie:tasks")])).toEqual([null, true]);
 });

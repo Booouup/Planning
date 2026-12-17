@@ -36,9 +36,9 @@ Object.assign(A,{
  invite(el){return busy(el,async()=>{inviteForm(code4(await Cloud.api.invite(Cloud.hid)))})},
  async inviteCopy(el){try{await navigator.clipboard.writeText(invText(el.dataset.v));toast("Invitation copiée. Collez-la dans un message.")}catch(e){toast("Copie impossible : notez le code affiché.")}},
  memberDel(el){const m=memb(el.dataset.id);if(!m)return;
-  if(!el.dataset.ok)return confirmForm("Retirer "+m.name+" du foyer ?",m.name+" ne verra plus les éléments partagés. Ses éléments personnels sont conservés dans son compte, et les éléments partagés restent dans le foyer.","memberDel","Retirer",' data-id="'+m.id+'"');
+  if(!el.dataset.ok)return confirmForm("Retirer "+m.name+" du foyer ?",m.name+" ne verra plus les éléments partagés. Ses éléments privés sont conservés dans son compte, et les éléments partagés restent dans le foyer.","memberDel","Retirer",' data-id="'+m.id+'"');
   return busy(el,async()=>{await Cloud.api.removeMember(Cloud.hid,m.id);closeModal();toast(m.name+" ne fait plus partie du foyer.")})},
- homeLeave(el){if(!el.dataset.ok)return confirmForm("Quitter le foyer ?","Vous ne verrez plus les éléments partagés. Vos éléments personnels sont conservés.","homeLeave","Quitter le foyer");
+ homeLeave(el){if(!el.dataset.ok)return confirmForm("Quitter le foyer ?","Vous ne verrez plus les éléments partagés. Vos éléments privés sont conservés.","homeLeave","Quitter le foyer");
   return busy(el,()=>Cloud.run(async api=>{await api.removeMember(Cloud.hid,S.uid);Cloud.forget();later("Vous avez quitté le foyer.")}))},
 
  moveNo(){try{localStorage.setItem("foyer:repris","non")}catch(e){}closeModal()},

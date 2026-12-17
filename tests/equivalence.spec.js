@@ -1,3 +1,4 @@
+/* MIS EN VEILLE le 17 décembre 2026 : l'apparence et la navigation ont été changées volontairement (onglet Tâches unique, fiche en lecture seule, bulles). La comparaison écran par écran avec reference/index.html ne peut plus réussir. À refaire sur la nouvelle référence si besoin. */
 /* Compare écran par écran la version d'origine et la nouvelle : même HTML, même image (la correction du défilement est aussi appliquée à l'original). */
 import fs from "node:fs";
 import { test, expect, prepare, DATA } from "./helpers.js";
@@ -54,7 +55,7 @@ async function compare(browser, a, b) {
 }
 
 for (const [name, size] of Object.entries(SIZES)) for (const mode of ["light", "dark"]) for (const view of VIEWS)
-  test(`${name} ${mode} ${view}`, async ({ browser }, info) => {
+  test.skip(`${name} ${mode} ${view}`, async ({ browser }, info) => {
     const { OLD, NEW } = info.project.metadata;
     const a = await shot(browser, OLD, size, mode, view), b = await shot(browser, NEW, size, mode, view);
     expect(b.html).toBe(a.html);

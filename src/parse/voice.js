@@ -6,7 +6,7 @@ import { parseQuick } from "./quick.js";
 
 const MOIS=["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
 export function parseVoice(raw){
- const o={title:"",kind:"task",due:"",time:"",who:"",list:"",theme:"",prio:0,tags:[]};
+ const o={priv:false,title:"",kind:"task",due:"",time:"",who:"",list:"",theme:"",prio:0,tags:[]};
  let s=" "+String(raw||"").trim()+" ";
  s=s.replace(/[.,;?]+(?=\s)/g," ").replace(/\s{2,}/g," ");
  const cut=(re,fn)=>{const m=re.exec(s);if(!m)return false;s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length);if(fn)fn(m);return true};
@@ -16,6 +16,8 @@ export function parseVoice(raw){
   if(m){const w=m[2].replace(/\s.*/,"").replace("-","");o.kind=KM[w]||"task";const keep=w==="rendezvous"||w==="reunion"||w==="rdv";s=" "+s.slice(keep?m[1].length:m[0].length)}}
  if(o.kind==="event"){}else{const n=norm(s);const m=/\s(evenement)(?=\s)/.exec(n);if(m){s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length);o.kind="event"}}
  if(o.kind==="note")o.tags.push(["Note","k"]);else if(o.kind==="list")o.tags.push(["Liste à cocher","k"]);else if(o.kind==="event")o.tags.push(["Événement","k"]);
+ // privé : « privé », « en privé », « perso », « personnel » (le mot est retiré du titre)
+ {const n=norm(s),m=/\s(?:en\s)?(prive|privee|prives|privees|personnel|personnelle|perso)(?=\s)/.exec(n);if(m){o.priv=true;o.tags.push(["Privé","v"]);s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}}
  // heures dictées
  s=s.replace(/\s(?:a\s|à\s)?midi(?:\set\sdemi)?(?=\s)/gi,m=>/demi/i.test(m)?" 12h30 ":" 12h00 ");
  s=s.replace(/(\d{1,2})\s*(?:heures?|h|:)\s*(\d{2})?/gi,(m,h,mi)=>" "+h+"h"+(mi||"")+" ");

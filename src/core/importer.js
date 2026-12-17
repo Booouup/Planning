@@ -11,7 +11,7 @@ export function unknownMembers(j){
  const out={},names={};(j.members||[]).forEach(m=>{names[m.id]=m.name});let mine=null;
  each(j,(c,x)=>{if(x.priv&&!mine)mine=x.by||x.uid||null;
   new Set(ids(c,x)).forEach(id=>{if(!id||S.members.some(m=>m.id===id))return;const o=out[id]=out[id]||{id:id,name:names[id]||"",n:0,ex:""};o.n++;if(!o.ex&&(x.title||x.name))o.ex=x.title||x.name})});
- // Les éléments personnels d'une sauvegarde appartiennent à la personne qui l'a faite
+ // Les éléments privés d'une sauvegarde appartiennent à la personne qui l'a faite
  return Object.values(out).map(o=>Object.assign(o,{me:o.id==="local"||o.id===mine}))}
 
 /* Ajoute ce qui manque. map : ancien identifiant → nouveau, ou "" pour ne relier à personne */

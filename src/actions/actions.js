@@ -1,5 +1,5 @@
 /* Toutes les actions des boutons (attribut data-act). */
-import { $, I, TODAY, addD, dueLabel, esc, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
+import { $, I, TODAY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { checked, nextDue, thDesc, thTree, thm } from "../core/model.js";
 import { exportJson } from "../core/backup.js";
@@ -13,8 +13,10 @@ import { addMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
+import { dayItems, listBox, rowFor } from "../views/parts.js";
 import { closeModal, cmtRow, itemRow, modal, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
+import { viewItem } from "../forms/view.js";
 import { eventForm, habitForm, listForm, profileForm, taskForm, themeForm } from "../forms/forms.js";
 import { mapForm } from "../forms/account.js";
 import { SAVE } from "../forms/save.js";
@@ -22,20 +24,37 @@ import { themeCascade, themeCount } from "./theme-ops.js";
 import { qa, voiceForm } from "../input/quickadd.js";
 
 export function savePref(k,v){S.prefs=Object.assign({},S.prefs,{[k]:v});render();const d=Object.assign({},S.prefs);delete d.id;W(Store.set("prefs","main",d,true))}
+/* Résultat de recherche : on reste dans l'affichage courant de l'onglet Tâches (Aujourd'hui, Semaine, Mois, Toutes) et on y montre l'élément :
+   la semaine ou le mois qui le contient avec son jour encadré, ou la bulle repérée. Ailleurs : son thème, sinon son jour, sinon Toutes. */
+function srFlash(id){setTimeout(()=>{const n=document.querySelector('#view .found');if(n)n.scrollIntoView({block:"center",behavior:"smooth"})},60)}
+function srGo(it,ev){const d=ev?it.date:it.due;
+ if(S.view==="cal"&&d){S.sel=d;S.cal=d.slice(0,8)+"01";S.wk=mondayOf(d)}
+ else if(S.view==="today"||S.view==="tasks"||S.view==="cal"){if(S.view==="cal"){S.view="tasks"}}
+ else if(it.theme&&thm(it.theme)){S.view="themes";S.theme=it.theme}
+ else if(d){S.view="cal";S.calMode="month";S.cal=d.slice(0,8)+"01";S.sel=d;S.wk=mondayOf(d)}
+ else S.view="tasks";
+ S.found=it.id;render();srFlash(it.id)}
+/* Téléphone, semaine : les éléments du jour s'affichent dans une fenêtre, seulement quand on appuie sur le jour */
+function dayModal(){const it=dayItems(S.sel);
+ modal('<div class="dayw"><h3>'+esc(cap(fmt(S.sel,{weekday:"long",day:"numeric",month:"long"})))+'</h3><div style="margin:10px 0 12px"><button class="btn sm" data-act="newTask" data-d="'+S.sel+'" type="button">'+I("plus")+'Ajouter à cette date</button></div>'+(it.length?listBox(it.map(rowFor).join("")):'<div class="card empty">Journée libre.</div>')+'<div class="acts"><button class="btn" data-act="closeModal" type="button">Fermer</button></div></div>')}
+const overDay=()=>{if(document.querySelector("#layer .dayw"))$("#layer").dataset.stack="1"};
 export const A={
  nav(el){S.view=el.dataset.v;if(S.moreOpen===false&&navHid().indexOf(S.view)>=0)S.moreOpen=null;if(S.view==="themes")S.theme=null;$("#scroll").scrollTop=0;render()},
  toggleTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
   if(!t.done&&t.repeat&&t.due){const nd=nextDue(t.due,t.repeat);W(Store.upd("tasks",t.id,Object.assign({due:nd},t.items?{items:t.items.map(i=>({t:i.t,d:0}))}:{}),t.priv));toast("Prochaine échéance : "+dueLabel(nd).toLowerCase());return}
   W(Store.upd("tasks",t.id,Object.assign({done:!t.done,doneAt:t.done?0:Date.now(),doneBy:t.done?"":S.uid},(!t.done&&t.kind==="list"&&t.items)?{items:t.items.map(i=>({t:i.t,d:1}))}:{}),t.priv))},
+ viewAdd(tg){const t=S.tasks.find(x=>x.id===tg.dataset.vadd),v=tg.value.trim();if(!t||!v)return;const n=(t.items||[]).length;W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value="";const m=tg.closest(".vs"),box=m&&m.querySelector(".vi");if(box){box.insertAdjacentHTML("beforeend",'<button type="button" class="vit" data-act="viewItemTog" data-id="'+esc(t.id)+'" data-i="'+n+'" aria-pressed="false"><span class="chk">'+I("check")+'</span><span class="vtx">'+esc(v)+'</span></button>');const h=m.querySelector("h4");h.textContent="À cocher · "+m.querySelectorAll(".vit.on").length+" sur "+m.querySelectorAll(".vit").length}tg.focus()},
+ viewItemTog(el){A.toggleItem(el);const on=!el.classList.contains("on");el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);const c=el.querySelector(".chk");if(c)c.classList.toggle("on",on);const m=el.closest(".vs"),h=m&&m.querySelector("h4");if(h){const a=m.querySelectorAll(".vit"),n=m.querySelectorAll(".vit.on").length;h.textContent="À cocher · "+n+" sur "+a.length}},
  toggleItem(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t||!t.items)return;const i=Number(el.dataset.i);const items=t.items.map((it,j)=>j===i?{t:it.t,d:it.d?0:1}:it);const done=items.length>0&&items.every(it=>it.d);W(Store.upd("tasks",t.id,{items:items,done:done,doneAt:done?Date.now():0,doneBy:done?S.uid:""},t.priv))},
  itemAdd(){const c=document.getElementById("f-items");if(!c)return;c.insertAdjacentHTML("beforeend",itemRow({}));const r=c.querySelectorAll(".iin");r[r.length-1].focus()},
  itemChk(el){el.classList.toggle("on")},
  itemDel(el){const r=el.closest(".irow");if(r)r.remove()},
  newNote(el){taskForm({kind:"note",list:S.f.list!=="all"?S.f.list:""})},
  newChecklist(el){taskForm({kind:"list",due:el.dataset.d||"",list:S.f.list!=="all"?S.f.list:""})},
- openTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)taskForm(t)},
+ openTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){overDay();viewItem(t,false)}},
+ editItem(el){if(el.dataset.k==="event"){const e=S.events.find(x=>x.id===el.dataset.id);if(e)eventForm(e)}else{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)taskForm(t)}},
  newTask(el){if(el.dataset.kind==="event")taskForm({kind:"event",date:el.dataset.d||S.sel});else{const th=thm(el.dataset.theme);taskForm({due:el.dataset.d||"",list:S.f.list!=="all"?S.f.list:"",theme:th?th.id:"",vis:th&&th.priv?"priv":undefined})}},
- openEvent(el){const e=S.events.find(x=>x.id===el.dataset.id);if(e)eventForm(e)},
+ openEvent(el){const e=S.events.find(x=>x.id===el.dataset.id);if(e){overDay();viewItem(e,true)}},
  newEvent(el){eventForm({date:el.dataset.d||S.sel})},
  openHabit(el){const h=S.habits.find(x=>x.id===el.dataset.id);if(h)habitForm(h)},
  newHabit(){habitForm({})},
@@ -61,6 +80,7 @@ export const A={
  openTheme(el){const t=thm(el.dataset.id);if(t)themeForm(t)},
  themesMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="left:"+Math.max(10,Math.min(r.left+r.width/2-120,innerWidth-250))+"px;bottom:"+(innerHeight-r.top+10)+"px;max-height:60vh;overflow:auto;min-width:230px";
   d.innerHTML='<button type="button" role="menuitem" data-act="nav" data-v="themes">'+I("tag")+'Tous les thèmes</button>'+thTree().map(o=>'<button type="button" role="menuitem" data-act="themeOpen" data-id="'+esc(o.t.id)+'" style="padding-left:'+(12+16*o.d)+'px"><span class="tdot" style="background:'+esc(o.t.color||"#6E7B8B")+'"></span>'+esc(o.t.name)+'</button>').join("");document.body.appendChild(d)},
+ themesTab(el){if(S.view==="themes"&&!S.theme){A.themesMenu(el);return}S.view="themes";S.theme=null;$("#scroll").scrollTop=0;render()},
  themeOpen(el){S.view="themes";S.theme=el.dataset.id;$("#scroll").scrollTop=0;render()},
  themeBack(){const t=thm(S.theme);S.theme=t&&t.parent&&thm(t.parent)?t.parent:null;$("#scroll").scrollTop=0;render()},
  rowDel(el){
@@ -73,8 +93,17 @@ export const A={
   if(!el.dataset.armed){const c=themeCount(id),orig=el.innerHTML;el.dataset.armed="1";el.classList.add("armed");el.innerHTML=I("trash")+"Tout supprimer"+(c?" ("+c+") ":" ")+"?";setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove("armed");el.innerHTML=orig}},3000);return}
   themeCascade(id)},
  catSel(el){S.cat=el.dataset.v;render()},
- fList(el){S.f.list=el.dataset.v;render()},
- fWho(el){S.f.who=el.dataset.v;render()},
+ ccMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=pref("colorCode")||"type",mob=el.classList.contains("cfab");d.className="menu card";d.setAttribute("role","menu");d.style.cssText=mob?"right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px":"left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
+  d.innerHTML=[["type","Types d'éléments"],["prio","Priorités"],["theme","Thèmes"]].map(o=>'<button type="button" role="menuitem" data-act="ccSet" data-v="'+o[0]+'">'+I("palette")+'Code couleurs : '+o[1]+(cur===o[0]?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
+ ccSet(el){savePref("colorCode",el.dataset.v)},
+ filterMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px";
+  const f=S.f,ln=f.list==="all"?"Toutes":((S.lists.find(l=>l.id===f.list)||{}).name||"Toutes"),wn=f.who==="all"?"Tout le monde":((S.members.find(m=>m.id===f.who)||{}).name||"Tout le monde");
+  d.innerHTML='<button type="button" role="menuitem" data-act="fMenuSub" data-v="list">'+I("listi")+'Étiquette : '+esc(ln)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="who">'+I("users")+'Personne : '+esc(wn)+'</button><button type="button" role="menuitem" data-act="fDone">'+I("check")+(pref("showDone")?"Masquer les terminées":"Afficher les terminées")+'</button>';document.body.appendChild(d)},
+ fMenuSub(el){const b=document.querySelector(".ffab");if(!b)return;const r=b.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px;max-height:60vh;overflow:auto";
+  const f=S.f;d.innerHTML=el.dataset.v==="list"?'<button type="button" role="menuitem" data-act="fList" data-v="all">Toutes'+(f.list==="all"?" ✓":"")+'</button>'+S.lists.map(l=>'<button type="button" role="menuitem" data-act="fList" data-v="'+esc(l.id)+'">'+esc(l.name)+(f.list===l.id?" ✓":"")+'</button>').join(""):'<button type="button" role="menuitem" data-act="fWho" data-v="all">Tout le monde'+(f.who==="all"?" ✓":"")+'</button>'+S.members.map(m=>'<button type="button" role="menuitem" data-act="fWho" data-v="'+esc(m.id)+'">'+esc(m.name)+(f.who===m.id?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
+ fOpen(el){S.fo=S.fo===el.dataset.v?"":el.dataset.v;render()},
+ fList(el){S.f.list=el.dataset.v;S.fo="";render()},
+ fWho(el){S.f.who=el.dataset.v;S.fo="";render()},
  fDone(){savePref("showDone",!pref("showDone"))},
  async deskAuto(){try{await setAuto(!Desk.auto)}catch(e){toast("Réglage impossible sur cet ordinateur.")}render()},
  async deskUpdate(){const p=installUpdate();render();try{await p}catch(e){toast("Mise à jour impossible. Vérifiez votre connexion Internet, puis réessayez.")}render()},
@@ -92,13 +121,14 @@ export const A={
  search(){modal('<div class="srch"><input class="in" id="sq" placeholder="Rechercher une tâche, une note, un thème…" autocomplete="off" aria-label="Rechercher"><div id="sres" class="sres"></div></div>');const i=$("#sq");$("#sres").innerHTML=srHtml("");i.focus();i.addEventListener("input",()=>{$("#sres").innerHTML=srHtml(i.value)})},
  srOpen(el){const k=el.dataset.k,id=el.dataset.id;closeModal();
   if(k==="theme"){S.view="themes";S.theme=id;$("#scroll").scrollTop=0;render();return}
-  if(k==="event"){const e=S.events.find(x=>x.id===id);if(e)eventForm(e);return}
-  const t=S.tasks.find(x=>x.id===id);if(t)taskForm(t)},
+  if(k==="event"){const e=S.events.find(x=>x.id===id);if(e){srGo(e,true);viewItem(e,true)}return}
+  const t=S.tasks.find(x=>x.id===id);if(t){srGo(t,false);viewItem(t,false)}},
  cmtAdd(){const i=$("#f-cmt");if(!i)return;const txt=i.value.trim();if(!txt)return;
   const col=i.dataset.src==="events"?"events":"tasks",it=S[col].find(x=>x.id===i.dataset.id);if(!it)return;
   const c={by:S.uid,t:txt,at:Date.now()},arr=(it.comments||[]).concat([c]);it.comments=arr;
   W(Store.append(col,it.id,"comments",c,it.priv));$("#cmts").insertAdjacentHTML("beforeend",cmtRow(c));i.value="";i.focus()},
  famTasks(el){S.f.who=el.dataset.id;S.f.list="all";S.view="tasks";$("#scroll").scrollTop=0;render()},
+ tMode(el){const m=el.dataset.v;if(m==="today"||m==="all"){S.view=m==="all"?"tasks":"today";$("#scroll").scrollTop=0;render();return}S.view="cal";if(m===S.calMode){$("#scroll").scrollTop=0;render();return}A.calMode({dataset:{v:m}})},
  calMode(el){const m=el.dataset.v;if(m===S.calMode)return;S.calMode=m;if(m==="week")S.wk=mondayOf(S.sel||TODAY());else S.cal=(S.sel||TODAY()).slice(0,8)+"01";render()},
  themeDup(el){const t=thm(el.dataset.id);if(!t)return;const ids=thDesc(t.id),map={},ths=S.themes.filter(x=>ids[x.id]);ths.forEach(x=>{map[x.id]=rid()});
   ths.forEach(x=>{const d=stripD(x,"themes");d.parent=x.id===t.id?(t.parent||""):map[x.parent];if(x.id===t.id){d.name=x.name+" (copie)";d.ord=Date.now()}d.at=Date.now();put("themes",map[x.id],d,!!x.priv)});
@@ -129,8 +159,9 @@ export const A={
  setPref(el){savePref(el.dataset.k,!pref(el.dataset.k))},
  calMove(el){const v=Number(el.dataset.v);if(S.calMode==="week"){S.wk=addD(S.wk||mondayOf(S.sel||TODAY()),7*v);S.sel=addD(S.sel||TODAY(),7*v);render();return}const d=pd(S.cal);d.setMonth(d.getMonth()+v);S.cal=ymd(d).slice(0,8)+"01";render()},
  calToday(){S.cal=TODAY().slice(0,8)+"01";S.sel=TODAY();S.wk=mondayOf(TODAY());render()},
- selDay(el){S.sel=el.dataset.d;render()},
- seedLists(){["Courses","Maison","École","Perso"].forEach((n,i)=>put("lists",rid(),{name:n,at:Date.now()+i},false))},
+ selDay(el){S.sel=el.dataset.d;render();
+  if(S.view==="cal"&&el.closest&&el.closest(".cell")&&pref("dayView")!=="below"&&window.matchMedia("(max-width:860px)").matches)dayModal()},
+ seedLists(){["Courses","Maison","École","Privé"].forEach((n,i)=>put("lists",rid(),{name:n,at:Date.now()+i},false))},
  editProfile(){profileForm(false)},
  theme(){const r=document.documentElement,c=r.dataset.theme||"auto",n=c==="auto"?"dark":c==="dark"?"light":"auto";if(n==="auto")delete r.dataset.theme;else r.dataset.theme=n;try{localStorage.setItem("foyer:theme",n)}catch(e){}toast("Thème : "+({auto:"automatique",dark:"sombre",light:"clair"})[n])},
  menu(el){menu(el)},

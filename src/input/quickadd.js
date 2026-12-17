@@ -10,12 +10,12 @@ import { taskForm } from "../forms/forms.js";
 /* Ajout rapide */
 export const qa=$("#qa");
 $("#mic").innerHTML=I("mic");$("#srch").innerHTML=I("search");
-export function voiceForm(o){const th=thm(o.theme),vis=th&&th.priv?"priv":undefined;
+export function voiceForm(o){const th=thm(o.theme),vis=(th&&th.priv)||o.priv?"priv":undefined;
  if(o.kind==="event")taskForm({kind:"event",title:o.title,date:o.due||TODAY(),time:o.time,list:o.list,theme:o.theme,vis:vis});
  else taskForm({kind:o.kind,title:o.title,due:o.due,time:o.time,list:o.list,theme:o.theme,prio:o.prio,who:o.who,vis:vis})}
 qa.addEventListener("input",()=>{const o=parseVoice(qa.value);$("#qprev").innerHTML=qa.value.trim()?o.tags.map(t=>'<span class="pill acc">'+esc(t[0])+'</span>').join(""):""});
 qa.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const o=parseVoice(qa.value);if(!o.title)return;
  if(o.kind==="event"){qa.value="";$("#qprev").innerHTML="";voiceForm(o);return}
- const th=thm(o.theme),pv=S.qv==="priv"||!!(th&&th.priv);
+ const th=thm(o.theme),pv=S.qv==="priv"||!!o.priv||!!(th&&th.priv);
  put("tasks",rid(),{title:o.title,kind:o.kind,items:[],notes:"",theme:o.theme,due:o.due,time:o.time,list:o.list,who:pv?"":o.who,prio:o.prio,repeat:"",done:false,doneAt:0,by:S.uid,at:Date.now()},pv);
- qa.value="";$("#qprev").innerHTML="";toast((pv?"Ajoutée en perso : ":"Ajoutée pour la famille : ")+o.title)});
+ qa.value="";$("#qprev").innerHTML="";toast((pv?"Ajoutée en privé : ":"Ajoutée pour la famille : ")+o.title)});
