@@ -195,6 +195,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.8** (18 décembre 2026) : destinataires et cadenas.
 - **Filtres Type et Thème** : le filtre propose, dans cet ordre, Type, Personne, Thème, Étiquette (PC et menu du téléphone). Le filtre par thème inclut les sous-thèmes ; l'onglet Thèmes n'affiche que la carte concernée. Icônes : Type = étiquette, Thème = couches empilées.
 - **Version 0.3.9** (18 décembre 2026) : filtres Type et Thème.
+- **Numéro de version** : affiché en bas des Réglages (injecté par vite.config.js depuis package.json), pour vérifier qu'un appareil a bien la dernière version.
+- **Version 0.3.10** (18 décembre 2026) : numéro de version visible.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.

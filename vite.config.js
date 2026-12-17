@@ -42,7 +42,11 @@ function remarques() {
   };
 }
 
+const VERSION = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+
 export default defineConfig({
+  // Numéro de version, affiché dans les Réglages
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   // Chemins relatifs : la même version servira au site, à Tauri et à Capacitor.
   base: "./",
   plugins: [serviceWorker(), remarques()],
