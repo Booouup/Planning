@@ -1,9 +1,11 @@
 # Fabrique les installateurs Windows et Mac, puis les publie dans « Releases ».
-# Déclenchement : onglet Actions > Installateurs > Run workflow. Penser à augmenter « version » dans package.json.
+# Déclenchement : envoi d'une étiquette « vX.Y.Z » (fabrication automatique), ou onglet Actions > Installateurs > Run workflow. Penser à augmenter « version » dans package.json.
 name: Installateurs
 
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: write

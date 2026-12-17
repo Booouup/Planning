@@ -449,3 +449,10 @@ html[data-cc="theme"] [style*="--ct"]{--c:var(--ct)}
  .fbar .fgrp{display:none}
  .fbar>.tabs{flex:1}
 }
+/* Jours fériés */
+.hol{display:inline-block;max-width:100%;font-size:11px;font-weight:600;line-height:1.3;color:var(--warn);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eyebrow .hol{font-size:inherit;letter-spacing:inherit}
+.cell.fer{background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
+.wkd.fer{background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
+.wkd>.hol{padding:0 4px 4px;text-align:center;white-space:normal}
+@media (max-width:860px){.cell .hol{display:none}.wkd>.hol{font-size:9px;padding:0 1px 3px}}

@@ -8,6 +8,7 @@ export const SETTINGS=[
  {group:"Affichage",items:[
   {key:"dayView",type:"select",def:"popup",label:"Détail d'un jour du mois sur téléphone",desc:"Dans le mois : la liste du jour s'affiche en fenêtre quand on appuie sur le jour, ou en bas de l'écran (la semaine l'affiche toujours en bas).",options:[["popup","En fenêtre"],["below","En bas"]]},
   {key:"colorCode",type:"select",def:"type",label:"Code couleurs des bulles",desc:"Colore les bulles selon leur type (tâche, note, liste, événement), leur priorité (matrice) ou leur thème. Se change aussi avec le bouton palette.",options:[["type","Types d'éléments"],["prio","Priorités"],["theme","Thèmes"]]},
+  {key:"holidays",type:"select",def:"fr",label:"Jours fériés",desc:"Les jours fériés s'affichent dans le calendrier et dans Aujourd'hui.",options:[["fr","France"],["re","La Réunion"],["none","Aucun"]]},
   {key:"size",type:"select",def:"m",label:"Taille d'affichage",desc:"Agrandit ou réduit tout le contenu de l'application.",options:[["s","Petit"],["m","Moyen"],["l","Grand"]]},
   {key:"showDone",type:"toggle",def:false,label:"Afficher les tâches terminées",desc:"Garde les tâches complétées visibles, barrées, dans les tâches, l'agenda du jour et le calendrier."},
   {key:"doneRange",type:"select",def:"7d",label:"Période des tâches terminées",desc:"N'affiche que les tâches terminées depuis cette durée.",when:()=>!!pref("showDone"),options:[["24h","Moins de 24 heures"],["7d","Moins d'une semaine"],["30d","Moins d'un mois"],["all","Toutes"]]}

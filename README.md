@@ -168,7 +168,9 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Onglet Thèmes sur téléphone** : un premier appui affiche « Tous les thèmes » ; un appui de plus sur « Thèmes » ouvre l'arbre des thèmes et sous-thèmes, un troisième le referme.
 - **Fenêtres superposées** : fermer la fiche d'un élément ouverte au-dessus de la fenêtre d'un jour ne ferme que la fiche. Un clic en dehors ferme seulement la fenêtre du dessus.
 - **Correction** : au lâcher d'un glissement, le dernier survol est pris en compte (le déplacement visait parfois la mauvaise cible).
-- **Version 0.3.0** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
+- **Jours fériés** : calculés automatiquement (France, ou La Réunion avec le 20 décembre), choix dans Réglages > Affichage. Ils s'affichent dans le mois et la semaine du calendrier (nom et fond teinté), dans la liste du jour choisi et dans Aujourd'hui.
+- **Fabrication automatique** : envoyer une étiquette « vX.Y.Z » sur GitHub lance la fabrication des installateurs, sans cliquer sur « Run workflow ».
+- **Version 0.3.1** (17 décembre 2026) : regroupe toutes les différences ci-dessus depuis 0.2.0.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
