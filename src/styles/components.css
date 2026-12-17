@@ -355,9 +355,13 @@ html[data-size="l"]{zoom:1.15}
 @media (max-width:860px){.tabbar button{flex:1 1 0;min-width:0;font-size:10px;padding:6px 0}.tabbar button .ic{width:20px;height:20px}}
 /* Téléphone : Aujourd'hui en colonnes côte à côte, et les jours de la semaine côte à côte (on fait glisser le doigt pour voir la suite) */
 @media (max-width:600px){
- .tcols{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;align-items:flex-start}
- .tcols>.sec,.tcols>.tcol{flex:0 0 100%;scroll-snap-align:start;min-width:0}
- .tcols>.tcol>.sec:first-child{margin-top:28px}
+ /* Aujourd'hui et Toutes : une seule liste, groupes les uns sous les autres (En retard, Aujourd'hui, Plus tard ou À venir, Sans date) */
+ .tcols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .tcols>.tcol{display:contents}
+ .tcols .sec{margin-top:28px;min-width:0;order:3}
+ .tcols .sec[data-g="late"]{order:1}
+ .tcols .sec[data-today]{order:2}
+ .tcols .sec[data-g="none"]{order:4}
 }
 @media (max-width:860px){
  /* Semaine sur téléphone : les 7 jours tiennent dans la largeur, textes courts qui passent à la ligne */

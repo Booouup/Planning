@@ -18,11 +18,11 @@ export function vToday(){
  let h='<div class="head"><div><div class="eyebrow">'+(me?"Bonjour "+esc(me.name):"Bienvenue")+'</div><h1 class="h1"><em>'+esc(cap(fmt(t,{weekday:"long"})))+'</em> '+esc(fmt(t,{day:"numeric",month:"long"}))+'</h1></div><button class="btn accent" data-act="newTask" type="button">'+I("plus")+'Nouvelle tâche</button></div>';
  h+='<div class="grid g3" style="grid-template-columns:repeat(2,1fr)"><div class="card stat"><b>'+left+'</b><span>tâche'+(left>1?"s":"")+' à faire</span><div class="bar"><i style="width:'+pct(dn,dn+left)+'%"></i></div></div><div class="card stat"><b>'+evn+'</b><span>événement'+(evn>1?"s":"")+' aujourd\'hui</span><div class="bar"><i style="width:'+(evn?100:0)+'%;background:var(--k-event)"></i></div></div></div>';
  let cols="",lcol="";
- if(late.length)lcol+=section("En retard",late.length,listBox(late.map(x=>taskRow(x)).join("")));
+ if(late.length)lcol+=section("En retard",late.length,listBox(late.map(x=>taskRow(x)).join(""))).replace('<section class="sec">','<section class="sec" data-g="late">');
  cols+=mark(section("Aujourd'hui",items.length,items.length?listBox(items.map(rowFor).join("")):'<div class="card empty">Rien de prévu aujourd\'hui.</div>','<button class="btn sm" data-act="newTask" data-d="'+t+'" type="button">'+I("plus")+'Ajouter</button>'));
  const fin=pref("showDone")?FT().filter(x=>x.done&&x.kind!=="note"&&x.due!==t&&x.doneAt&&ymd(new Date(x.doneAt))===t):[];
  if(later.length)cols+=section("Plus tard",later.length,listBox(later.map(x=>x.kind==="event"?eventRow(x,"",true):taskRow(x)).join("")));
- const nd=nodate.length?section("Sans date",nodate.length,listBox(nodate.map(x=>taskRow(x)).join(""))):"";
+ const nd=nodate.length?section("Sans date",nodate.length,listBox(nodate.map(x=>taskRow(x)).join(""))).replace('<section class="sec">','<section class="sec" data-g="none">'):"";
  h+='<div class="tcols">'+((lcol||nd)?'<div class="tcol">'+lcol+nd+'</div>':"")+cols+'</div>';
  if(fin.length)h+=section("Terminées aujourd'hui",fin.length,listBox(fin.map(x=>taskRow(x)).join("")));
  return h}

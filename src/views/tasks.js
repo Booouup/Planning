@@ -15,7 +15,7 @@ export function vTasks(){
  if(!S.lists.length)h+='<div class="card empty" style="margin-bottom:14px">Organisez vos tâches par étiquette. <button class="btn sm" data-act="seedLists" type="button" style="margin-left:6px">Créer Courses, Maison, École, Privé</button></div>';
  const names={late:"En retard",today:"Aujourd'hui",next:"À venir",none:"Sans date"};
  let any=false,cols="",lcol="",ncol="";
- ["late","today","next","none"].forEach(k=>{if(g[k].length){any=true;let sc=section(names[k],g[k].length,listBox(g[k].map(x=>(x.kind==="event"?eventRow(x,"",k!=="today"):taskRow(x,{hideDue:k==="today"}))).join("")));if(k==="today")sc=sc.replace('<section class="sec">','<section class="sec" data-today="1">');if(k==="late")lcol=sc;else if(k==="none")ncol=sc;else cols+=sc}});
+ ["late","today","next","none"].forEach(k=>{if(g[k].length){any=true;let sc=section(names[k],g[k].length,listBox(g[k].map(x=>(x.kind==="event"?eventRow(x,"",k!=="today"):taskRow(x,{hideDue:k==="today"}))).join("")));if(k==="today")sc=sc.replace('<section class="sec">','<section class="sec" data-today="1">');if(k==="late"||k==="none")sc=sc.replace('<section class="sec">','<section class="sec" data-g="'+k+'">');if(k==="late")lcol=sc;else if(k==="none")ncol=sc;else cols+=sc}});
  if(lcol||ncol||cols)h+='<div class="tcols">'+((lcol||ncol)?'<div class="tcol">'+lcol+ncol+'</div>':"")+cols+'</div>';
  if(!any)h+='<div class="tcols"><div class="card empty" style="grid-column:1/-1">Rien ici pour le moment. Tapez une tâche dans la barre du haut, ou commencez par « note : » ou « liste : ».</div></div>';
 
