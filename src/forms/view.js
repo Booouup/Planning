@@ -8,7 +8,7 @@ const PRIO=["","Priorité basse","Priorité moyenne","Priorité haute"];
 const KIND={task:["Tâche","tasks"],list:["Liste à cocher","check"],note:["Note","note"],event:["Sortie","pin"],rdv:["Rendez-vous","rdv"],anniv:["Anniversaire","gift"],sortie:["Sortie","pin"]};
 const sec=(h,b)=>b?'<div class="vs"><h4>'+esc(h)+'</h4>'+b+'</div>':"";
 export function viewItem(t,ev){
- const k=ev?"event":(t.kind||"task"),who=whoOf(t);
+ const k=ev?"event":(t.kind||"task"),who=t.priv?[]:(whoOf(t).length?whoOf(t):S.members.map(m=>m.id));
  const d=ev?t.date:t.due,li=S.lists.find(l=>l.id===t.list),th=S.themes.find(x=>x.id===t.theme);
  const late=d&&!t.done&&k!=="event"&&k!=="note"&&d<TODAY(),pr=t.prio||0;
  const when=d?'<div class="vd k-'+k+(late?" late":"")+'">'+I("cal")+'<div><b>'+esc(cap(fmt(d,{weekday:"long",day:"numeric",month:"long"})))+(late?" · en retard":"")+'</b><small>'+(t.time?esc(t.time)+(ev&&t.end?" – "+esc(t.end):""):"Toute la journée")+(t.repeat&&REP[t.repeat]?" · "+esc(REP[t.repeat]):"")+'</small></div></div>':"";

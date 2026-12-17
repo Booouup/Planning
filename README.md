@@ -191,6 +191,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.6** (18 décembre 2026) : ces trois corrections.
 - **Visibilité par défaut** : à la création (éléments, habitudes, thèmes, sous-thèmes, saisie rapide), elle suit le choix affiché : Tout → Famille, Privé → Privé, Famille → Famille. Exception : « Nouvel anniversaire » propose toujours Famille.
 - **Version 0.3.7** (18 décembre 2026) : visibilité par défaut.
+- **Destinataires** : un élément privé n'a pas de destinataire et affiche « Privé » avec le cadenas à l'endroit des pastilles de personnes ; un élément partagé sans choix précis affiche tous les membres du foyer (bulles, fiche, onglet Famille).
+- **Version 0.3.8** (18 décembre 2026) : destinataires et cadenas.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.
