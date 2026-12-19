@@ -20,11 +20,12 @@ import { savePref } from "./actions/actions.js";
 import { offerMove } from "./actions/account.js";
 import "./ui/fabdrag.js";
 import "./input/tabdrag.js";
-import { showWhatsNew } from "./ui/whatsnew.js";
+import { initWhatsNew, showWhatsNew } from "./ui/whatsnew.js";
 
 /* Démarrage */
 let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();refreshCmts();offerMove()})};
 (async function(){
+ initWhatsNew();
  try{const th=localStorage.getItem("foyer:theme");if(th&&th!=="auto")document.documentElement.dataset.theme=th}catch(e){}
  try{await Cloud.init()}catch(e){toast("Connexion au compte impossible. Vérifiez votre connexion Internet, puis rouvrez Planning.");render();return}
  const msg=takeLater();if(msg)toast(msg);

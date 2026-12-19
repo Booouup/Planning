@@ -1,4 +1,5 @@
 /* Saisie rapide en français. */
+import { PRIO_NAMES } from "../core/model.js";
 import { TODAY, WD, addD, cap, fmt, norm, pad } from "../core/utils.js";
 import { S } from "../core/state.js";
 
@@ -6,7 +7,7 @@ import { S } from "../core/state.js";
 function qparse(raw){const m=/^\s*(note|liste)\s*:\s*/i.exec(raw);const o=parseQuick(m?raw.slice(m[0].length):raw);o.kind=m?(norm(m[1])==="note"?"note":"list"):"task";if(m)o.tags.unshift([o.kind==="note"?"Note":"Liste à cocher","k"]);return o}
 export function parseQuick(txt){
  let t=" "+txt+" ";const o={title:"",due:"",time:"",who:"",list:"",prio:0,tags:[]};
- t=t.replace(/\s!([1-3])(?=\s)/,(m,p)=>{o.prio=4-Number(p);o.tags.push(["Priorité "+(["haute","moyenne","basse"][p-1]),"p"]);return" "});
+ t=t.replace(/\s!([1-3])(?=\s)/,(m,p)=>{o.prio=4-Number(p);o.tags.push([PRIO_NAMES[o.prio],"p"]);return" "});
  t=t.replace(/\s@(\S+)(?=\s)/,(m,x)=>{const f=S.members.find(k=>norm(k.name).indexOf(norm(x))===0);if(f){o.who=f.id;o.tags.push([f.name,"w"]);return" "}return m});
  t=t.replace(/\s#(\S+)(?=\s)/,(m,x)=>{const f=S.lists.find(k=>norm(k.name).indexOf(norm(x))===0);if(f){o.list=f.id;o.tags.push([f.name,"l"]);return" "}return m});
  t=t.replace(/\s(?:a\s|à\s)?(\d{1,2})\s?(?:h|:)\s?(\d{2})?(?=\s)/i,(m,h,mi)=>{if(+h>23)return m;o.time=pad(+h)+":"+(mi||"00");o.tags.push([o.time,"t"]);return" "});

@@ -1,11 +1,12 @@
 /* Vue Calendrier, mois et semaine. */
+import { prioTag } from "../core/model.js";
 import { I, TODAY, addD, cap, esc, fmt, mondayOf, pd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { holiday } from "../core/holidays.js";
 import { ccVars, dayItems, listBox, rowFor, section, summaryCard, typeCls } from "./parts.js";
 
-function chip(x){const ev=x.kind==="event";return'<span class="e k-'+typeCls(x)+(x.done?" dn":"")+'" style="'+ccVars(x)+'"'+(x.done?"":' data-drag="'+(ev?"event":"task")+'" data-id="'+esc(x.id)+'"')+'>'+esc((x.time?x.time+" ":"")+(x.done?"✓ ":"")+x.title)+'</span>'}
-function chipW(x){const ev=x.kind==="event";return'<span class="e k-'+typeCls(x)+(x.done?" dn":"")+'" style="'+ccVars(x)+'" data-act="'+(ev?"openEvent":"openTask")+'" role="button" tabindex="0"'+(x.done?"":' data-drag="'+(ev?"event":"task")+'"')+' data-id="'+esc(x.id)+'">'+esc((x.time?x.time+" ":"")+(x.done?"✓ ":"")+x.title)+'</span>'}
+function chip(x){const ev=x.kind==="event";return'<span class="e k-'+typeCls(x)+(x.done?" dn":"")+'" style="'+ccVars(x)+'"'+(x.done?"":' data-drag="'+(ev?"event":"task")+'" data-id="'+esc(x.id)+'"')+'>'+prioTag(x)+esc((x.time?x.time+" ":"")+(x.done?"✓ ":"")+x.title)+'</span>'}
+function chipW(x){const ev=x.kind==="event";return'<span class="e k-'+typeCls(x)+(x.done?" dn":"")+'" style="'+ccVars(x)+'" data-act="'+(ev?"openEvent":"openTask")+'" role="button" tabindex="0"'+(x.done?"":' data-drag="'+(ev?"event":"task")+'"')+' data-id="'+esc(x.id)+'">'+prioTag(x)+esc((x.time?x.time+" ":"")+(x.done?"✓ ":"")+x.title)+'</span>'}
 function calHead(eb,title,prev,next){const wk=S.calMode==="week";
  const mode='<div class="seg" role="group" aria-label="Affichage" style="height:40px"><button type="button" data-act="calMode" data-v="month" aria-pressed="'+!wk+'">Mois</button><button type="button" data-act="calMode" data-v="week" aria-pressed="'+wk+'">Semaine</button></div>';
  return'<div class="head chead cm'+(wk?" cw":"")+'"><div><div class="eyebrow">'+eb+'</div><h1 class="h1">'+title+'</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="iconbtn card" data-act="calMove" data-v="-1" type="button" aria-label="'+prev+'">'+I("l")+'</button><button class="btn" data-act="calToday" type="button">Aujourd\'hui</button><button class="iconbtn card" data-act="calMove" data-v="1" type="button" aria-label="'+next+'">'+I("r")+'</button></div></div>'}

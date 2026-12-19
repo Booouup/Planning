@@ -1,7 +1,7 @@
 /* Morceaux communs aux vues : lignes, sections, filtres. */
 import { ETI, I, REP, TODAY, dueLabel, esc, etype, ymd } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
-import { av, avs, checked, dkey, listName, nextDue, streak, thDesc, thPill, thTreeV, thm, whoOf } from "../core/model.js";
+import { av, avs, checked, dkey, listName, nextDue, streak, thDesc, thPill, thTreeV, thm, whoOf, prioTag } from "../core/model.js";
 
 /* Vues */
 const vis=x=>S.scope==="all"||(S.scope==="priv"?!!x.priv:!x.priv);
@@ -70,10 +70,10 @@ export function taskRow(t,o){
  const lead=k==="note"?'<span class="sp22"></span>':'<div class="lead"><button type="button" class="chk p'+(t.prio||0)+'" data-act="toggleTask" data-id="'+id+'" aria-label="'+(t.done?"Rouvrir":"Terminer")+'"></button></div>';
  let body="";
  if(k==="note"&&t.notes)body='<p class="np">'+esc(t.notes)+'</p>';
- return'<div class="row it k-'+typeCls(t)+(t.done?" done":"")+'" role="button" tabindex="0" data-act="openTask" data-id="'+id+'"'+(t.done?"":' data-drag="task"')+' style="align-items:flex-start;'+ccVars(t)+'">'+(t.done?"":grip())+'<span class="time"><span class="ti">'+tIcon(k)+'</span></span>'+'</span><span class="bar2"></span>'+lead+'<div class="t"><b>'+esc(t.title)+(t.time?'<span class="ttm">'+esc(t.time)+'</span>':"")+'</b>'+(m.length?'<small>'+m.join("")+'</small>':"")+body+'</div>'+(t.priv?lk():avs(whoOf(t),26))+cmtBtn("tasks",t)+rdel("tasks",t)+'</div>'}
+ return'<div class="row it k-'+typeCls(t)+(t.done?" done":"")+'" role="button" tabindex="0" data-act="openTask" data-id="'+id+'"'+(t.done?"":' data-drag="task"')+' style="align-items:flex-start;'+ccVars(t)+'">'+(t.done?"":grip())+'<span class="time"><span class="ti">'+tIcon(k)+'</span></span>'+'</span><span class="bar2"></span>'+lead+'<div class="t"><b>'+esc(t.title)+(t.time?'<span class="ttm">'+esc(t.time)+'</span>':"")+'</b>'+(m.length?'<small>'+m.join("")+'</small>':"")+body+'</div>'+(t.priv?lk():avs(whoOf(t),26))+cmtBtn("tasks",t)+prioTag(t)+rdel("tasks",t)+'</div>'}
 export function eventRow(e,hid,showDate){
  const sm=(showDate&&e.date?'<span class="pill">'+esc(dueLabel(e.date))+'</span>':"")+(e.theme&&e.theme!==hid?thPill(e.theme):"")+(e.end?'<span>'+esc(e.time)+" – "+esc(e.end)+'</span>':"")+(e.place?'<span>'+esc(e.place)+'</span>':"")+(e.comments&&e.comments.length?'<span class="pill">'+I("msg")+e.comments.length+'</span>':"");
- return'<div class="row it k-'+typeCls(e)+'" role="button" tabindex="0" data-act="openEvent"'+(e.occ?"":' data-drag="event"')+' data-id="'+esc(e.id)+'" style="align-items:flex-start;'+ccVars(e)+'">'+grip()+'<span class="time"><span class="ti">'+I(ETI[etype(e)])+'</span></span><span class="bar2"></span><span class="sp22"></span><div class="t"><b>'+esc(e.title)+(e.time?'<span class="ttm">'+esc(e.time)+'</span>':"")+'</b>'+(sm?'<small>'+sm+'</small>':"")+'</div>'+(e.priv?lk():avs(e.who,24))+cmtBtn("events",e)+rdel("events",e)+'</div>'}
+ return'<div class="row it k-'+typeCls(e)+'" role="button" tabindex="0" data-act="openEvent"'+(e.occ?"":' data-drag="event"')+' data-id="'+esc(e.id)+'" style="align-items:flex-start;'+ccVars(e)+'">'+grip()+'<span class="time"><span class="ti">'+I(ETI[etype(e)])+'</span></span><span class="bar2"></span><span class="sp22"></span><div class="t"><b>'+esc(e.title)+(e.time?'<span class="ttm">'+esc(e.time)+'</span>':"")+'</b>'+(sm?'<small>'+sm+'</small>':"")+'</div>'+(e.priv?lk():avs(e.who,24))+cmtBtn("events",e)+prioTag(e)+rdel("events",e)+'</div>'}
 export const rowFor=x=>x.kind==="event"?eventRow(x):taskRow(x,{hideDue:true});
 export function habitToggle(h,d){
  const on=checked(h.id,d,S.uid);

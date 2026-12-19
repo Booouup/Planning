@@ -1,4 +1,5 @@
 /* Toutes les actions des boutons (attribut data-act). */
+import { allWhatsNew } from "../ui/whatsnew.js";
 import { $, I, TODAY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { checked, curList, nextDue, thDesc, thTreeV, thm } from "../core/model.js";
@@ -197,6 +198,7 @@ export const A={
  menu(el){menu(el)},
  thAdd(el){addMenu(el)},
  closeModal(){closeModal()},
+ whatsNew(){allWhatsNew()},
  scrim(el,e){if(e.target===el&&!el.dataset.locked)closeModal()},
  pick(el){if(el.dataset.m)el.setAttribute("aria-pressed",el.getAttribute("aria-pressed")!=="true");else{document.querySelectorAll('#layer [data-g="'+el.dataset.g+'"]').forEach(b=>b.setAttribute("aria-pressed","false"));el.setAttribute("aria-pressed","true")}},
  del(el){if(!el.dataset.armed){el.dataset.armed="1";el.textContent="Confirmer la suppression";return}

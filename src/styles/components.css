@@ -617,3 +617,13 @@ html[data-ths=full] .tcfull>.row.it{box-shadow:0 1px 3px rgba(0,0,0,.18)}
 /* Récap : résumé du jour */
 .tsum{display:flex;gap:16px 44px;flex-wrap:wrap;align-items:baseline;justify-content:center;padding:14px 20px;margin-bottom:6px}.tsum>div{display:flex;align-items:baseline;gap:10px}.tsum b{font:400 34px/1.1 var(--display);font-variant-numeric:tabular-nums}.tsum span{color:var(--ink2);font-size:14px}
 @media(max-width:860px){.tsum{flex-wrap:nowrap;gap:4px;padding:12px 6px}.tsum>div{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;gap:2px;text-align:center}.tsum b{font-size:28px}.tsum span{font-size:11px;line-height:1.25}}
+
+/* Repère de priorité des bulles */
+.pmk{display:inline-flex;flex:none;gap:1px;margin-right:3px;vertical-align:-2px}
+.row>.pmk{align-self:center}
+.pmk.p3{color:#D64545}
+.pmk.p2{color:#F08A24}
+.pmk.p1{color:#E0B400}
+.pmk svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.e .pmk{margin-right:3px}
+.e .pmk svg{width:10px;height:10px}

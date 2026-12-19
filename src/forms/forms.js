@@ -3,7 +3,7 @@ import { COLORS, ETY, I, TODAY, esc, etype } from "../core/utils.js";
 import { S } from "../core/state.js";
 import { localMember } from "../core/importer.js";
 import { Cloud } from "../platform/cloud.js";
-import { memb, thDesc, thLabel, thTree, thm } from "../core/model.js";
+import { memb, thDesc, thLabel, thTree, thm, PRIO_NAMES } from "../core/model.js";
 import { acts, cmtBox, fld, itemRow, memOpts, modal, opts, pickv, sel, visF, whoOpts } from "./fields.js";
 import { whoOf } from "../core/model.js";
 
@@ -18,7 +18,7 @@ export function taskForm(t){keep(t);
  fld("f-place","Lieu",'<input class="in" id="f-place" value="'+esc(t.place||"")+'" autocomplete="off">',"ke")+
  fld("","Qui participe ? (par défaut toute la famille)",whoOpts(whoOf(t)),"kep")+
  '<div class="two">'+fld("f-list","Étiquette",sel("f-list",[["","Aucune"]].concat(S.lists.map(l=>[l.id,l.name]),[["__new","+ Nouvelle étiquette…"]]),t.list)+'<div class="ncat" id="ncat" hidden><input class="in" id="f-newcat" placeholder="Nom de l\'étiquette" autocomplete="off"><button class="btn primary" type="button" data-act="catAdd">Ajouter</button><button class="btn" type="button" data-act="catCancel" aria-label="Annuler">✕</button></div>')+fld("f-theme","Thème",sel("f-theme",[["","Aucun"]].concat(thTree().map(o=>[o.t.id,thLabel(o)])),t.theme))+'</div>'+
- fld("","Priorité",opts("prio",[["0","Aucune"],["1","Basse"],["2","Moyenne"],["3","Haute"]],t.prio||0))+
+ fld("","Priorité",opts("prio",[3,2,1,0].map(n=>[String(n),PRIO_NAMES[n]]),t.prio||0))+
  fld("f-rep","Répétition",sel("f-rep",[["","Jamais"],["daily","Chaque jour"],["weekdays","Jours ouvrés (lun–ven)"],["weekly","Chaque semaine"],["biweekly","Toutes les 2 semaines"],["monthly","Chaque mois"],["yearly","Chaque année"]],t.repeat===undefined&&k==="event"&&etype(t)==="anniv"?"yearly":t.repeat),"kt")+
  fld("f-rem","Rappel",sel("f-rem",[["","Par défaut"],["none","Aucun"],["0","À l\'heure"],["10","10 minutes avant"],["30","30 minutes avant"],["60","1 heure avant"],["1440","La veille"]],t.remind),"kr")+
  fld("f-notes","Notes",'<textarea class="in" id="f-notes">'+esc(t.notes||"")+'</textarea>')+cmtBox(t,src)+acts(src,t.id,"saveTask",t.priv))}

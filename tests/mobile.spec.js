@@ -72,3 +72,20 @@ test("le bouton flottant ajoute tâche, habitude et thème", async ({ page }) =>
     await expect.poll(async () => (await stored(page, col)).concat(await stored(page, "p:" + col)).some(x => x[key] === "Essai " + act)).toBe(true);
   }
 });
+
+test("priorités : tout élément sans priorité est dans « Ni urgent ni important »", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "prio");
+  const q = page.locator('[data-q="4"]');
+  // tâche, note et rendez-vous sans priorité
+  for (const title of ["Repeindre le volet", "Code du portail", "Réunion école"]) await expect(q).toContainText(title);
+  await q.locator("header [data-act=newTask]").click();
+  await expect(page.locator('#layer [data-g=prio][aria-pressed="true"]')).toHaveText("Ni urgent ni important");
+  await expect(page.locator("#layer [data-g=prio]")).toHaveText(["Urgent et important", "Urgent mais pas important", "Important mais pas urgent", "Ni urgent ni important"]);
+});
+
+test("bulles : repère de priorité selon le niveau", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "prio");
+  await expect(page.locator('#view .row[data-id="t1"] .pmk')).toHaveClass("pmk p3");
+  await expect(page.locator('#view .row[data-id="t2"] .pmk')).toHaveAttribute("aria-label", "Urgent mais pas important");
+  await expect(page.locator('#view .row[data-id="t4"] .pmk')).toHaveCount(0);
+});

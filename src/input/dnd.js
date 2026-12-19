@@ -1,7 +1,7 @@
 /* Glisser-déposer. */
 import { $, TODAY, addD, etype, fmt } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
-import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm } from "../core/model.js";
+import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm, PRIO_NAMES } from "../core/model.js";
 import { Store } from "../store/store.js";
 import { W, updUndo } from "../store/mutations.js";
 import { toast } from "../ui/toast.js";
@@ -36,9 +36,8 @@ function dropGrp(d,g){
  const it=d.it,t=TODAY(),date=g==="today"?t:g==="later"?addD(t,1):"";
  updUndo([[colOf(it),it,it.kind==="event"?{date:date}:{due:date}]],g==="none"?"Date retirée : « Sans date »":"Déplacé dans « "+(g==="today"?"Aujourd'hui":"Plus tard")+" » : "+fmt(date,{day:"numeric",month:"long"}))}
 function dropQuad(d,n){
- const it=d.it;if(it.kind==="event")return;
- const pr=[3,2,1,0][n-1];
- if((it.prio||0)!==pr)updUndo([["tasks",it,{prio:pr}]],"Priorité : "+["haute","moyenne","basse","aucune"][n-1])}
+ const it=d.it;const pr=[3,2,1,0][n-1];
+ if((it.prio||0)!==pr)updUndo([[colOf(it),it,{prio:pr}]],"Priorité : "+PRIO_NAMES[pr])}
 function okTheme(d,id){if(d.k==="theme"){const o=d.it;return id!==o.id&&!thDesc(o.id)[id]}return true}
 function dropTheme(d,id,pos){
  const it=d.it;

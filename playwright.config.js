@@ -23,7 +23,7 @@ export default defineConfig({
   // Les parcours sont joués sur la version d'origine et sur la nouvelle ; « foyer » utilise le simulateur Firebase.
   projects: [
     { name: "origine", testMatch: /parcours/, use: { baseURL: OLD } },
-    { name: "nouvelle", testMatch: /parcours|defilement|pwa|import|bureau|mobile/, use: { baseURL: NEW } },
+    { name: "nouvelle", testMatch: /parcours|defilement|pwa|import|bureau|mobile|nouveautes/, use: { baseURL: NEW } },
     { name: "equivalence", testMatch: /equivalence/, metadata: { OLD, NEW } },
     { name: "foyer", testMatch: /foyer|regles/, timeout: 90000, expect: { timeout: 20000 }, use: { baseURL: EMU } },
   ],

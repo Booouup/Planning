@@ -17,6 +17,11 @@ export const thDesc=id=>{const s={};s[id]=1;const walk=i=>thKids(i).forEach(k=>{
 export const thLabel=o=>(o.d?"— ".repeat(o.d):"")+(o.t.priv?"🔒 ":"")+o.t.name;
 export const thPill=id=>{const t=thm(id);return t?'<span class="pill"><span class="tdot" style="background:'+esc(t.color||"#6E7B8B")+'"></span>'+esc(thPath(t))+'</span>':""};
 export const listName=id=>(S.lists.find(l=>l.id===id)||{}).name||"";
+/* Noms des priorités, les mêmes partout : 3 = la plus haute, 0 = aucun choix (valeur par défaut) */
+export const PRIO_NAMES=["Ni urgent ni important","Important mais pas urgent","Urgent mais pas important","Urgent et important"];
+/* Repère de priorité des bulles : un éclair, rouge (urgent et important), orange (urgent) ou jaune (important) */
+const BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+export const prioTag=x=>x.prio?'<span class="pmk p'+x.prio+'" role="img" aria-label="'+PRIO_NAMES[x.prio]+'" title="'+PRIO_NAMES[x.prio]+'">'+BOLT+'</span>':"";
 export const byTime=(a,b)=>(a.time||"99").localeCompare(b.time||"99");
 const okey=x=>x.ord!=null?x.ord:(x.at||0)-(x.prio||0)*1e11;
 const tmin=s=>{const a=String(s||"").split(":");return a.length>1?Number(a[0])*60+Number(a[1]):-1};

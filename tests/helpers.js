@@ -41,6 +41,8 @@ export async function prepare(page, data = DATA, extra = {}) {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "1");
     for (const k in d) localStorage.setItem("foyer:" + k, JSON.stringify(d[k]));
+    // Nouveautés déjà vues : la fenêtre ne gêne pas les autres tests (nouveautes.spec.js la teste).
+    localStorage.setItem("planning:news", "999");
     for (const k in x) localStorage.setItem(k, x[k]);
   }, [data, extra]);
 }

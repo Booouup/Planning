@@ -1,7 +1,7 @@
 /* Compréhension des phrases dictées ou tapées. */
 import { TODAY, fmt, norm, pad } from "../core/utils.js";
 import { S } from "../core/state.js";
-import { thPath, thTree } from "../core/model.js";
+import { thPath, thTree, PRIO_NAMES } from "../core/model.js";
 import { parseQuick } from "./quick.js";
 
 const MOIS=["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
@@ -27,7 +27,7 @@ export function parseVoice(raw){
  {const n=norm(s),m=/\spriorite\s+(haute|elevee|maximale|importante|urgente|moyenne|normale|basse|faible|un|deux|trois|1|2|3)(?=\s)/.exec(n);
   if(m){o.prio=PR[m[1]];s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}
   else{const m2=/\s(urgent|urgente|importante?)(?=\s)/.exec(n);if(m2){o.prio=3;s=s.slice(0,m2.index)+" "+s.slice(m2.index+m2[0].length)}}}
- if(o.prio)o.tags.push(["Priorité "+(["","basse","moyenne","haute"][o.prio]),"p"]);
+ if(o.prio)o.tags.push([PRIO_NAMES[o.prio],"p"]);
  // thème / étiquette / personne : on repère le nom dans le texte normalisé
  const byName=(arr,words)=>{const n=norm(s);let best=null;arr.forEach(x=>{const nm=norm(x.name||x.n).trim();if(!nm)return;
    const re=new RegExp("\\s(?:(?:dans|sur|pour|du|de)\\s(?:le|la|l')?\\s?)?(?:"+words+")\\s+"+nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=\\s)");

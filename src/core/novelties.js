@@ -1,6 +1,12 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.12",
+  nouveau:["Priorités : les rendez-vous, sorties, anniversaires à venir et les notes apparaissent aussi dans les quatre cartes.",
+   "Bulles : la priorité se voit d'un coup d'œil (un éclair rouge : urgent et important ; orange : urgent ; jaune : important).",
+   "Réglages : un bouton « Voir les nouveautés », sous le numéro de version, pour relire cette liste à tout moment."],
+  modifie:["Fenêtre d'un élément : la priorité se choisit parmi les quatre noms des cartes (« Ni urgent ni important » par défaut).",
+   "Cette fenêtre s'affiche maintenant aussi quand aucune version n'avait encore été mémorisée sur l'appareil."]},
  {v:"0.3.11",
   nouveau:[
    "Couleurs des types : dans les Réglages, vous choisissez la couleur de chaque type d'élément parmi 10 couleurs lisibles.",

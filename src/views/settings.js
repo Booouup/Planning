@@ -64,6 +64,6 @@ export function vSettings(){
  return'<div class="head"><div><div class="eyebrow">Préférences personnelles</div><h1 class="h1">Réglages</h1></div></div>'+
   '<div class="setsearch"><span class="ic0">'+I("search")+'</span><input class="in" id="setq" type="search" placeholder="Rechercher un réglage" autocomplete="off" aria-label="Rechercher un réglage" value="'+esc(S.setQ||"")+'"></div>'+
   '<div id="setres">'+setResults()+'</div>'+
-  '<p class="sub" style="margin-top:18px">Ces réglages sont à vous seul et vous suivent sur tous vos appareils.</p><p class="sub" style="margin-top:6px">Planning, version '+esc(typeof __APP_VERSION__==="string"?__APP_VERSION__:"?")+'</p>'}
+  '<p class="sub" style="margin-top:18px">Ces réglages sont à vous seul et vous suivent sur tous vos appareils.</p><p class="sub" style="margin-top:6px">Planning, version '+esc(typeof __APP_VERSION__==="string"?__APP_VERSION__:"?")+'</p><p style="margin-top:8px"><button class="btn sm" type="button" data-act="whatsNew">Voir les nouveautés</button></p>'}
 /* Recherche : on remplace seulement la liste des résultats, pour garder le curseur dans le champ */
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="setq")return;S.setQ=t.value;const r=document.getElementById("setres");if(r)r.innerHTML=setResults()});

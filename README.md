@@ -199,7 +199,7 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.10** (18 décembre 2026) : numéro de version visible.
 - **Couleurs des types** : réglage de la couleur de chaque type d'élément (10 couleurs lisibles) ; légende du calendrier retirée.
 - **Bouton Annuler** : après avoir terminé, supprimé ou déplacé un élément ; durée réglable (3 s par défaut, 5 au maximum).
-- **Priorités** : cartes « Urgent et important », « Urgent mais pas important », « Important mais pas urgent », « Ni urgent ni important », chacune avec son bouton Ajouter.
+- **Priorités** : cartes « Urgent et important », « Urgent mais pas important », « Important mais pas urgent », « Ni urgent ni important », chacune avec son bouton Ajouter. Tout élément sans priorité est dans la dernière. Les cartes affichent aussi les notes, les rendez-vous, sorties et anniversaires à venir (prochaine date seulement). La fiche propose les mêmes quatre noms. Les bulles portent un repère : un éclair rouge (urgent et important), orange (urgent) ou jaune (important), ou rien.
 - **Onglets** : nouvel ordre par défaut (réinitialisé une fois), onglets déplaçables au doigt sur téléphone (maintien 0,4 s).
 - **Nouveautés** : fenêtre affichée à la première ouverture après une mise à jour (src/core/novelties.js, à compléter à chaque publication).
 - **Rangement automatique** : ce qu'on crée dans un thème ou une étiquette ouverts y est rangé.

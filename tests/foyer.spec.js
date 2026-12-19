@@ -10,7 +10,7 @@ const test = base.extend({
     const all = [], errors = [];
     await use(async (seed = {}) => {
       const c = await browser.newContext(), p = await c.newPage(); all.push(c); p.on("pageerror", e => errors.push(String(e)));
-      await p.addInitScript(d => { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); for (const k in d) localStorage.setItem("foyer:" + k, JSON.stringify(d[k])); }, seed);
+      await p.addInitScript(d => { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); for (const k in d) localStorage.setItem("foyer:" + k, JSON.stringify(d[k])); localStorage.setItem("planning:news", "999"); }, seed);
       await p.goto("/"); return p;
     });
     for (const c of all) await c.close();
