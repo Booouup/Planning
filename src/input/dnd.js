@@ -3,7 +3,7 @@ import { $, TODAY, addD, etype, fmt } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm } from "../core/model.js";
 import { Store } from "../store/store.js";
-import { W } from "../store/mutations.js";
+import { W, updUndo } from "../store/mutations.js";
 import { toast } from "../ui/toast.js";
 import { dayItems } from "../views/parts.js";
 
@@ -17,29 +17,28 @@ const colOf=x=>x.kind==="event"?"events":"tasks";
 function canDrop(a,b){const db=dateOf(b);if(!db)return a.kind!=="event"&&(a.kind==="note")===(b.kind==="note");return true}
 function dropDate(d,date){
  if(dateOf(d.it)===date)return;
- W(Store.upd(colOf(d.it),d.it.id,d.it.kind==="event"?{date:date}:{due:date},d.it.priv));
- toast("Déplacé au "+fmt(date,{day:"numeric",month:"long"}))}
+ updUndo([[colOf(d.it),d.it,d.it.kind==="event"?{date:date}:{due:date}]],"Déplacé au "+fmt(date,{day:"numeric",month:"long"}))}
 function dropRow(d,t){
  const tgt=(t.col==="events"?S.events:S.tasks).find(x=>x.id===t.id);if(!tgt||!canDrop(d.it,tgt))return;
  const date=dateOf(tgt);
  let peers=date?dayItems(date,true):S.tasks.filter(x=>!x.done&&!x.due&&(x.kind==="note")===(d.it.kind==="note")).sort((a,b)=>a.kind==="note"?nk(a)-nk(b):cmpTask(a,b));
  peers=peers.filter(x=>x.id!==d.it.id);
  let i=peers.findIndex(x=>x.id===tgt.id);if(i<0)i=peers.length;i+=t.after?1:0;peers.splice(i,0,d.it);
+ const ch=[];
  peers.forEach((x,n)=>{const ord=n*1000+1,patch={};if(x.ord!==ord)patch.ord=ord;
   if(x.id===d.it.id&&dateOf(x)!==date)patch[x.kind==="event"?"date":"due"]=date;
-  if(Object.keys(patch).length)W(Store.upd(colOf(x),x.id,patch,x.priv))});
- if(dateOf(d.it)!==date)toast(date?"Déplacé au "+fmt(date,{day:"numeric",month:"long"}):"Déplacé dans « Sans date »")}
+  if(Object.keys(patch).length)ch.push([colOf(x),x,patch])});
+ if(ch.length)updUndo(ch,dateOf(d.it)!==date?(date?"Déplacé au "+fmt(date,{day:"numeric",month:"long"}):"Déplacé dans « Sans date »"):"Ordre modifié")}
 /* Le récap : groupes En retard, Aujourd'hui, Plus tard, Sans date. Déplacements permis d'un groupe à l'autre, jamais vers « En retard ». */
 const gOf=x=>{const d=dateOf(x),t=TODAY();return!d?"none":d<t?"late":d===t?"today":"later"};
 const GOK={late:["today","later"],today:["later"],later:["today","none"],none:["today","later"]};
 function dropGrp(d,g){
  const it=d.it,t=TODAY(),date=g==="today"?t:g==="later"?addD(t,1):"";
- W(Store.upd(colOf(it),it.id,it.kind==="event"?{date:date}:{due:date},it.priv));
- toast(g==="none"?"Date retirée : « Sans date »":"Déplacé dans « "+(g==="today"?"Aujourd'hui":"Plus tard")+" » : "+fmt(date,{day:"numeric",month:"long"}))}
+ updUndo([[colOf(it),it,it.kind==="event"?{date:date}:{due:date}]],g==="none"?"Date retirée : « Sans date »":"Déplacé dans « "+(g==="today"?"Aujourd'hui":"Plus tard")+" » : "+fmt(date,{day:"numeric",month:"long"}))}
 function dropQuad(d,n){
  const it=d.it;if(it.kind==="event")return;
  const pr=[3,2,1,0][n-1];
- if((it.prio||0)!==pr){W(Store.upd("tasks",it.id,{prio:pr},it.priv));toast("Priorité : "+["haute","moyenne","basse","aucune"][n-1])}}
+ if((it.prio||0)!==pr)updUndo([["tasks",it,{prio:pr}]],"Priorité : "+["haute","moyenne","basse","aucune"][n-1])}
 function okTheme(d,id){if(d.k==="theme"){const o=d.it;return id!==o.id&&!thDesc(o.id)[id]}return true}
 function dropTheme(d,id,pos){
  const it=d.it;
@@ -47,15 +46,14 @@ function dropTheme(d,id,pos){
   if(npt&&npt.priv&&!it.priv)return toast("Le thème parent est privé : ce thème doit l'être aussi.");
   const sib=(np?thKids(np):S.themes.filter(t=>!t.parent||!thm(t.parent)).sort(thCmp)).filter(t=>t.id!==it.id);
   let i=sib.findIndex(t=>t.id===id);if(i<0)return;if(pos==="a")i++;sib.splice(i,0,it);
-  sib.forEach((t,k)=>{const o=(k+1)*1000;if(t.id===it.id)W(Store.upd("themes",t.id,{parent:np,ord:o},t.priv));else if(t.ord!==o)W(Store.upd("themes",t.id,{ord:o},t.priv))});
-  toast("Ordre modifié");return}
+  {const ch=[];sib.forEach((t,k)=>{const o=(k+1)*1000;if(t.id===it.id)ch.push(["themes",t,{parent:np,ord:o}]);else if(t.ord!==o)ch.push(["themes",t,{ord:o}])});updUndo(ch,"Ordre modifié")}return}
  const pt=thm(id);
  if(d.k==="theme"){if((it.parent||"")===id)return;
   if(pt&&pt.priv&&!it.priv)return toast("Le thème de destination est privé : ce thème doit l'être aussi.");
-  W(Store.upd("themes",it.id,{parent:id,ord:Date.now()},it.priv));toast(pt?"Déplacé dans « "+thPath(pt)+" »":"Déplacé à la racine des thèmes");return}
+  updUndo([["themes",it,{parent:id,ord:Date.now()}]],pt?"Déplacé dans « "+thPath(pt)+" »":"Déplacé à la racine des thèmes");return}
  if((it.theme||"")===id)return;
  if(pt&&pt.priv&&!it.priv)return toast("Ce thème est privé : passez d'abord l'élément en « Privé ».");
- W(Store.upd(colOf(it),it.id,{theme:id},it.priv));toast(pt?"Déplacé dans « "+thPath(pt)+" »":"Retiré de son thème")}
+ updUndo([[colOf(it),it,{theme:id}]],pt?"Déplacé dans « "+thPath(pt)+" »":"Retiré de son thème")}
 function place(x,y){
  const g=DR.ghost;if(!g||!DR.s)return;g.style.transform="translate("+Math.max(8,Math.min(x+14,innerWidth-280))+"px,"+(y+14)+"px) rotate(2deg) scale(1.04)";
  clearMarks();DR.tgt=null;const el=document.elementFromPoint(x,y),td=el&&el.closest("[data-tdrop]");
@@ -87,7 +85,7 @@ function endDrag(drop){
 document.addEventListener("click",e=>{if(Date.now()-dragEnd<400){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener("pointerdown",e=>{
  if(e.button>0||document.querySelector(".scrim"))return;
- const el=e.target.closest("[data-drag]");if(!el||e.target.closest(".chk,input,select,textarea,.rdel"))return;
+ const el=e.target.closest("[data-drag]");if(!el||e.target.closest(".chk,input,select,textarea,.rdel,.cmb"))return;
  const d=dragOf(el);if(!d)return;
  DR.s={el:el,d:d,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,type:e.pointerType,id:e.pointerId,active:false};
  if(e.pointerType!=="mouse")DR.tm=setTimeout(beginDrag,380)});

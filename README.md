@@ -197,6 +197,19 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.9** (18 décembre 2026) : filtres Type et Thème.
 - **Numéro de version** : affiché en bas des Réglages (injecté par vite.config.js depuis package.json), pour vérifier qu'un appareil a bien la dernière version.
 - **Version 0.3.10** (18 décembre 2026) : numéro de version visible.
+- **Couleurs des types** : réglage de la couleur de chaque type d'élément (10 couleurs lisibles) ; légende du calendrier retirée.
+- **Bouton Annuler** : après avoir terminé, supprimé ou déplacé un élément ; durée réglable (3 s par défaut, 5 au maximum).
+- **Priorités** : cartes « Urgent et important », « Urgent mais pas important », « Important mais pas urgent », « Ni urgent ni important », chacune avec son bouton Ajouter.
+- **Onglets** : nouvel ordre par défaut (réinitialisé une fois), onglets déplaçables au doigt sur téléphone (maintien 0,4 s).
+- **Nouveautés** : fenêtre affichée à la première ouverture après une mise à jour (src/core/novelties.js, à compléter à chaque publication).
+- **Rangement automatique** : ce qu'on crée dans un thème ou une étiquette ouverts y est rangé.
+- **Thèmes** : icônes en dossiers, cartes en trois styles (bandeau, épuré, tout en couleur), sous-thèmes qui se plient, éléments en bulles complètes, page d'un thème sans les éléments des sous-thèmes.
+- **Réglages** : rangés en six rubriques avec recherche ; choix par défaut proposé en premier ; jours fériés de La Réunion par défaut ; taille « Petit » et couleurs « Forte » par défaut.
+- **Tâches terminées** : affichées par défaut, dans leur carte, à la fin ; période « Le jour même » par défaut ; toujours affichées dans la semaine et le mois ; bouton « Terminées » des filtres qui bascule d'un toucher.
+- **Récap** : résumé (tâches à faire, rendez-vous, sorties, anniversaires) en haut du récap, de la semaine et du mois ; flèches pour changer de jour et bouton Aujourd'hui.
+- **Filtres** : Type, Pour, Thème et Étiquette à choix multiples.
+- **Dictée vocale** : le micro ne s'arrête que si on réappuie dessus.
+- **Version 0.3.11** (19 décembre 2026) : toutes les modifications ci-dessus.
 - **Comparaison avec l'original** : `tests/equivalence.spec.js` est mis en veille, car l'apparence et la navigation ont changé volontairement.
 - **Invitation par code** au lieu du bouton « Partager » de Claude.
 - **Commentaires** : deux commentaires écrits en même temps sont gardés tous les deux ; avant, l'un pouvait effacer l'autre.

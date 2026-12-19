@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 const DIST = path.join(os.tmpdir(), "planning-build", "local");
-import { test as base, expect, prepare, stored, row, save } from "./helpers.js";
+import { test as base, expect, prepare, stored, row, save, rub } from "./helpers.js";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 const test = base.extend({
@@ -63,7 +63,7 @@ test("nouvelle version : annoncée, puis affichée à l'ouverture suivante", asy
 });
 
 test("bouton Installer : menu de gauche et Réglages", async ({ page, site }) => {
-  await prepare(page); await page.goto(site.url); await page.locator("#setBtn").click();
+  await prepare(page); await page.goto(site.url); await page.locator("#setBtn").click(); await rub(page, "behav");
   await page.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); e.prompt = async () => { window.asked = (window.asked || 0) + 1; }; dispatchEvent(e); });
   await expect(page.locator("#inst")).toBeVisible(); await page.locator("#appsec [data-act=install]").click();
   expect(await page.evaluate(() => window.asked)).toBe(1); await expect(page.locator("#inst")).toBeHidden();
@@ -71,7 +71,7 @@ test("bouton Installer : menu de gauche et Réglages", async ({ page, site }) =>
 
 test("iPhone : mode d'emploi pour l'écran d'accueil", async ({ browser, site }) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" });
-  const page = await c.newPage(); await prepare(page); await page.goto(site.url); await page.locator("#tabbar [data-v=settings]").click();
+  const page = await c.newPage(); await prepare(page); await page.goto(site.url); await page.locator("#tabbar [data-v=settings]").click(); await rub(page, "behav");
   await page.locator("#appsec [data-act=install]").click(); await expect(page.locator("#layer")).toContainText("Sur l'écran d'accueil"); await save(page); await c.close();
 });
 
@@ -85,7 +85,7 @@ test("rappels en notifications du système et badge", async ({ page, site }) => 
   });
   await page.goto(site.url); await ready(page);
   await expect.poll(() => page.evaluate(() => window.badge)).toBe(2); // t1 et t5 ; t2 est pour Bruno
-  await page.locator("#setBtn").click(); await page.locator("#appsec [data-act=remind]").click();
+  await page.locator("#setBtn").click(); await rub(page, "behav"); await page.locator("#appsec [data-act=remind]").click();
   await expect(page.locator("#appsec")).toContainText("Rappels activés"); await expect(page.locator("#rem")).toBeHidden();
   await page.clock.runFor(4 * 3600e3 + 60e3);
   await expect.poll(() => page.evaluate(() => window.shown)).toEqual(["Planning | À faire : Appeler le plombier maintenant"]);

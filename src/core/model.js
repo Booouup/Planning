@@ -41,3 +41,6 @@ export const thVis=t=>S.scope==="all"||(S.scope==="priv"?!!t.priv:!t.priv);
 export const thKidsV=id=>S.themes.filter(t=>t.parent===id&&t.id!==id&&thVis(t)).sort(thCmp);
 export const thRootsV=()=>S.themes.filter(t=>thVis(t)&&(!t.parent||!thm(t.parent)||!thVis(thm(t.parent)))).sort(thCmp);
 export const thTreeV=()=>{const out=[],seen={};const walk=(t,d)=>{if(seen[t.id]||d>5)return;seen[t.id]=1;out.push({t:t,d:d});thKidsV(t.id).forEach(k=>walk(k,d+1))};thRootsV().forEach(t=>walk(t,0));return out};
+
+/* Étiquette à donner à ce qu'on crée : celle qui est ouverte dans l'onglet Étiquettes, sinon celle du filtre */
+export const curList=()=>{if(S.view==="cats"&&S.cat&&S.lists.some(l=>l.id===S.cat))return S.cat;const a=Array.isArray(S.f.list)?S.f.list:(S.f.list&&S.f.list!=="all"?[S.f.list]:[]);return a.length===1?a[0]:""};

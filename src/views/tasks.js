@@ -2,12 +2,12 @@
 import { I, TODAY, esc } from "../core/utils.js";
 import { S, doneOk, pref } from "../core/state.js";
 import { av, cmpTask, nk, whoOf } from "../core/model.js";
-import { E, T, okT, eventRow, listBox, section, taskRow, lateOk, lateBtn } from "./parts.js";
+import { E, T, okL, okT, okW, eventRow, listBox, section, taskRow, lateOk, lateBtn } from "./parts.js";
 
 export function vTasks(){
  const f=S.f,t=TODAY();
- const a0=T().filter(okT).filter(x=>(f.list==="all"||x.list===f.list)&&(f.who==="all"||!whoOf(x).length||whoOf(x).indexOf(f.who)>=0));const a=a0;
- const evs=E().filter(okT).filter(e=>e.date>=t&&(f.list==="all"||e.list===f.list)&&(f.who==="all"||!whoOf(e).length||whoOf(e).indexOf(f.who)>=0)).map(e=>Object.assign({},e,{kind:"event",due:e.date}));
+ const a0=T().filter(okT).filter(x=>okL(x)&&okW(x));const a=a0;
+ const evs=E().filter(okT).filter(e=>e.date>=t&&okL(e)&&okW(e)).map(e=>Object.assign({},e,{kind:"event",due:e.date}));
  const cmpAll=(x,y)=>x.kind==="note"&&y.kind==="note"&&!x.due&&!y.due?nk(x)-nk(y):cmpTask(x,y);
  const open=a.filter(x=>!x.done).concat(evs).sort(cmpAll),done=a.filter(x=>x.done&&doneOk(x)).sort((p,q)=>(q.doneAt||0)-(p.doneAt||0)).slice(0,200);
  const lateAny=open.some(x=>x.due&&x.due<t),g={late:open.filter(x=>x.due&&x.due<t&&lateOk(x)),today:open.filter(x=>x.due===t),next:open.filter(x=>x.due&&x.due>t),none:open.filter(x=>!x.due)};

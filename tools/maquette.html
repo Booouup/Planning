@@ -102,6 +102,15 @@ function exemples() {
       t("Réparer le joint de la douche", { theme: "th8", due: jour(2), prio: 1 }),
       t("Commander la vasque", { theme: "th8", due: jour(10), prio: 2, who: "local" }),
       t("Devis du plombier", { theme: "th1", due: jour(1), prio: 3, who: "local" }),
+      // Tâches déjà terminées, pour voir leur affichage (date du jour même ou plus ancienne)
+      t("Relever le compteur d'eau", { due: jour(0), list: "l2", who: "local", prio: 1, done: true, doneAt: Date.now() - 2 * 36e5, doneBy: "local" }),
+      t("Déposer le colis à la poste", { due: jour(0), prio: 3, who: "u3", done: true, doneAt: Date.now() - 36e5, doneBy: "u3" }),
+      t("Racheter de la peinture", { theme: "th1", due: jour(-1), prio: 2, who: "u2", done: true, doneAt: Date.now() - 36e5, doneBy: "u2" }),
+      t("Inscrire Léa au judo", { theme: "th6", due: jour(3), prio: 3, who: "local", done: true, doneAt: Date.now() - 3 * 36e5, doneBy: "local" }),
+      t("Vider le lave-vaisselle", { list: "l2", who: "u3", done: true, doneAt: Date.now() - 36e5, doneBy: "u3" }),
+      t("Réserver le gîte", { theme: "th4", due: jour(-3), prio: 3, done: true, doneAt: Date.now() - 3 * 864e5, doneBy: "local" }),
+      t("Payer la facture d'électricité", { due: jour(-6), prio: 2, who: "u2", done: true, doneAt: Date.now() - 6 * 864e5, doneBy: "u2" }),
+      t("Acheter du lait", { list: "l1", due: jour(-1), done: true, doneAt: Date.now() - 26 * 36e5, doneBy: "local" }),
       t("Prendre rendez-vous chez le dentiste", { due: jour(4), who: "u3", prio: 2 }),
       t("Renouveler l'assurance", { due: jour(-2), prio: 3, who: "u2" }),
       t("Sortir les poubelles", { due: jour(0), list: "l2", who: "u3" }),
@@ -189,7 +198,10 @@ $("#saisie").addEventListener("submit", e => {
 addEventListener("storage", lister);
 /* Appelé par Claude pour indiquer l'avancement */
 window.etatRemarque = (id, v) => ecrire(lire().map(y => y.id === id ? { ...y, etat: v } : y));
-vue.addEventListener("load", brancher); vue.src = "/"; ajuster();
+vue.addEventListener("load", brancher); /* Titre d'onglet : ?nom=… le fixe ; sinon il suit le style de cartes de thèmes demandé (?ths=…), pour distinguer plusieurs onglets de la maquette */
+const q = new URLSearchParams(location.search), NOMS = { band: "1 · Bandeau coloré", plain: "2 · Épuré", full: "3 · Tout en couleur" };
+if (q.get("nom") || NOMS[q.get("ths")]) document.title = "Maquette " + (q.get("nom") || NOMS[q.get("ths")]);
+vue.src = "/" + location.search; ajuster();
 </script>
 </body>
 </html>

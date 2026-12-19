@@ -59,6 +59,8 @@ export const openForm = async loc => {
   await page.locator("#layer .modal").waitFor();
   const m = page.locator("#layer [data-act=editItem]"); if (await m.count()) await m.click();
 };
+/* Réglages : ouvre une rubrique (liste de gauche sur ordinateur, bloc replié sur téléphone) */
+export const rub = async (page, id) => { const b = page.locator(`[data-act=setR][data-id=${id}]:visible`).first(); if (!(await b.count())) return; if ((await b.getAttribute("aria-current")) !== "true" && (await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
 export const row = (page, id) => page.locator(`#view .row[data-id="${id}"]`);
 export const save = page => page.locator("#layer .btn.primary").last().click();
 

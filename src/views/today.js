@@ -3,12 +3,14 @@ import { I, TODAY, addD, cap, dueLabel, esc, etype, fmt, ymd } from "../core/uti
 import { holiday } from "../core/holidays.js";
 import { S, pref } from "../core/state.js";
 import { avs, checked, cmpTask, inHabit, memb, nk, sched } from "../core/model.js";
-import { FE, FT, H, dayItems, eventRow, habitToggle, listBox, rowFor, section, taskRow, lateOk, lateBtn } from "./parts.js";
+import { FE, FT, H, dayItems, summaryCard, dnk, dnRecent, eventRow, habitToggle, listBox, rowFor, section, taskRow, lateOk, lateBtn } from "./parts.js";
 
 const mark=h=>h.replace('<section class="sec">','<section class="sec" data-today="1" data-g="today">');
 export function vToday(){
- const t=TODAY(),me=memb(S.uid);
+ const t=S.tDay||TODAY(),isT=t===TODAY(),me=memb(S.uid);
  const lateAll=FT().filter(x=>!x.done&&x.kind!=="note"&&x.due&&x.due<t).sort(cmpTask),late=lateAll.filter(lateOk);
+ const lateDn=FT().filter(x=>dnk(x)&&x.due&&x.due<t).sort(dnRecent),laterDn=FT().filter(x=>dnk(x)&&x.due&&x.due>t).sort(dnRecent),nodateDn=FT().filter(x=>dnk(x)&&!x.due).sort(dnRecent);
+ const lateShow=late.concat(lateDn);
  const items=dayItems(t);
  const todo=items.filter(x=>x.kind!=="event"&&x.kind!=="note"&&!x.done).length,left=late.length+todo;
  const evn=items.filter(x=>x.kind==="event").length;
@@ -17,14 +19,12 @@ export function vToday(){
  const later=FT().filter(x=>!x.done&&x.due&&x.due>t).concat(FE().filter(e=>e.date>t).map(e=>Object.assign({},e,{kind:"event",due:e.date}))).sort((x,y)=>x.kind==="note"&&y.kind==="note"&&!x.due&&!y.due?nk(x)-nk(y):cmpTask(x,y));
  {const lim=addD(t,+pref("annivDays")||30),seen={};later.splice(0,later.length,...later.filter(x=>{if(x.kind!=="event"||etype(x)!=="anniv")return true;if(x.date>lim||seen[x.id])return false;seen[x.id]=1;return true}))}
  const pct=(a,b)=>b?Math.round(a/b*100):0;
- let h='<div class="head"><div><div class="eyebrow">'+(me?"Bonjour "+esc(me.name):"Bienvenue")+'</div><h1 class="h1"><em>'+esc(cap(fmt(t,{weekday:"long"})))+'</em> '+esc(fmt(t,{day:"numeric",month:"long"}))+(holiday(t)?' <span class="hol hold">'+esc(holiday(t))+'</span>':"")+'</h1></div><button class="btn accent" data-act="newTask" type="button">'+I("plus")+'Nouvelle tâche</button></div>';
- h+='<div class="grid g3" style="grid-template-columns:repeat(2,1fr)"><div class="card stat"><b>'+left+'</b><span>tâche'+(left>1?"s":"")+' à faire</span><div class="bar"><i style="width:'+pct(dn,dn+left)+'%"></i></div></div><div class="card stat"><b>'+evn+'</b><span>événement'+(evn>1?"s":"")+' aujourd\'hui</span><div class="bar"><i style="width:'+(evn?100:0)+'%;background:var(--k-event)"></i></div></div></div>';
+ let h='<div class="head chead cm"><div><div class="eyebrow">'+(me?"Bonjour "+esc(me.name):"Bienvenue")+'</div><h1 class="h1"><em>'+esc(cap(fmt(t,{weekday:"long"})))+'</em> '+esc(fmt(t,{day:"numeric",month:"long"}))+(holiday(t)?' <span class="hol hold">'+esc(holiday(t))+'</span>':"")+'</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="iconbtn card" data-act="tDayMove" data-v="-1" type="button" aria-label="Jour précédent">'+I("l")+'</button><button class="btn" data-act="tDayToday" type="button">Aujourd\'hui</button><button class="iconbtn card" data-act="tDayMove" data-v="1" type="button" aria-label="Jour suivant">'+I("r")+'</button><button class="btn accent" data-act="newTask" data-d="'+t+'" type="button">'+I("plus")+'Nouvelle tâche</button></div></div>';
+ h+=summaryCard(items);
  let cols="",lcol="";
- lcol+=section("En retard",late.length,late.length?listBox(late.map(x=>taskRow(x)).join("")):'<div class="card empty">'+(lateAll.length?"Aucun élément de ces types.":"Rien en retard.")+'</div>',lateBtn()).replace('<section class="sec">','<section class="sec" data-g="late">');
- cols+=mark(section("Aujourd'hui",items.length,items.length?listBox(items.map(rowFor).join("")):'<div class="card empty">Rien de prévu aujourd\'hui.</div>'));
- const fin=pref("showDone")?FT().filter(x=>x.done&&x.kind!=="note"&&x.due!==t&&x.doneAt&&ymd(new Date(x.doneAt))===t):[];
- cols+=section("Plus tard",later.length,later.length?listBox(later.map(x=>x.kind==="event"?eventRow(x,"",true):taskRow(x)).join("")):'<div class="card empty">Rien de prévu plus tard.</div>').replace('<section class="sec">','<section class="sec" data-g="later">');
- const nd=section("Sans date",nodate.length,nodate.length?listBox(nodate.map(x=>taskRow(x)).join("")):'<div class="card empty">Rien sans date.</div>').replace('<section class="sec">','<section class="sec" data-g="none">');
+ lcol+=section("En retard",late.length,lateShow.length?listBox(lateShow.map(x=>taskRow(x)).join("")):'<div class="card empty">'+(lateAll.length?"Aucun élément de ces types.":"Rien en retard.")+'</div>',lateBtn()).replace('<section class="sec">','<section class="sec" data-g="late">');
+ cols+=mark(section(isT?"Aujourd'hui":cap(fmt(t,{weekday:"long",day:"numeric",month:"short"})),items.length,items.length?listBox(items.map(rowFor).join("")):'<div class="card empty">Rien de prévu '+(isT?"aujourd'hui":"ce jour-là")+'.</div>','<button class="btn sm" data-act="newTask" data-d="'+t+'" type="button">'+I("plus")+(isT?"Ajouter aujourd'hui":"Ajouter à cette date")+'</button>'));
+ cols+=section("Plus tard",later.length,(later.length||laterDn.length)?listBox(later.concat(laterDn).map(x=>x.kind==="event"?eventRow(x,"",true):taskRow(x)).join("")):'<div class="card empty">Rien de prévu plus tard.</div>').replace('<section class="sec">','<section class="sec" data-g="later">');
+ const nd=section("Sans date",nodate.length,(nodate.length||nodateDn.length)?listBox(nodate.concat(nodateDn).map(x=>taskRow(x)).join("")):'<div class="card empty">Rien sans date.</div>').replace('<section class="sec">','<section class="sec" data-g="none">');
  h+='<div class="tcols">'+lcol+cols+nd+'</div>';
- if(fin.length)h+=section("Terminées aujourd'hui",fin.length,listBox(fin.map(x=>taskRow(x)).join("")));
  return h}

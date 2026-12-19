@@ -1,6 +1,6 @@
 /* Application de bureau : les écrans, avec une fausse partie native et les mêmes restrictions de sécurité (CSP). */
 import fs from "node:fs";
-import { test, expect, prepare } from "./helpers.js";
+import { test, expect, prepare, rub } from "./helpers.js";
 
 const CSP = JSON.parse(fs.readFileSync("src-tauri/tauri.conf.json", "utf8")).app.security.csp;
 
@@ -36,7 +36,7 @@ test("rappels confiés à l'application, une seule fois, puis retirés quand la 
 test("réglages : démarrage avec l'ordinateur, mise à jour, pas de bouton Installer", async ({ page }) => {
   await open(page, { update: "0.2.0" }); await expect(page.locator(".toast")).toContainText("0.2.0");
   await expect(page.locator("#inst")).toBeHidden(); await expect(page.locator("#rem")).toBeHidden();
-  await page.locator("#setBtn").click(); const s = page.locator("#appsec"), sw = s.locator("[data-act=deskAuto] .sw2");
+  await page.locator("#setBtn").click(); await rub(page, "behav"); const s = page.locator("#appsec"), sw = s.locator("[data-act=deskAuto] .sw2");
   await expect(sw).toHaveAttribute("aria-checked", "false"); await s.locator("[data-act=deskAuto]").click(); await expect(sw).toHaveAttribute("aria-checked", "true");
   expect(await last(page, "autostart")).toEqual({ on: true });
   await s.locator("[data-act=deskUpdate]").click(); await expect.poll(() => page.evaluate(() => window.calls.some(c => c[0] === "update_install"))).toBe(true);
@@ -44,6 +44,6 @@ test("réglages : démarrage avec l'ordinateur, mise à jour, pas de bouton Inst
 
 test("sauvegarde enregistrée dans Téléchargements ; dictée : mode d'emploi", async ({ page }) => {
   await open(page); await page.locator("#mic").click(); await expect(page.locator(".toast").last()).toContainText("Windows + H");
-  await page.locator("#setBtn").click(); await page.locator("[data-act=exportData]").click(); await expect(page.locator(".toast").last()).toContainText("Téléchargements");
+  await page.locator("#setBtn").click(); await rub(page, "data"); await page.locator("[data-act=exportData]").click(); await expect(page.locator(".toast").last()).toContainText("Téléchargements");
   const a = await last(page, "save_backup"); expect(a.name).toMatch(/^planning-sauvegarde-.*\.json$/); expect(JSON.parse(a.content).app).toBe("Planning");
 });

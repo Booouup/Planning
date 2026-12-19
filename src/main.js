@@ -19,6 +19,8 @@ import { homeForm } from "./forms/account.js";
 import { savePref } from "./actions/actions.js";
 import { offerMove } from "./actions/account.js";
 import "./ui/fabdrag.js";
+import "./input/tabdrag.js";
+import { showWhatsNew } from "./ui/whatsnew.js";
 
 /* Démarrage */
 let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();refreshCmts();offerMove()})};
@@ -29,7 +31,7 @@ let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();r
  if(Cloud.user&&!Cloud.hid){render();homeForm("new");return}
  S.uid=Cloud.ready?Cloud.user.uid:"local";
  if(Cloud.ready){Store.open(Cloud.api,Cloud.hid);Cloud.watch(queue)}
- Store.onq=renderSync;["online","offline"].forEach(e=>window.addEventListener(e,()=>Store._count()));setInterval(tick,30000);render();
+ Store.onq=renderSync;["online","offline"].forEach(e=>window.addEventListener(e,()=>Store._count()));setInterval(tick,30000);render();setTimeout(()=>showWhatsNew(0),2500);
  const merge=c=>{const kk=c==="events"?{kind:"event"}:{};S[c]=(S.sh[c]||[]).map(x=>Object.assign({},x,kk,{priv:false})).concat((S.pv[c]||[]).map(x=>Object.assign({},x,kk,{priv:true})))};
  ["members","tasks","lists","themes","events","habits","checks"].forEach(c=>Store.sub(c,(l,fresh)=>{
   S.sh[c]=l;merge(c);S.fresh[c]=fresh;
@@ -40,6 +42,7 @@ let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();r
  Store.sub("prefs",l=>{S.prefs=l.find(x=>x.id==="main")||{};queue()},true);
  document.addEventListener("change",e=>{if(e.target&&(e.target.id==="f-theme"||e.target.id==="f-parent")){const th=thm(e.target.value);if(th&&th.priv){const b=document.querySelector('#layer [data-g="vis"][data-v="priv"]');if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}return}
   if(e.target&&e.target.id==="f-list"&&e.target.value==="__new"){e.target.hidden=true;$("#ncat").hidden=false;$("#f-newcat").focus();return}
+
   const k=e.target&&e.target.dataset&&e.target.dataset.pref;if(k)savePref(k,e.target.value)});
 })();
 startPlatform();

@@ -11,4 +11,4 @@ function table(y,region){
  if(region==="re")t[f(12,20)]="Abolition de l'esclavage";
  return cache[k]=t}
 /* Nom du jour férié de cette date (AAAA-MM-JJ), ou "" */
-export function holiday(d){const r=pref("holidays")||"fr";if(r==="none"||!d)return"";return table(+d.slice(0,4),r)[d]||""}
+export function holiday(d){const r=pref("holidays")||"re";if(r==="none"||!d)return"";return table(+d.slice(0,4),r)[d]||""}

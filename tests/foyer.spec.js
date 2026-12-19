@@ -1,6 +1,6 @@
 /* Comptes, foyer et synchronisation entre deux personnes, sur le simulateur Firebase. */
 import { test as base, expect } from "@playwright/test";
-import { DATA, openForm } from "./helpers.js";
+import { DATA, openForm, rub } from "./helpers.js";
 
 const PASS = "essai-local-123";
 const mail = n => n + "-" + Math.random().toString(36).slice(2, 10) + "@test.invalid";
@@ -45,7 +45,7 @@ test("partage entre deux comptes, élément personnel invisible", async ({ devic
   const a = await device(), b = await device(); await alice(a); await bruno(a, b);
   await expect(a.locator(".mem")).toHaveCount(2); await tasks(a); await tasks(b);
   await quick(a, "Acheter du pain"); await expect(item(b, "Acheter du pain")).toBeVisible();
-  await item(b, "Acheter du pain").locator(".chk").click(); await expect(item(a, "Acheter du pain")).toHaveCount(0);
+  await item(b, "Acheter du pain").locator(".chk").click(); await expect(item(a, "Acheter du pain")).toHaveClass(/done/);
   await a.locator("#seg [data-v=priv]").click(); await quick(a, "Cadeau de Bruno"); await expect(item(a, "Cadeau de Bruno")).toBeVisible(); await live(a);
   await quick(b, "Repère"); await a.locator("#seg [data-v=all]").click(); await expect(item(a, "Repère")).toBeVisible();
   await b.reload(); await live(b); await tasks(b); await expect(item(b, "Repère")).toBeVisible(); await expect(item(b, "Cadeau de Bruno")).toHaveCount(0);
@@ -56,7 +56,7 @@ test("partage entre deux comptes, élément personnel invisible", async ({ devic
 test("même compte sur deux appareils", async ({ device }) => {
   const a = await device(), c = await device(), m = await alice(a); await auth(c, m, false); await live(c); await expect(c.locator("#meBtn")).toContainText("Alice");
   await c.locator("#seg [data-v=priv]").click(); await quick(c, "Recharger le téléphone"); await tasks(a); await expect(item(a, "Recharger le téléphone")).toBeVisible();
-  await a.locator("#setBtn").click(); await a.locator("[data-act=navVis][data-v=habits]").click(); await expect(c.locator("#nav > [data-v=habits]")).toHaveCount(0);
+  await a.locator("#setBtn").click(); await rub(a, "themes"); await a.locator("[data-act=navVis][data-v=habits]").click(); await expect(c.locator("#nav > [data-v=habits]")).toHaveCount(0);
 });
 
 test("hors ligne : réouverture, modifications, resynchronisation", async ({ device }) => {
@@ -99,7 +99,7 @@ test("fiche ouverte : le commentaire de l'autre apparaît en direct", async ({ d
 test("suppression et restauration depuis la corbeille", async ({ device }) => {
   const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "À jeter"); await expect(item(b, "À jeter")).toBeVisible();
   const d = item(a, "À jeter").locator(".rdel"); await d.click(); await d.click(); await expect(item(b, "À jeter")).toHaveCount(0);
-  await a.locator("#setBtn").click(); await a.locator("[data-act=trashRestore]").click(); await expect(item(b, "À jeter")).toBeVisible();
+  await a.locator("#setBtn").click(); await rub(a, "data"); await a.locator("[data-act=trashRestore]").click(); await expect(item(b, "À jeter")).toBeVisible();
 });
 
 test("reprise des données locales après création du compte", async ({ device }) => {

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { test, expect, prepare, DATA, stored, one, go, row, save, drag, openForm } from "./helpers.js";
+import { test, expect, prepare, DATA, stored, one, go, row, save, drag, openForm, rub } from "./helpers.js";
 
 test.describe("avec des données", () => {
   test.beforeEach(async ({ page }) => { await prepare(page); await page.goto("/"); await expect(page.locator("#view .h1")).toBeVisible(); });
@@ -29,7 +29,7 @@ test.describe("avec des données", () => {
     await expect(row(page, t.id)).toContainText("Tondre la pelouse");
     await row(page, t.id).locator(".chk").click();
     expect(await one(page, "tasks", t.id)).toMatchObject({ done: true, doneBy: "local" });
-    await go(page, "tasks"); await page.locator("[data-act=fDone]").click();
+    await go(page, "tasks"); { const fd = page.locator("[data-act=fDone]"); if ((await fd.getAttribute("aria-pressed")) !== "true") await fd.click(); }
     await row(page, t.id).locator(".chk").click();
     expect((await one(page, "tasks", t.id)).done).toBe(false);
   });
@@ -48,7 +48,7 @@ test.describe("avec des données", () => {
       await openForm(row(page, "t5")); await page.locator("#f-items .iin").last().press("Enter"); await page.locator("#f-items .iin").last().fill("Lait"); await save(page);
       expect((await one(page, "tasks", "t5")).items).toHaveLength(3);
       await row(page, "t5").click(); await page.locator('#layer [data-act=viewItemTog][data-i="1"]').click(); await page.locator('#layer [data-act=viewItemTog][data-i="2"]').click();
-      await page.locator("#layer [data-act=closeModal]").click();
+      await page.keyboard.press("Escape");
     }
     await page.locator("#view .head [data-act=newTask]").click(); await page.locator("#layer [data-g=kind][data-v=list]").click(); await page.locator("#f-title").fill("Pique-nique");
     await page.locator("#f-items .iin").first().fill("Œufs"); await page.locator("#f-items .iin").first().press("Enter");
@@ -124,7 +124,7 @@ test.describe("avec des données", () => {
     expect((await one(page, "themes", "th2")).ord).toBeLessThan((await one(page, "themes", "th1")).ord);
     await drag(page, page.locator('#view .tc[data-id="th2"]'), page.locator('#view .tc[data-id="th1"]'));
     expect((await one(page, "themes", "th2")).parent).toBe("th1");
-    await page.locator('#view .tc[data-id="th1"] > b').click();
+    await page.locator('#view .tc[data-id="th1"] > b, #view .tc[data-id="th1"] .tchd > b').click();
     await page.locator("#view [data-act=newTheme]").click(); await page.locator("#f-title").fill("Salle de bain");
     await page.locator('#layer [data-g=vis][data-v=shared]').click(); await save(page);
     const sb = (await stored(page, "themes")).at(-1); expect(sb).toMatchObject({ name: "Salle de bain", parent: "th1" });
@@ -192,33 +192,33 @@ test.describe("avec des données", () => {
     const del = async id => { await row(page, id).hover(); const b = row(page, id).locator(".rdel"); await b.click(); await b.click(); };
     await go(page, "tasks"); await del("t4"); expect(await one(page, "tasks", "t4")).toBeUndefined();
     await page.locator(".toast.undo .tb").click(); expect((await one(page, "tasks", "t4")).title).toBe("Repeindre le volet");
-    await del("t4"); await page.locator("#setBtn").click();
+    await del("t4"); await page.locator("#setBtn").click(); await rub(page, "data");
     await page.locator("[data-act=trashRestore]").click(); expect((await one(page, "tasks", "t4")).title).toBe("Repeindre le volet"); expect(await stored(page, "p:trash")).toHaveLength(0);
-    await go(page, "tasks"); await del("t6"); await page.locator("#setBtn").click();
+    await go(page, "tasks"); await del("t6"); await page.locator("#setBtn").click(); await rub(page, "data");
     const v = page.locator("[data-act=trashEmpty]"); await v.click(); await v.click(); expect(await stored(page, "p:trash")).toHaveLength(0);
   });
 
   test("sauvegarde : télécharger, effacer, restaurer", async ({ page }) => {
-    await page.locator("#setBtn").click();
+    await page.locator("#setBtn").click(); await rub(page, "data");
     const [d] = await Promise.all([page.waitForEvent("download"), page.locator("[data-act=exportData]").click()]);
     expect(d.suggestedFilename()).toBe("planning-sauvegarde-2026-06-17.json");
     const txt = fs.readFileSync(await d.path(), "utf8"); expect(JSON.parse(txt).data.tasks).toHaveLength(8);
     await page.evaluate(() => ["tasks", "events", "themes", "p:tasks"].forEach(k => localStorage.removeItem("foyer:" + k)));
-    await page.reload(); await page.locator("#setBtn").click(); await page.locator("[data-act=importData]").click();
+    await page.reload(); await page.locator("#setBtn").click(); await rub(page, "data"); await page.locator("[data-act=importData]").click();
     await page.locator("#impf").setInputFiles({ name: "s.json", mimeType: "application/json", buffer: Buffer.from(txt) }); await page.locator("[data-act=importRun]").click();
     await expect(page.locator(".toast")).toContainText("12 élément(s) restauré(s)");
     expect(await stored(page, "tasks")).toHaveLength(7); expect(await one(page, "p:tasks", "p1")).toBeTruthy();
   });
 
   test("onglets : masquer, réordonner aux flèches et à la souris", async ({ page }) => {
-    await page.locator("#setBtn").click(); await page.locator('[data-act=navVis][data-v=habits]').click();
+    await page.locator("#setBtn").click(); await rub(page, "themes"); await page.locator('[data-act=navVis][data-v=habits]').click();
     await expect(page.locator('#nav [data-v=more]')).toBeVisible(); await expect(page.locator('#nav > [data-v=habits]')).toHaveCount(0);
     await page.locator('#nav [data-v=more]').click(); await expect(page.locator('#nav .subth[data-v=habits]')).toBeVisible();
     await page.locator('[data-act=navMove][data-v=cats][data-d="-1"]').click();
     await page.evaluate(() => scrollTo(0, 0)); // l'ancienne version laissait la page se décaler
     await drag(page, page.locator('#nav [data-v=fam]'), page.locator('#nav > button').first(), 0.5, 0.1);
-    const p = (await stored(page, "p:prefs"))[0]; expect(p.navHidden).toEqual(["habits"]);
-    expect(p.navOrder[0]).toBe("fam"); expect(p.navOrder.indexOf("cats")).toBeLessThan(p.navOrder.indexOf("prio"));
+    const p = (await stored(page, "p:prefs"))[0]; expect(p.navHidden2 || p.navHidden).toEqual(["habits"]);
+    const no = p.navOrder2 || p.navOrder; expect(no[0]).toBe("fam"); expect(p.navOrder2 ? no.indexOf("prio") < no.indexOf("cats") : no.indexOf("cats") < no.indexOf("prio")).toBe(true);
     await page.reload(); await expect(page.locator("#nav button").first()).toContainText("Famille");
   });
 
@@ -232,8 +232,9 @@ test.describe("avec des données", () => {
 
 test("dictée vocale (micro simulé)", async ({ page }) => {
   await prepare(page);
-  await page.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => { this.onresult({ results: [[{ transcript: "rendez-vous dentiste demain à 14 h 30 priorité haute" }]] }); this.onend(); }, 50); } stop() {} }; });
+  await page.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => { this.onresult({ results: [[{ transcript: "rendez-vous dentiste demain à 14 h 30 priorité haute" }]] }); if (!this.continuous) this.onend(); }, 50); } stop() { setTimeout(() => this.onend(), 0); } }; });
   await page.goto("/"); await page.locator("#mic").click(); await page.clock.runFor(100);
+  if (await page.locator("#mic.on").count()) { await page.locator("#mic").click(); await page.clock.runFor(100); } // dictée continue : on la coupe en réappuyant sur le micro
   await expect(page.locator("#f-title")).toHaveValue("Rendez-vous dentiste");
   await expect(page.locator("#f-due")).toHaveValue("2026-06-18"); await expect(page.locator("#f-time")).toHaveValue("14:30");
 });

@@ -20,7 +20,7 @@ export const acts=(kind,id,save,priv)=>'<div class="acts">'+(id?'<button class="
 export const memOpts=()=>S.members.map(m=>[m.id,m.name,av(m.id,18)]);
 
 export const itemRow=it=>'<div class="irow"><button type="button" class="chk sm'+(it.d?" on":"")+'" data-act="itemChk" aria-label="Coché">'+I("check")+'</button><input class="in iin" value="'+esc(it.t||"")+'" placeholder="Élément" autocomplete="off"><button type="button" class="iconbtn" data-act="itemDel" aria-label="Retirer">×</button></div>';
-export function cmtRow(c){const m=memb(c.by);return'<div class="cmt">'+av(c.by,24)+'<div><b>'+esc(m?m.name:"Quelqu\'un")+'</b> <small>'+esc(new Date(c.at).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</small><p>'+esc(c.t)+'</p></div></div>'}
+export function cmtRow(c){const m=memb(c.by);return'<div class="cmt">'+av(c.by,24)+'<div><b>'+esc(m?m.name:"Quelqu\'un")+'</b> <small>'+esc(new Date(c.at).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</small><p>'+esc(c.t)+'</p></div>'+(c.by===S.uid?'<button type="button" class="cdel" data-act="cmtDel" data-at="'+c.at+'" aria-label="Supprimer ce commentaire" title="Supprimer ce commentaire">'+I("trash")+'</button>':"")+'</div>'}
 const cmtList=t=>(t.comments||[]).slice().sort((a,b)=>a.at-b.at).map(cmtRow).join("");
 /* Une fiche ouverte affiche les commentaires reçus entre-temps, sans toucher à la saisie en cours */
 export function refreshCmts(){const b=$("#cmts"),i=$("#f-cmt");if(!b||!i)return;const t=(S[i.dataset.src]||[]).find(x=>x.id===i.dataset.id);if(t)b.innerHTML=cmtList(t)}
