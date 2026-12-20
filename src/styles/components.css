@@ -620,7 +620,10 @@ html[data-ths=full] .tcfull>.row.it{box-shadow:0 1px 3px rgba(0,0,0,.18)}
 
 /* Repère de priorité des bulles */
 .pmk{display:inline-flex;flex:none;gap:1px;margin-right:3px;vertical-align:-2px}
-.row>.pmk{align-self:center}
+.row>.bside{display:flex;flex:none;align-self:center;align-items:center;gap:6px}
+.bside>.sc{display:flex;justify-content:flex-start;width:36px;flex:none}
+.bside>.sp{display:flex;justify-content:center;width:14px;flex:none}
+.bside .pmk{margin:0}
 .pmk.p3{color:#D64545}
 .pmk.p2{color:#F08A24}
 .pmk.p1{color:#E0B400}

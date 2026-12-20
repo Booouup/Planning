@@ -89,3 +89,17 @@ test("bulles : repère de priorité selon le niveau", async ({ page }) => {
   await expect(page.locator('#view .row[data-id="t2"] .pmk')).toHaveAttribute("aria-label", "Urgent mais pas important");
   await expect(page.locator('#view .row[data-id="t4"] .pmk')).toHaveCount(0);
 });
+
+// Le « + » doit toucher les bords et la barre d'onglets, quelle que soit la taille du texte
+for (const size of ["s", "", "l"]) test("bouton + glissé jusqu'aux bords, taille « " + (size || "normale") + " »", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await expect(page.locator(".fab")).toBeVisible();
+  await page.evaluate(s => { document.documentElement.dataset.size = s; }, size);
+  const box = () => page.evaluate(() => { const r = document.querySelector(".fab").getBoundingClientRect(), t = document.getElementById("tabbar").getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, bottom: t.top - r.bottom }; });
+  const drag = async (x, y) => {
+    const r = await page.locator(".fab").boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
+    await page.mouse.move(x, y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(700);
+  };
+  await drag(389, 843); let b = await box(); expect(Math.abs(b.right)).toBeLessThan(2); expect(Math.abs(b.bottom)).toBeLessThan(2);
+  await drag(1, 843); b = await box(); expect(Math.abs(b.left)).toBeLessThan(2); expect(Math.abs(b.bottom)).toBeLessThan(2);
+});

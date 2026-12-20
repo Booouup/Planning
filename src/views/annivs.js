@@ -1,5 +1,5 @@
 /* Vue Anniversaires : la liste de tous les anniversaires, triée par date (le prochain d'abord) ou par ordre alphabétique. */
-import { prioTag } from "../core/model.js";
+import { side } from "./parts.js";
 import { I, TODAY, addD, esc, etype, fmt, pd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { av, whoOf } from "../core/model.js";
@@ -23,4 +23,4 @@ export function vAnnivs(){
  return h+'<div class="card list">'+l.map(o=>{const e=o.e,d=o.nx,n=d?Math.round((pd(d)-pd(t))/864e5):-1,
   when=!d?"Passé":n===0?"Aujourd'hui":n===1?"Demain":"dans "+n+" jours",
   ag=d&&o.age>0&&o.age<130?o.age+" an"+(o.age>1?"s":""):"";
-  return'<div class="row it k-anniv" role="button" tabindex="0" data-act="openEvent" data-id="'+esc(e.id)+'" style="align-items:center"><span class="time"><span class="ti">'+I("gift")+'</span></span><div class="t"><b>'+esc(e.title)+'</b><small><span class="pill">'+esc(d?fmt(d,{day:"numeric",month:"long"}):fmt(e.date,{day:"numeric",month:"long",year:"numeric"}))+'</span>'+(ag?'<span class="pill">'+esc(ag)+'</span>':"")+'<span class="pill'+(n>=0&&n<=7?" acc":"")+'">'+esc(when)+'</span>'+'</small></div>'+(e.priv?lk():'<span class="avs">'+whoOf(e).slice(0,3).map(i=>av(i,24)).join("")+'</span>')+prioTag(e)+'</div>'}).join("")+'</div>'}
+  return'<div class="row it k-anniv" role="button" tabindex="0" data-act="openEvent" data-id="'+esc(e.id)+'" style="align-items:center"><span class="time"><span class="ti">'+I("gift")+'</span></span><div class="t"><b>'+esc(e.title)+'</b><small><span class="pill">'+esc(d?fmt(d,{day:"numeric",month:"long"}):fmt(e.date,{day:"numeric",month:"long",year:"numeric"}))+'</span>'+(ag?'<span class="pill">'+esc(ag)+'</span>':"")+'<span class="pill'+(n>=0&&n<=7?" acc":"")+'">'+esc(when)+'</span>'+'</small></div>'+side(e.priv?lk():'<span class="avs">'+whoOf(e).slice(0,3).map(i=>av(i,24)).join("")+'</span>',"",e)+'</div>'}).join("")+'</div>'}

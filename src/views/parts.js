@@ -58,6 +58,8 @@ export function dayItems(d,raw,all){
  return ev.concat(tk).sort((a,b)=>(!!a.done-!!b.done)||dkey(a)-dkey(b)||(a.id<b.id?-1:1))}
 /* Icône commentaire de la bulle : ouvre les commentaires de l'élément (et permet d'en ajouter) ; pas pour les éléments privés */
 const cmtBtn=(col,x)=>x.priv?"":'<button type="button" class="cmb'+(x.comments&&x.comments.length?" has":"")+'" data-act="cmtOpen" data-k="'+col+'" data-id="'+esc(x.id)+'" aria-label="Commentaires'+(x.comments&&x.comments.length?" ("+x.comments.length+")":"")+'" title="Commentaires">'+I("msg")+(x.comments&&x.comments.length?'<b>'+x.comments.length+'</b>':"")+'</button>';
+/* Droite de la bulle : personnes, commentaire, éclair, toujours dans les mêmes colonnes */
+export const side=(who,cmt,x)=>'<span class="bside">'+who+'<span class="sc">'+cmt+'</span><span class="sp">'+prioTag(x)+'</span></span>';
 const rdel=(col,x)=>'<button type="button" class="rdel" data-act="rowDel" data-k="'+col+'" data-p="'+(x.priv?1:0)+'" data-id="'+esc(x.id)+'" aria-label="Supprimer">'+I("trash")+'</button>';
 export function taskRow(t,o){
  o=o||{};const k=t.kind||"task",its=t.items||[],late=k!=="note"&&!t.done&&t.due&&t.due<TODAY();const m=[];
@@ -70,10 +72,10 @@ export function taskRow(t,o){
  const lead=k==="note"?'<span class="sp22"></span>':'<div class="lead"><button type="button" class="chk p'+(t.prio||0)+'" data-act="toggleTask" data-id="'+id+'" aria-label="'+(t.done?"Rouvrir":"Terminer")+'"></button></div>';
  let body="";
  if(k==="note"&&t.notes)body='<p class="np">'+esc(t.notes)+'</p>';
- return'<div class="row it k-'+typeCls(t)+(t.done?" done":"")+'" role="button" tabindex="0" data-act="openTask" data-id="'+id+'"'+(t.done?"":' data-drag="task"')+' style="align-items:flex-start;'+ccVars(t)+'">'+(t.done?"":grip())+'<span class="time"><span class="ti">'+tIcon(k)+'</span></span>'+'</span><span class="bar2"></span>'+lead+'<div class="t"><b>'+esc(t.title)+(t.time?'<span class="ttm">'+esc(t.time)+'</span>':"")+'</b>'+(m.length?'<small>'+m.join("")+'</small>':"")+body+'</div>'+(t.priv?lk():avs(whoOf(t),26))+cmtBtn("tasks",t)+prioTag(t)+rdel("tasks",t)+'</div>'}
+ return'<div class="row it k-'+typeCls(t)+(t.done?" done":"")+'" role="button" tabindex="0" data-act="openTask" data-id="'+id+'"'+(t.done?"":' data-drag="task"')+' style="align-items:flex-start;'+ccVars(t)+'">'+(t.done?"":grip())+'<span class="time"><span class="ti">'+tIcon(k)+'</span></span>'+'</span><span class="bar2"></span>'+lead+'<div class="t"><b>'+esc(t.title)+(t.time?'<span class="ttm">'+esc(t.time)+'</span>':"")+'</b>'+(m.length?'<small>'+m.join("")+'</small>':"")+body+'</div>'+side(t.priv?lk():avs(whoOf(t),26),cmtBtn("tasks",t),t)+rdel("tasks",t)+'</div>'}
 export function eventRow(e,hid,showDate){
  const sm=(showDate&&e.date?'<span class="pill">'+esc(dueLabel(e.date))+'</span>':"")+(e.theme&&e.theme!==hid?thPill(e.theme):"")+(e.end?'<span>'+esc(e.time)+" – "+esc(e.end)+'</span>':"")+(e.place?'<span>'+esc(e.place)+'</span>':"")+(e.comments&&e.comments.length?'<span class="pill">'+I("msg")+e.comments.length+'</span>':"");
- return'<div class="row it k-'+typeCls(e)+'" role="button" tabindex="0" data-act="openEvent"'+(e.occ?"":' data-drag="event"')+' data-id="'+esc(e.id)+'" style="align-items:flex-start;'+ccVars(e)+'">'+grip()+'<span class="time"><span class="ti">'+I(ETI[etype(e)])+'</span></span><span class="bar2"></span><span class="sp22"></span><div class="t"><b>'+esc(e.title)+(e.time?'<span class="ttm">'+esc(e.time)+'</span>':"")+'</b>'+(sm?'<small>'+sm+'</small>':"")+'</div>'+(e.priv?lk():avs(e.who,24))+cmtBtn("events",e)+prioTag(e)+rdel("events",e)+'</div>'}
+ return'<div class="row it k-'+typeCls(e)+'" role="button" tabindex="0" data-act="openEvent"'+(e.occ?"":' data-drag="event"')+' data-id="'+esc(e.id)+'" style="align-items:flex-start;'+ccVars(e)+'">'+grip()+'<span class="time"><span class="ti">'+I(ETI[etype(e)])+'</span></span><span class="bar2"></span><span class="sp22"></span><div class="t"><b>'+esc(e.title)+(e.time?'<span class="ttm">'+esc(e.time)+'</span>':"")+'</b>'+(sm?'<small>'+sm+'</small>':"")+'</div>'+side(e.priv?lk():avs(e.who,24),cmtBtn("events",e),e)+rdel("events",e)+'</div>'}
 export const rowFor=x=>x.kind==="event"?eventRow(x):taskRow(x,{hideDue:true});
 export function habitToggle(h,d){
  const on=checked(h.id,d,S.uid);
