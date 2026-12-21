@@ -114,15 +114,15 @@ test("liste à cocher : terminée par erreur puis rouverte, tous les éléments 
 
 test("fiche d'un élément : « Retour » ferme sans rien valider ; les tâches ont aussi « Terminer »", async ({ page }) => {
   await prepare(page); await page.goto("/"); await go(page, "tasks");
-  const acts = page.locator("#layer .acts .btn"), done = () => stored(page, "tasks").then(a => a.find(t => t.id === "t1").done);
+  const acts = page.locator("#layer .fbar .fb"), done = () => stored(page, "tasks").then(a => a.find(t => t.id === "t1").done);
   await page.locator("#view .row.it[data-id=t1]").first().click();
-  await expect(page.locator("#layer .vw")).toBeVisible(); await expect(acts.filter({ hasText: "Terminer" })).toHaveCount(1);
-  await acts.filter({ hasText: "Retour" }).click(); await expect(page.locator("#layer .vw")).toHaveCount(0); expect(await done()).toBe(false);
-  await page.locator("#view .row.it[data-id=t1]").first().click(); await acts.filter({ hasText: "Terminer" }).click();
+  await expect(page.locator("#layer .vw")).toBeVisible(); await expect(page.locator("#layer [data-act=viewDone][aria-label=Terminer]")).toHaveCount(1);
+  await page.locator("#layer [data-act=closeModal]").click(); await expect(page.locator("#layer .vw")).toHaveCount(0); expect(await done()).toBe(false);
+  await page.locator("#view .row.it[data-id=t1]").first().click(); await page.locator("#layer [data-act=viewDone][aria-label=Terminer]").click();
   await expect(page.locator("#layer .vw")).toHaveCount(0); expect(await done()).toBe(true);
-  await page.locator("#view .row.it[data-id=t1]").first().click(); await expect(acts.filter({ hasText: "Rouvrir" })).toHaveCount(1); await acts.filter({ hasText: "Retour" }).click();
+  await page.locator("#view .row.it[data-id=t1]").first().click(); await expect(page.locator("#layer [data-act=viewDone][aria-label=Rouvrir]")).toHaveCount(1); await page.locator("#layer [data-act=closeModal]").click();
   const ev = DATA.events[0].id; await page.locator("#view .row.it[data-id=\"" + ev + "\"]").first().click();
-  await expect(acts).toHaveCount(1); await expect(acts).toHaveText("Retour"); await acts.click(); await expect(page.locator("#layer .vw")).toHaveCount(0);
+  await expect(page.locator("#layer [data-act=viewDone]")).toHaveCount(0); await expect(acts).toHaveCount(4); await page.locator("#layer [data-act=closeModal]").click(); await expect(page.locator("#layer .vw")).toHaveCount(0);
 });
 
 test("réglage « Titres longs » : raccourci avec … le titre reste sur une ligne, avec les icônes de droite", async ({ page }) => {
@@ -137,18 +137,18 @@ test("liste à cocher : commentaire sur une case, conservé quand on coche, term
   await prepare(page); await page.goto("/"); await go(page, "tasks");
   const items = () => stored(page, "tasks").then(a => a.find(t => t.id === "t5").items);
   await page.locator("#view .row.it[data-id=t5]").first().click();
-  await page.locator("#layer .vitw").nth(1).locator(".vcb").click();
+  await page.locator("#layer .vitw").nth(1).locator(".vcb[data-act=itemCmt]").click();
   await page.locator("#layer .vicin").fill("Plutôt du pain complet"); await page.keyboard.press("Enter");
   await expect(page.locator("#layer .vicm .cmt")).toHaveCount(1); await expect(page.locator("#layer .vitw").nth(1).locator(".vcb b")).toHaveText("1");
   await expect.poll(async () => (await items())[1].c?.[0].t).toBe("Plutôt du pain complet");
   expect((await items())[0].c).toBeUndefined();
   await page.locator("#layer .vitw").nth(1).locator(".vit").click(); await expect.poll(async () => (await items())[1].d).toBe(1);
   expect((await items())[1].c).toHaveLength(1);
-  await page.locator("#layer .acts .btn", { hasText: /Terminer|Rouvrir/ }).click();
+  await page.locator("#layer [data-act=viewDone]").click();
   await page.locator("#view .row.it[data-id=t5]").first().click(); await page.locator("#layer [data-act=editItem]").click();
   await page.locator("#layer [data-act=save], #layer .acts .btn.primary").last().click();
   await expect.poll(async () => (await items())[1].c?.[0].t).toBe("Plutôt du pain complet");
   await page.locator("#view .row.it[data-id=t5]").first().click();
-  await page.locator("#layer .vitw").nth(1).locator(".vcb").click(); await page.locator("#layer .vicm [data-act=itemCmtDel]").click();
+  await page.locator("#layer .vitw").nth(1).locator(".vcb[data-act=itemCmt]").click(); await page.locator("#layer .vicm [data-act=itemCmtDel]").click();
   await expect.poll(async () => (await items())[1].c?.length).toBe(0);
 });

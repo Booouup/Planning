@@ -43,6 +43,15 @@ export function themeForm(t){keep(t);
  fld("f-tdue","Échéance (facultatif)",'<input class="in" type="date" id="f-tdue" value="'+esc(t.due||"")+'">')+
  fld("","Visibilité",opts("vis",[["shared","Famille",I("users")],["priv","Privé",I("lock")]],t.id?(t.priv?"priv":"shared"):(pt&&pt.priv?"priv":S.qv)))+
  '<p class="sub" style="margin:-4px 0 0">Un thème privé n\'est visible que par vous, ainsi que les éléments qui lui sont rattachés.</p>'+acts("themes",t.id,"saveTheme",t.priv))}
+export function blocStyleForm(){
+ S.blocPick="band";
+ const o=(s,l,d,m)=>'<button type="button" class="bso'+(s==="band"?" on":"")+'" data-act="blocPick" data-v="'+s+'" data-d="'+d+'" aria-pressed="'+(s==="band")+'"><div class="bsm bsm-'+s+'">'+m+'</div><b>'+l+'</b></button>';
+ const blk=(t,c,n,rows)=>'<div class="bsb" style="--bc:'+c+'"><div class="bsh"><span>'+t+'</span><span>'+n+'</span></div><div class="bsc">'+rows+'</div></div>';
+ modal('<h3>Choisissez l\'apparence de vos blocs</h3><p class="sub" style="margin:-6px 0 4px">Thèmes, priorités, tâches : tous les blocs suivront ce style. Vous pourrez le changer à tout moment dans Réglages.</p>'+
+ '<div class="bsg">'+o("band","En-tête de couleur","Le titre est sur un bandeau de couleur : le plus visible, et chaque thème garde sa couleur.",'<i></i><u></u>')+o("plain","Bloc blanc, liseré","Un bloc blanc avec un fin liseré de couleur en haut : sobre et léger sur la page.",'<i></i><u></u>')+o("bare","Titre sur le fond","Pas de bloc : le titre est posé sur le fond de la page, le plus discret.",'<i></i><u></u>')+'</div>'+
+ '<p class="sub" id="bsd" style="margin:0">Le titre est sur un bandeau de couleur : le plus visible, et chaque thème garde sa couleur.</p>'+
+ '<div class="bsp" id="bsp" data-s="band">'+blk("Aujourd\'hui","#0F6E56",3,'<div class="bst">Appeler le plombier</div><div class="bst m">Dîner chez Mamie</div><div class="bst v">Courses de la semaine</div>')+blk("En retard","#C2410C",2,'<div class="bst">Renouveler l\'assurance</div><div class="bst">Payer la cantine</div>')+'</div>'+
+ '<div class="acts"><span class="sp"></span><button class="btn primary" type="button" data-act="blocOk">Continuer</button></div>',true)}
 export function profileForm(first){
  const m=memb(S.uid)||(Cloud.ready&&localMember())||{};
  modal('<h3>'+(first?"Bienvenue chez vous":"Mon profil")+'</h3>'+(first?'<p class="sub" style="margin:-6px 0 4px">Choisissez le prénom et la couleur qui vous représenteront dans la famille.</p>':"")+fld("f-title","Prénom",'<input class="in" id="f-title" value="'+esc(m.name||"")+'" autocomplete="off">')+

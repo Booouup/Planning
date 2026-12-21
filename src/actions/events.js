@@ -18,6 +18,7 @@ document.addEventListener("click",e=>{
  if(old&&el.dataset.act==="thAdd"&&old.dataset.th===el.dataset.theme)return;
  if(A[el.dataset.act])A[el.dataset.act](el,e);
  if(el.closest(".menu")&&document.querySelector(".menu"))document.querySelector(".menu").remove()});
+document.addEventListener("beforeinput",e=>{const tg=e.target;if(tg.classList&&tg.classList.contains("iin")&&(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph")){e.preventDefault();A.itemAdd()}});
 document.addEventListener("keydown",e=>{
  const tg=e.target;
  if((e.key==="Enter"||e.key===" ")&&tg.getAttribute&&tg.getAttribute("role")==="button"&&tg.dataset.act){e.preventDefault();tg.click();return}

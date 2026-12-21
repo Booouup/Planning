@@ -41,7 +41,7 @@ const rec=e=>{const rp=repOf(e);if(!rp||!e.date)return[e];
 export const T=()=>S.tasks.filter(vis),E=()=>S.events.filter(vis).flatMap(rec),H=()=>S.habits.filter(vis);
 export const lk=()=>'<span class="pill">'+I("lock")+'Privé</span>';
 /* Code couleurs des bulles : chaque bulle porte la couleur de sa priorité (--cq : haute rouge, moyenne orange, basse jaune clair, aucune gris, comme dans le formulaire) et de son thème (--ct) ; le CSS choisit laquelle utiliser selon le réglage « colorCode » */
-const PRC={3:"#D64545",2:"#F08A24",1:"#F2D673",0:"#8A93A0"};
+const PRC={3:"#C62828",2:"#F08A24",1:"#2F7FC1",0:"#8A93A0"};
 export const ccVars=x=>{const th=thm(x.theme);return"--cq:"+(PRC[x.prio||0]||PRC[0])+";--ct:"+((th&&th.color)||"#8A93A0")+";"};
 export const typeCls=x=>{const k=x.kind||"task";return k==="event"?etype(x):k==="list"?"list":k==="note"?"note":"task"};
 const tIcon=k=>I(k==="list"?"listi":k==="note"?"note":"tasks");

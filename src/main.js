@@ -13,7 +13,7 @@ import { Store } from "./store/store.js";
 import { W } from "./store/mutations.js";
 import { render, renderSync } from "./views/render.js";
 import { toast } from "./ui/toast.js";
-import { profileForm } from "./forms/forms.js";
+import { profileForm, blocStyleForm } from "./forms/forms.js";
 import { refreshCmts } from "./forms/fields.js";
 import { homeForm } from "./forms/account.js";
 import { savePref } from "./actions/actions.js";
@@ -23,7 +23,9 @@ import "./input/tabdrag.js";
 import { initWhatsNew, showWhatsNew } from "./ui/whatsnew.js";
 
 /* Démarrage */
-let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();refreshCmts();offerMove()})};
+let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();refreshCmts();offerMove();offerBloc()})};
+/* Première connexion après la version 0.3.17 : chaque utilisateur choisit le style des blocs, une seule fois (?bloc=1 force l'écran dans la maquette) */
+const offerBloc=()=>{if(S.blocAsked||!S.prefs||S.prefs.thStyle!==undefined||!S.prefsFresh||!memb(S.uid)||$("#layer .scrim"))return;if((navigator.webdriver||(import.meta.env&&import.meta.env.MODE==="test"))&&!/bloc=1/.test(location.search))return;S.blocAsked=true;blocStyleForm()};
 (async function(){
  initWhatsNew();
  try{const th=localStorage.getItem("foyer:theme");if(th&&th!=="auto")document.documentElement.dataset.theme=th}catch(e){}
@@ -40,7 +42,7 @@ let q=0;const queue=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;render();r
   queue()}));
  ["tasks","themes","events","habits","checks"].forEach(c=>Store.sub(c,l=>{S.pv[c]=l;merge(c);queue()},true));
  Store.sub("trash",l=>{S.trash=l;l.forEach(x=>{if(Date.now()-(x.at||0)>2592e6)W(Store.del("trash",x.id,true))});queue()},true);
- Store.sub("prefs",l=>{S.prefs=l.find(x=>x.id==="main")||{};queue()},true);
+ Store.sub("prefs",(l,f)=>{S.prefs=l.find(x=>x.id==="main")||{};if(f||!Cloud.ready)S.prefsFresh=true;queue()},true);
  document.addEventListener("change",e=>{if(e.target&&(e.target.id==="f-theme"||e.target.id==="f-parent")){const th=thm(e.target.value);if(th&&th.priv){const b=document.querySelector('#layer [data-g="vis"][data-v="priv"]');if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}return}
   if(e.target&&e.target.id==="f-list"&&e.target.value==="__new"){e.target.hidden=true;$("#ncat").hidden=false;$("#f-newcat").focus();return}
 

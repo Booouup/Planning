@@ -7,6 +7,17 @@ export function menu(el){
  d.innerHTML=[["newTask","Tâche, note, rendez-vous ou sortie","tasks"],["newHabit","Habitude","habit"],["newTheme","Thème","theme"],["newList","Étiquette","plus"]].map(i=>'<button type="button" data-act="'+i[0]+'">'+I(i[2])+i[1]+'</button>').join("");
  document.body.appendChild(d)}
 
+/* Menu d'un élément de liste (fiche) : le transformer en tâche ou en liste. */
+export function itemMenu(el){
+ document.querySelectorAll(".menu").forEach(m=>m.remove());
+ const r=el.getBoundingClientRect(),a=' data-id="'+esc(el.dataset.id)+'" data-i="'+esc(el.dataset.i)+'"',d=document.createElement("div");
+ d.className="menu card";
+ d.innerHTML=[["task","Tâche","tasks"],["list","Liste à cocher","check"],["note","Note","note"],["rdv","Rendez-vous","rdv"],["sortie","Sortie","pin"],["anniv","Anniversaire","gift"]].map(i=>'<button type="button" data-act="itemTo" data-k="'+i[0]+'"'+a+'>'+I(i[2])+'En '+i[1].toLowerCase()+'</button>').join("");
+ document.body.appendChild(d);
+ const w=d.offsetWidth,h=d.offsetHeight;
+ d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";d.style.right="auto";
+ d.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-h-6):r.bottom+6)+"px"}
+
 /* Menu du bouton + d'une carte de thème : ajouter un sous-thème ou un élément. */
 export function addMenu(el){
  const r=el.getBoundingClientRect(),id=esc(el.dataset.theme),d=document.createElement("div");

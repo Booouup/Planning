@@ -419,9 +419,9 @@ html[data-size="l"]{zoom:1.15}
 }
 /* Formulaire : couleurs des priorités (haute rouge, moyenne orange, basse jaune clair, aucune gris) */
 .opts [data-g="prio"]{--pc:#8A93A0}
-.opts [data-g="prio"][data-v="3"]{--pc:#D64545}
+.opts [data-g="prio"][data-v="3"]{--pc:#C62828}
 .opts [data-g="prio"][data-v="2"]{--pc:#F08A24}
-.opts [data-g="prio"][data-v="1"]{--pc:#F2D673}
+.opts [data-g="prio"][data-v="1"]{--pc:#2F7FC1}
 .opts [data-g="prio"]{border-color:color-mix(in srgb,var(--pc) 70%,transparent);box-shadow:inset 4px 0 0 var(--pc)}
 .opts [data-g="prio"][aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:#fff;box-shadow:none}
 .opts [data-g="prio"][data-v="1"][aria-pressed="true"]{color:#5A4A12}
@@ -625,7 +625,7 @@ html[data-ths=full] .tcfull>.row.it{box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .bside>.sc{display:flex;justify-content:flex-start;width:34px;flex:none}
 .bside>.sp{display:flex;justify-content:center;width:14px;flex:none}
 .bside .pmk{margin:0}
-.pmk.p3{color:#D64545}
+.pmk.p3{color:#C62828}
 .pmk.p2{color:#F08A24}
 .pmk.p1{color:#E0B400}
 .pmk svg{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -654,3 +654,70 @@ html[data-lt=cut] .row.it .t b{display:block;white-space:nowrap;overflow:hidden;
 .vw .vi .vicm .cmt{display:flex;align-items:flex-start;gap:8px}.vw .vi .vicm .cmt>div{flex:1;min-width:0}
 .vw .vi .vicm .cmt p{margin:2px 0 0;font-size:13.5px;overflow-wrap:anywhere}
 .vw .vi .vicm .cadd{display:flex;gap:8px;align-items:center}
+
+/* ===== BLOCS COMMUNS (règle de la maison) =====
+   Tout bloc de l'appli (Thèmes, Priorités, Tâches, futurs blocs) suit le style choisi par chaque utilisateur
+   dans Réglages « Style des blocs » (html[data-ths]) : band = en-tête plein de couleur, plain = bloc blanc avec liseré,
+   bare = titre sur le fond de la page. Variable --bc = couleur du bloc. Un nouveau bloc doit gérer les trois styles. */
+.q{--bc:var(--qc)}
+.sec{--bc:var(--accent)}
+.sec[data-g=late]{--bc:#c2410c}.sec[data-g=later]{--bc:#2f7fc1}.sec[data-g=none]{--bc:#7a7a8c}
+/* band (par défaut) et full : en-tête plein de couleur */
+html:not([data-ths=plain]):not([data-ths=bare]) .q{border-top:0}
+html:not([data-ths=plain]):not([data-ths=bare]) :is(.bloc-hd,.q header,.sec>h2){background:linear-gradient(135deg,var(--bc),color-mix(in srgb,var(--bc) 68%,#fff));color:#fff}
+html:not([data-ths=plain]):not([data-ths=bare]) :is(.bloc-hd b,.bloc-hd small,.q header b,.q header .n,.sec>h2,.sec>h2 .c){color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+html:not([data-ths=plain]):not([data-ths=bare]) :is(.bloc-hd small,.q header small){color:rgba(255,255,255,.92)}
+html:not([data-ths=plain]):not([data-ths=bare]) :is(.bloc-hd button,.q header .btn,.sec>h2 button){background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4);text-shadow:none}
+html:not([data-ths=plain]):not([data-ths=bare]) :is(.bloc-hd button,.q header .btn,.sec>h2 button):hover{background:rgba(255,255,255,.32)}
+html:not([data-ths=plain]):not([data-ths=bare]) .sec>h2{margin-bottom:0;padding:12px 16px;border-radius:16px 16px 0 0;font-size:14px}
+html:not([data-ths=plain]):not([data-ths=bare]) .sec>h2+.card{border-top-left-radius:0;border-top-right-radius:0;border-top:0}
+/* plain : bloc blanc, liseré de couleur en haut */
+html[data-ths=plain] .q{border-top:3px solid var(--bc)}
+html[data-ths=plain] .sec>h2{margin-bottom:0;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-top:3px solid var(--bc);border-radius:16px 16px 0 0;font-size:14px}
+html[data-ths=plain] .sec>h2+.card{border-top-left-radius:0;border-top-right-radius:0;border-top:1px solid var(--line)}
+/* bare : pas de bloc, le titre est posé sur le fond de la page */
+html[data-ths=bare] .q{background:none;border:0;box-shadow:none}
+html[data-ths=bare] .card.tc{background:none;border:0;box-shadow:none}
+html[data-ths=bare] .tchd{background:none;color:var(--ink);padding:18px 18px 4px}
+html[data-ths=bare] .tchd b{color:var(--ink);text-shadow:none}html[data-ths=bare] .tchd small{color:var(--ink3);text-shadow:none}
+html[data-ths=bare] .tcw>.tcadd{color:var(--accent)}html[data-ths=bare] .tcw .tcdel{color:var(--ink3)}
+
+/* Fiche : icônes Modifier et Valider plus grandes, plus nettes et plus épaisses */
+.vw svg.ic{shape-rendering:geometricPrecision}
+.vedit .ic{width:22px;height:22px;stroke-width:2}
+.vtr [data-act=viewDone]{width:40px;height:40px}
+.vtr [data-act=viewDone] .ic{width:22px;height:22px;stroke-width:2.8}
+/* Fiche : bouton Modifier en pastille ronde teintée */
+.vedit{border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);top:-8px;right:-8px;width:40px;height:40px;transition:background .15s,transform .15s}
+.vedit:hover,.vedit:focus-visible{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);transform:scale(1.06)}
+.vedit .ic{width:20px;height:20px;stroke-width:1.9}
+
+/* Fiche : boutons d'action (Retour, Commentaires, Modifier, Supprimer), barre flottante en capsule */
+.fb{min-width:40px;height:40px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);cursor:pointer;font:inherit;font-weight:600;transition:background .15s,transform .15s}
+.fb:hover,.fb:focus-visible{background:color-mix(in srgb,var(--accent) 20%,transparent);transform:translateY(-1px)}
+.fb .ic{width:20px;height:20px;stroke-width:1.9}.fbn{font-size:13px}
+.fb.dg{border-color:color-mix(in srgb,#C62828 40%,transparent);background:color-mix(in srgb,#C62828 8%,transparent);color:#C62828}
+.fb.dg:hover,.fb.dg:focus-visible{background:color-mix(in srgb,#C62828 18%,transparent)}
+.fbar{margin-top:18px}
+.fbar.fc{display:flex;width:fit-content;margin:22px auto 0;padding:5px;gap:0;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.fbar.fc .fb{border:0;background:transparent;border-radius:999px;height:42px;min-width:46px}
+.fbar.fc .fb:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);transform:none}
+.fbar.fc .fb.dg:hover{background:color-mix(in srgb,#C62828 14%,transparent)}
+.fbar.fc .fb+.fb{box-shadow:-1px 0 0 var(--line)}
+
+/* Écran de choix du style des blocs (première connexion) */
+.bsg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.bso{border:1.5px solid var(--line);border-radius:14px;padding:8px;background:var(--panel);cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.bso b{font-size:13px;font-weight:600;display:block}
+.bso.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.bsm{height:54px;border-radius:8px;background:var(--panel2);padding:7px;margin-bottom:6px;text-align:left;position:relative}
+.bsm i{display:block;height:8px;border-radius:3px;background:var(--ink3);width:40%;opacity:.55}.bsm u{display:block;height:9px;border-radius:3px;background:var(--accent);margin-top:5px;opacity:.7}
+.bsm-band{padding:0}.bsm-band i{width:100%;height:15px;border-radius:8px 8px 0 0;background:var(--accent);opacity:1}.bsm-band u{margin:5px 6px 0}
+.bsm-plain{border-top:3px solid var(--accent)}
+.bsp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;background:var(--panel2);border-radius:12px;padding:12px;margin-top:8px}
+.bsh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:9px 12px}
+.bst{background:#7FC4AE;color:#04342C;border-radius:8px;padding:5px 9px;font-size:12px;margin-top:6px}.bst.m{background:#D9B79B;color:#4A1B0C}.bst.v{background:#B9B3F0;color:#26215C}
+.bsc{padding:0 8px 8px}
+.bsp[data-s=band] .bsb{border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}.bsp[data-s=band] .bsh{background:var(--bc);color:#fff}
+.bsp[data-s=plain] .bsb{border-radius:12px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--bc)}
+.bsp[data-s=bare] .bsh{padding-left:2px}.bsp[data-s=bare] .bsc{padding:0}

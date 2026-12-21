@@ -21,7 +21,7 @@ const thMode=()=>{const m=pref("thCard");return m==="a"||m==="c"?m:"b"};
 /* Sous-thèmes d'une carte. Réglage : b = tout affiché (par défaut), a = une ligne par sous-thème, c = sous-thèmes repliés au départ. Dans b et c, chaque sous-thème se plie et se déplie. */
 const thSubs=(id,lv)=>thKidsV(id).map(k=>{const m=lv===0?thMode():"b",col=esc(k.color||"#6E7B8B");
  if(m==="a")return'<button type="button" class="tcsum" style="--tc:'+col+'" data-act="themeOpen" data-id="'+esc(k.id)+'" aria-label="Ouvrir le sous-thème '+esc(k.name)+'">'+thIcon(lv+1)+'<span>'+esc(k.name)+'</span><b class="tcn">'+thNb(k.id)+'</b>'+I("r")+'</button>';
- const open=S.thOpen&&S.thOpen[k.id]!==undefined?!!S.thOpen[k.id]:(m!=="c"&&thStyle()!=="plain");
+ const open=S.thOpen&&S.thOpen[k.id]!==undefined?!!S.thOpen[k.id]:(m!=="c"&&thStyle()!=="plain"&&thStyle()!=="bare");
  const head='<button type="button" class="tcsh" data-act="thFold" data-id="'+esc(k.id)+'" aria-expanded="'+open+'" aria-label="'+(open?"Replier":"Déplier")+' le sous-thème '+esc(k.name)+'"><span class="tcchev'+(open?" o":"")+'">'+I("chev")+'</span>'+thIcon(lv+1)+'<span>'+esc(k.name)+'</span>'+(open?"":'<b class="tcn">'+thNb(k.id)+'</b>')+'</button><button type="button" class="tcgo" data-act="themeOpen" data-id="'+esc(k.id)+'" aria-label="Ouvrir le sous-thème '+esc(k.name)+'" title="Ouvrir">'+I("r")+'</button>';
  return'<section class="tcs" data-act="thFold" data-id="'+esc(k.id)+'" style="--tc:'+col+';"><div class="tcst">'+head+thAdd(k)+'</div>'+(open?thSubs(k.id,lv+1)+(thItems(k.id,SUB_MAX)||(thKidsV(k.id).length?"":'<p class="tcv">Rien en cours</p>')):"")+'</section>'}).join("");
 /* Carte d'un thème : ses propres éléments d'abord (sous « Dans … »), puis ses sous-thèmes (sous « Sous-thèmes »). */

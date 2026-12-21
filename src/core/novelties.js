@@ -1,6 +1,11 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.17",
+  nouveau:["Réglages : « Style des blocs » — chacun choisit l'apparence des blocs (thèmes, priorités, tâches) : en-tête de couleur, bloc blanc avec liseré, ou titre sur le fond. Un écran de choix s'affiche une fois à la première ouverture.",
+   "Liste à cocher : le bouton ⇄ d'une case la transforme en tâche, liste, note, rendez-vous, sortie ou anniversaire (avec « Annuler »).",
+   "Fiche d'un élément : barre flottante avec Retour, Commentaires, Modifier et Supprimer, pour tous les types d'éléments."],
+  modifie:["Fiche : « Terminer » est un rond à droite du titre (vide = à faire, plein vert = terminé).","Priorités : couleurs mieux distinctes (rouge foncé, orange, bleu, gris).","Liste à cocher sur Android : la touche « Suiv » du clavier ajoute un nouvel élément."]},
  {v:"0.3.16",
   nouveau:["Liste à cocher : chaque case a son icône commentaire dans la fiche, pour écrire un commentaire sur un seul élément de la liste (sauf éléments privés)."]},
  {v:"0.3.15",

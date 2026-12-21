@@ -1,6 +1,6 @@
 /* Toutes les actions des boutons (attribut data-act). */
 import { allWhatsNew } from "../ui/whatsnew.js";
-import { $, I, TODAY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
+import { $, I, TODAY, ETY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { checked, curList, nextDue, thDesc, thTreeV, thm } from "../core/model.js";
 import { exportJson } from "../core/backup.js";
@@ -10,7 +10,7 @@ import { askInstall, askNotif, installState } from "../platform/web.js";
 import { Store } from "../store/store.js";
 import { W, put, stripD, toTrash, updUndo } from "../store/mutations.js";
 import { toast, toastUndo } from "../ui/toast.js";
-import { addMenu, menu } from "../ui/menu.js";
+import { addMenu, itemMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
@@ -190,6 +190,8 @@ export const A={
   d.innerHTML=navList().filter(n=>navHid().indexOf(n[0])>=0).map(n=>'<button type="button" role="menuitem" data-act="nav" data-v="'+n[0]+'">'+I(n[2])+esc(n[1])+'</button>').join("");document.body.appendChild(d)},
  navVis(el){const k=el.dataset.v,h=navHid(),i=h.indexOf(k);if(i>=0)h.splice(i,1);else{if(NAV.length-h.length<=1)return toast("Gardez au moins un onglet affiché.");h.push(k)}savePref("navHidden2",h)},
  navMove(el){const k=el.dataset.v,d=+el.dataset.d,o=navList().map(n=>n[0]),i=o.indexOf(k),j=i+d;if(i<0||j<0||j>=o.length)return;o.splice(i,1);o.splice(j,0,k);savePref("navOrder2",o)},
+ blocPick(el){S.blocPick=el.dataset.v;document.querySelectorAll(".bso").forEach(b=>{b.classList.toggle("on",b===el);b.setAttribute("aria-pressed",b===el)});const p=$("#bsp");if(p)p.dataset.s=el.dataset.v;const d=$("#bsd");if(d)d.textContent=el.dataset.d},
+ blocOk(){const v=S.blocPick||"band";closeModal();savePref("thStyle",v)},
  setPref(el){savePref(el.dataset.k,!pref(el.dataset.k))},
  calMove(el){const v=Number(el.dataset.v);if(S.calMode==="week"){S.wk=addD(S.wk||mondayOf(S.sel||TODAY()),7*v);S.sel=addD(S.sel||TODAY(),7*v);render();return}const d=pd(S.cal);d.setMonth(d.getMonth()+v);S.cal=ymd(d).slice(0,8)+"01";render()},
  tDayMove(el){S.tDay=addD(S.tDay||TODAY(),+el.dataset.v);render()},
@@ -202,6 +204,22 @@ export const A={
  theme(){const r=document.documentElement,c=r.dataset.theme||"auto",n=c==="auto"?"dark":c==="dark"?"light":"auto";if(n==="auto")delete r.dataset.theme;else r.dataset.theme=n;try{localStorage.setItem("foyer:theme",n)}catch(e){}toast("Thème : "+({auto:"automatique",dark:"sombre",light:"clair"})[n])},
  menu(el){menu(el)},
  thAdd(el){addMenu(el)},
+ itemMenu(el){itemMenu(el)},
+ /* Sort un élément d'une liste pour en faire un autre élément (tâche, liste, note, rendez-vous, sortie, anniversaire) : thème, destinataires, visibilité et échéance sont repris ; le nouvel élément est créé avant le retrait, pour ne jamais perdre l'élément. */
+ itemTo(el){document.querySelectorAll(".menu").forEach(m=>m.remove());const kind=el.dataset.k||"task",t=S.tasks.find(x=>x.id===el.dataset.id);if(!t||!t.items)return;const n=Number(el.dataset.i),it=t.items[n];if(!it)return;
+  const nid=rid(),pv=!!t.priv,ts=Date.now(),ev=!!ETY[kind],col=ev?"events":"tasks",who=pv?[]:(t.who||[]).slice(),tk=kind==="task";
+  const d=ev?{title:it.t,kind:"event",etype:kind,date:t.due||TODAY,time:"",end:"",place:"",notes:"",theme:t.theme||"",remind:"",prio:0,list:"",repeat:"",who:who,by:S.uid,at:ts}
+   :{title:it.t,kind:kind,items:[],notes:"",due:t.due||"",time:"",end:"",place:"",list:"",theme:t.theme||"",who:who,prio:0,repeat:"",remind:"",done:tk&&!!it.d,doneAt:tk&&it.d?ts:0,doneBy:tk&&it.d?S.uid:"",by:S.uid,at:ts};
+  if(it.c&&it.c.length&&!pv)d.comments=it.c.slice();
+  put(col,nid,d,pv);
+  const rest=t.items.filter((_,j)=>j!==n),all=rest.length>0&&rest.every(x=>x.d);
+  W(Store.upd("tasks",t.id,{items:rest,done:all,doneAt:all?(t.doneAt||ts):0,doneBy:all?(t.doneBy||S.uid):""},pv));
+  const redo=()=>setTimeout(()=>{const u=S.tasks.find(x=>x.id===t.id);if(u&&$("#layer .vw"))viewItem(u,false)},80);
+  toastUndo("Élément transformé en "+(ETY[kind]||{task:"tâche",list:"liste à cocher",note:"note"}[kind]).toLowerCase(),()=>{
+   W(Store.del(col,nid,pv));
+   const cur=S.tasks.find(x=>x.id===t.id);if(!cur)return;const its=(cur.items||[]).slice();its.splice(Math.min(n,its.length),0,it);const dn=its.length>0&&its.every(x=>x.d);
+   W(Store.upd("tasks",t.id,{items:its,done:dn,doneAt:dn?(cur.doneAt||Date.now()):0,doneBy:dn?(cur.doneBy||S.uid):""},pv));redo()});
+  redo()},
  closeModal(){closeModal()},
  whatsNew(){allWhatsNew()},
  scrim(el,e){if(e.target===el&&!el.dataset.locked)closeModal()},
