@@ -59,7 +59,8 @@ export function dayItems(d,raw,all){
 /* Icône commentaire de la bulle : ouvre les commentaires de l'élément (et permet d'en ajouter) ; pas pour les éléments privés */
 const cmtBtn=(col,x)=>x.priv?"":'<button type="button" class="cmb'+(x.comments&&x.comments.length?" has":"")+'" data-act="cmtOpen" data-k="'+col+'" data-id="'+esc(x.id)+'" aria-label="Commentaires'+(x.comments&&x.comments.length?" ("+x.comments.length+")":"")+'" title="Commentaires">'+I("msg")+(x.comments&&x.comments.length?'<b>'+x.comments.length+'</b>':"")+'</button>';
 /* Droite de la bulle : personnes, commentaire, éclair, toujours dans les mêmes colonnes */
-export const side=(who,cmt,x)=>'<span class="bside">'+who+'<span class="sc">'+cmt+'</span><span class="sp">'+prioTag(x)+'</span></span>';
+/* (sans icône commentaire — éléments privés, anniversaires — on ne réserve pas les colonnes, pour laisser la place au texte) */
+export const side=(who,cmt,x)=>{const p=prioTag(x);return'<span class="bside">'+who+(cmt?'<span class="sc">'+cmt+'</span><span class="sp">'+p+'</span>':p)+'</span>'};
 const rdel=(col,x)=>'<button type="button" class="rdel" data-act="rowDel" data-k="'+col+'" data-p="'+(x.priv?1:0)+'" data-id="'+esc(x.id)+'" aria-label="Supprimer">'+I("trash")+'</button>';
 export function taskRow(t,o){
  o=o||{};const k=t.kind||"task",its=t.items||[],late=k!=="note"&&!t.done&&t.due&&t.due<TODAY();const m=[];

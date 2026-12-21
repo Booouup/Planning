@@ -111,3 +111,24 @@ test("liste à cocher : terminée par erreur puis rouverte, tous les éléments 
   await page.locator("#view [data-act=toggleTask][data-id=t5]").first().click();
   await expect.poll(async () => { const t = (await stored(page, "tasks")).find(x => x.id === "t5"); return [t.done, ...t.items.map(i => i.d)]; }).toEqual([false, 0, 0]);
 });
+
+test("fiche d'un élément : « Retour » ferme sans rien valider ; les tâches ont aussi « Terminer »", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "tasks");
+  const acts = page.locator("#layer .acts .btn"), done = () => stored(page, "tasks").then(a => a.find(t => t.id === "t1").done);
+  await page.locator("#view .row.it[data-id=t1]").first().click();
+  await expect(page.locator("#layer .vw")).toBeVisible(); await expect(acts.filter({ hasText: "Terminer" })).toHaveCount(1);
+  await acts.filter({ hasText: "Retour" }).click(); await expect(page.locator("#layer .vw")).toHaveCount(0); expect(await done()).toBe(false);
+  await page.locator("#view .row.it[data-id=t1]").first().click(); await acts.filter({ hasText: "Terminer" }).click();
+  await expect(page.locator("#layer .vw")).toHaveCount(0); expect(await done()).toBe(true);
+  await page.locator("#view .row.it[data-id=t1]").first().click(); await expect(acts.filter({ hasText: "Rouvrir" })).toHaveCount(1); await acts.filter({ hasText: "Retour" }).click();
+  const ev = DATA.events[0].id; await page.locator("#view .row.it[data-id=\"" + ev + "\"]").first().click();
+  await expect(acts).toHaveCount(1); await expect(acts).toHaveText("Retour"); await acts.click(); await expect(page.locator("#layer .vw")).toHaveCount(0);
+});
+
+test("réglage « Titres longs » : raccourci avec … le titre reste sur une ligne, avec les icônes de droite", async ({ page }) => {
+  const long = { ...DATA.tasks[0], id: "tl", title: "Un titre vraiment très long qui ne tient pas sur une seule ligne dans une bulle de téléphone", who: "u2", prio: 3, at: 1781000000050 };
+  await prepare(page, { ...DATA, tasks: DATA.tasks.concat([long]), "p:prefs": [{ id: "main", longTitles: "cut" }] }); await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-lt", "cut");
+  const r = await page.evaluate(() => { const row = document.querySelector("#view .row.it[data-id=tl]"), b = row.querySelector(".t b"), s = row.querySelector(".bside"); const rb = b.getBoundingClientRect(), rs = s.getBoundingClientRect(); return { ell: getComputedStyle(b).textOverflow, cut: b.scrollWidth > b.clientWidth, sameLine: rs.top < rb.bottom && rs.bottom > rb.top, h: rb.height }; });
+  expect(r.ell).toBe("ellipsis"); expect(r.cut).toBe(true); expect(r.sameLine).toBe(true); expect(r.h).toBeLessThan(30);
+});

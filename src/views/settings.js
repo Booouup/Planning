@@ -41,7 +41,7 @@ const blk=(k,h)=>h?{k:k,h:h}:null;
 function rubrics(){
  const used={},R=(keys)=>keys.map(k=>{used[k]=1;return rowE(k)});
  const R1=[blk("compte synchronisation foyer connexion déconnecter quitter famille",vAccount())];
- const R2=R(["size","colorInt","colorCode"]).concat([colorsBlock()]);
+ const R2=R(["size","longTitles","colorInt","colorCode"]).concat([colorsBlock()]);
  const R3=R(["thStyle","thCard"]).concat([tabsBlock()]);
  const R4=R(["dayView","holidays","annivDays","showDone","doneRange"]);
  const R5=R(["undoSecs"]);

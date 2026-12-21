@@ -621,7 +621,8 @@ html[data-ths=full] .tcfull>.row.it{box-shadow:0 1px 3px rgba(0,0,0,.18)}
 /* Repère de priorité des bulles */
 .pmk{display:inline-flex;flex:none;gap:1px;margin-right:3px;vertical-align:-2px}
 .row>.bside{display:flex;flex:none;align-self:center;align-items:center;gap:6px}
-.bside>.sc{display:flex;justify-content:flex-start;width:36px;flex:none}
+.bside{gap:4px}
+.bside>.sc{display:flex;justify-content:flex-start;width:34px;flex:none}
 .bside>.sp{display:flex;justify-content:center;width:14px;flex:none}
 .bside .pmk{margin:0}
 .pmk.p3{color:#D64545}
@@ -630,3 +631,12 @@ html[data-ths=full] .tcfull>.row.it{box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .pmk svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .e .pmk{margin-right:3px}
 .e .pmk svg{width:10px;height:10px}
+/* Bulles étroites : si le titre n'a plus au moins 90 px, personnes, commentaire, éclair et corbeille passent sous le titre au lieu de l'écraser */
+.row.it{flex-wrap:wrap;row-gap:4px}
+.row.it>.t{flex:1 1 90px}
+.row.it>.bside{margin-left:auto}
+/* Option « Titres longs » = raccourcir : le titre reste sur une ligne (coupé par « … ») ; personnes, commentaire et éclair restent à sa droite */
+html[data-lt=cut] .row.it{flex-wrap:nowrap}
+html[data-lt=cut] .row.it .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+/* Boutons du bas des fenêtres : jamais écrasés (le texte ne touche plus le bord du bouton) */
+.acts>.btn{flex:none;min-width:max-content;white-space:nowrap}
