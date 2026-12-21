@@ -640,3 +640,17 @@ html[data-lt=cut] .row.it{flex-wrap:nowrap}
 html[data-lt=cut] .row.it .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 /* Boutons du bas des fenêtres : jamais écrasés (le texte ne touche plus le bord du bouton) */
 .acts>.btn{flex:none;min-width:max-content;white-space:nowrap}
+/* Commentaires d'une case à cocher (fiche) */
+.vw .vi .vitw{display:flex;gap:6px;align-items:stretch}
+.vw .vi .vitw .vit{flex:1;width:auto;min-width:0}
+.vw .vi .vcb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:46px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink3);font-size:12px;font-weight:600;opacity:.75}
+.vw .vi .vcb .ic{width:17px;height:17px}
+.vw .vi .vcb.has{opacity:1;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.vw .vi .vcb:hover,.vw .vi .vcb:focus-visible{opacity:1;border-color:var(--line2)}
+.vw .vi .vicm{margin:-2px 0 4px 18px;padding:10px 12px;border-left:3px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--panel2);border-radius:0 12px 12px 0}
+.vw .vi .vicm .cmt{margin-bottom:8px}
+.vw .vi .vicm .cadd{display:flex;gap:8px}.vw .vi .vicm .cadd .in{flex:1;min-width:0}
+.vw .vi .vicm,.vw .vi .vicm .cmt>div{display:block}
+.vw .vi .vicm .cmt{display:flex;align-items:flex-start;gap:8px}.vw .vi .vicm .cmt>div{flex:1;min-width:0}
+.vw .vi .vicm .cmt p{margin:2px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.vw .vi .vicm .cadd{display:flex;gap:8px;align-items:center}

@@ -1,6 +1,8 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.16",
+  nouveau:["Liste à cocher : chaque case a son icône commentaire dans la fiche, pour écrire un commentaire sur un seul élément de la liste (sauf éléments privés)."]},
  {v:"0.3.15",
   nouveau:["Réglages : « Titres longs dans les bulles » — tout afficher, ou raccourcir un titre trop long avec « … » pour qu'il reste sur une ligne avec les icônes de droite."],
   modifie:["Fiche d'un élément : un bouton « Retour » (bleu, à gauche) ferme la fiche sans rien valider ; pour une tâche ou une liste, « Terminer » (vert, à droite) valide.",

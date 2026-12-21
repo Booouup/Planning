@@ -132,3 +132,23 @@ test("réglage « Titres longs » : raccourci avec … le titre reste sur une li
   const r = await page.evaluate(() => { const row = document.querySelector("#view .row.it[data-id=tl]"), b = row.querySelector(".t b"), s = row.querySelector(".bside"); const rb = b.getBoundingClientRect(), rs = s.getBoundingClientRect(); return { ell: getComputedStyle(b).textOverflow, cut: b.scrollWidth > b.clientWidth, sameLine: rs.top < rb.bottom && rs.bottom > rb.top, h: rb.height }; });
   expect(r.ell).toBe("ellipsis"); expect(r.cut).toBe(true); expect(r.sameLine).toBe(true); expect(r.h).toBeLessThan(30);
 });
+
+test("liste à cocher : commentaire sur une case, conservé quand on coche, termine/rouvre ou modifie", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "tasks");
+  const items = () => stored(page, "tasks").then(a => a.find(t => t.id === "t5").items);
+  await page.locator("#view .row.it[data-id=t5]").first().click();
+  await page.locator("#layer .vitw").nth(1).locator(".vcb").click();
+  await page.locator("#layer .vicin").fill("Plutôt du pain complet"); await page.keyboard.press("Enter");
+  await expect(page.locator("#layer .vicm .cmt")).toHaveCount(1); await expect(page.locator("#layer .vitw").nth(1).locator(".vcb b")).toHaveText("1");
+  await expect.poll(async () => (await items())[1].c?.[0].t).toBe("Plutôt du pain complet");
+  expect((await items())[0].c).toBeUndefined();
+  await page.locator("#layer .vitw").nth(1).locator(".vit").click(); await expect.poll(async () => (await items())[1].d).toBe(1);
+  expect((await items())[1].c).toHaveLength(1);
+  await page.locator("#layer .acts .btn", { hasText: /Terminer|Rouvrir/ }).click();
+  await page.locator("#view .row.it[data-id=t5]").first().click(); await page.locator("#layer [data-act=editItem]").click();
+  await page.locator("#layer [data-act=save], #layer .acts .btn.primary").last().click();
+  await expect.poll(async () => (await items())[1].c?.[0].t).toBe("Plutôt du pain complet");
+  await page.locator("#view .row.it[data-id=t5]").first().click();
+  await page.locator("#layer .vitw").nth(1).locator(".vcb").click(); await page.locator("#layer .vicm [data-act=itemCmtDel]").click();
+  await expect.poll(async () => (await items())[1].c?.length).toBe(0);
+});

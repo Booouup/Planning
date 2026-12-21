@@ -18,7 +18,7 @@ import { LATE_T, TYPES, dayItems, fl, lateTypes, listBox, rowFor } from "../view
 import { holLine } from "../views/calendar.js";
 import { closeModal, cmtBox, cmtRow, itemRow, modal, refreshCmts, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
-import { viewItem } from "../forms/view.js";
+import { itemPanel, itemSync, viewItem, vitRow } from "../forms/view.js";
 import { eventForm, habitForm, listForm, profileForm, taskForm, themeForm } from "../forms/forms.js";
 import { mapForm } from "../forms/account.js";
 import { SAVE } from "../forms/save.js";
@@ -47,11 +47,16 @@ export const A={
  nav(el){S.view=el.dataset.v;if(S.moreOpen===false&&navHid().indexOf(S.view)>=0)S.moreOpen=null;if(S.view==="themes")S.theme=null;$("#scroll").scrollTop=0;render()},
  viewDone(el){A.toggleTask(el);closeModal()},
  toggleTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
-  if(!t.done&&t.repeat&&t.due){const nd=nextDue(t.due,t.repeat);updUndo([["tasks",t,Object.assign({due:nd},t.items?{items:t.items.map(i=>({t:i.t,d:0}))}:{})]],"Prochaine échéance : "+dueLabel(nd).toLowerCase());return}
-  updUndo([["tasks",t,Object.assign({done:!t.done,doneAt:t.done?0:Date.now(),doneBy:t.done?"":S.uid},(t.kind==="list"&&t.items)?{items:t.items.map(i=>({t:i.t,d:t.done?0:1}))}:{})]],t.done?"Tâche rouverte":"Tâche terminée")},
- viewAdd(tg){const t=S.tasks.find(x=>x.id===tg.dataset.vadd),v=tg.value.trim();if(!t||!v)return;const n=(t.items||[]).length;W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value="";const m=tg.closest(".vs"),box=m&&m.querySelector(".vi");if(box){box.insertAdjacentHTML("beforeend",'<button type="button" class="vit" data-act="viewItemTog" data-id="'+esc(t.id)+'" data-i="'+n+'" aria-pressed="false"><span class="chk">'+I("check")+'</span><span class="vtx">'+esc(v)+'</span></button>');const h=m.querySelector("h4");h.textContent="À cocher · "+m.querySelectorAll(".vit.on").length+" sur "+m.querySelectorAll(".vit").length}tg.focus()},
+  if(!t.done&&t.repeat&&t.due){const nd=nextDue(t.due,t.repeat);updUndo([["tasks",t,Object.assign({due:nd},t.items?{items:t.items.map(i=>Object.assign({},i,{d:0}))}:{})]],"Prochaine échéance : "+dueLabel(nd).toLowerCase());return}
+  updUndo([["tasks",t,Object.assign({done:!t.done,doneAt:t.done?0:Date.now(),doneBy:t.done?"":S.uid},(t.kind==="list"&&t.items)?{items:t.items.map(i=>Object.assign({},i,{d:t.done?0:1}))}:{})]],t.done?"Tâche rouverte":"Tâche terminée")},
+ viewAdd(tg){const t=S.tasks.find(x=>x.id===tg.dataset.vadd),v=tg.value.trim();if(!t||!v)return;const n=(t.items||[]).length;W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value="";const m=tg.closest(".vs"),box=m&&m.querySelector(".vi");if(box){box.insertAdjacentHTML("beforeend",vitRow(t.id,n,{t:v,d:0},t.priv));const h=m.querySelector("h4");h.textContent="À cocher · "+m.querySelectorAll(".vit.on").length+" sur "+m.querySelectorAll(".vit").length}tg.focus()},
  viewItemTog(el){A.toggleItem(el);const on=!el.classList.contains("on");el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);const c=el.querySelector(".chk");if(c)c.classList.toggle("on",on);const m=el.closest(".vs"),h=m&&m.querySelector("h4");if(h){const a=m.querySelectorAll(".vit"),n=m.querySelectorAll(".vit.on").length;h.textContent="À cocher · "+n+" sur "+a.length}},
- toggleItem(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t||!t.items)return;const i=Number(el.dataset.i);const items=t.items.map((it,j)=>j===i?{t:it.t,d:it.d?0:1}:it);const done=items.length>0&&items.every(it=>it.d);W(Store.upd("tasks",t.id,{items:items,done:done,doneAt:done?Date.now():0,doneBy:done?S.uid:""},t.priv))},
+ itemCmt(el){const w=el.closest(".vitw");if(!w)return;const nx=w.nextElementSibling;if(nx&&nx.classList.contains("vicm")){nx.remove();return}const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i),it=t&&!t.priv&&(t.items||[])[n];if(!it)return;w.insertAdjacentHTML("afterend",itemPanel(t.id,n,it));const f=w.nextElementSibling.querySelector(".vicin");if(f)f.focus()},
+ itemCmtAdd(el){const p=el.closest(".vicm"),f=p&&p.querySelector(".vicin"),txt=f?f.value.trim():"";if(!txt)return;const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i);if(!t||t.priv||!t.items||!t.items[n])return;
+  const items=t.items.map((it,j)=>j===n?Object.assign({},it,{c:(it.c||[]).concat([{by:S.uid,t:txt,at:Date.now()}])}):it);t.items=items;W(Store.upd("tasks",t.id,{items:items},t.priv));itemSync(t,n,true)},
+ itemCmtDel(el){const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i),at=Number(el.dataset.at);if(!t||!t.items||!t.items[n])return;
+  const items=t.items.map((it,j)=>j===n?Object.assign({},it,{c:(it.c||[]).filter(c=>!(c.at===at&&c.by===S.uid))}):it);t.items=items;W(Store.upd("tasks",t.id,{items:items},t.priv));itemSync(t,n,true);toast("Commentaire supprimé")},
+ toggleItem(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(!t||!t.items)return;const i=Number(el.dataset.i);const items=t.items.map((it,j)=>j===i?Object.assign({},it,{d:it.d?0:1}):it);const done=items.length>0&&items.every(it=>it.d);W(Store.upd("tasks",t.id,{items:items,done:done,doneAt:done?Date.now():0,doneBy:done?S.uid:""},t.priv))},
  itemAdd(){const c=document.getElementById("f-items");if(!c)return;c.insertAdjacentHTML("beforeend",itemRow({}));const r=c.querySelectorAll(".iin");r[r.length-1].focus()},
  itemChk(el){el.classList.toggle("on")},
  itemDel(el){const r=el.closest(".irow");if(r)r.remove()},

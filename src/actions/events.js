@@ -24,6 +24,7 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Enter"&&tg.classList&&tg.classList.contains("iin")){e.preventDefault();A.itemAdd();return}
  if(e.key==="Escape"){const s=$(".scrim");if(s&&!s.dataset.locked)closeModal();const m=$(".menu");if(m)m.remove()}
  if(e.key==="Enter"&&tg.id==="f-newcat"){e.preventDefault();A.catAdd();return}
+ if(e.key==="Enter"&&tg.classList&&tg.classList.contains("vicin")){e.preventDefault();A.itemCmtAdd(tg);return}
  if(e.key==="Enter"&&tg.classList&&tg.classList.contains("vadd")){e.preventDefault();A.viewAdd(tg);return}
  if(e.key==="Enter"&&tg.id==="f-cmt"){e.preventDefault();A.cmtAdd();return}
  if(e.key==="Enter"&&tg.classList&&tg.classList.contains("liadd")){e.preventDefault();const t=S.tasks.find(x=>x.id===tg.dataset.liadd),v=tg.value.trim();if(t&&v){S.rf=t.id;setTimeout(()=>{S.rf=""},5000);W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value=""}return}

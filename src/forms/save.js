@@ -27,7 +27,7 @@ export const SAVE={
    d={title,kind:"event",etype:ETY[kv]?kv:"sortie",date:val("f-due"),time:val("f-time"),end:val("f-end"),place:val("f-place").trim(),notes:val("f-notes").trim(),theme:val("f-theme"),remind:val("f-rem"),prio:+pickv("prio")||0,list:val("f-list"),repeat:val("f-rep"),who:pv?[]:pickWho()};base={by:S.uid,at:Date.now()};
    if(d.date.slice(0,7)===S.cal.slice(0,7))S.sel=d.date}
   else{
-   const items=k==="list"?Array.prototype.map.call(document.querySelectorAll("#f-items .irow"),r=>({t:r.querySelector("input").value.trim(),d:r.querySelector(".chk").classList.contains("on")?1:0})).filter(i=>i.t):[];
+   const items=k==="list"?Array.prototype.map.call(document.querySelectorAll("#f-items .irow"),r=>{const o={t:r.querySelector("input").value.trim(),d:r.querySelector(".chk").classList.contains("on")?1:0};try{const c=r.dataset.c?JSON.parse(r.dataset.c):null;if(c&&c.length)o.c=c}catch(e){}return o}).filter(i=>i.t):[];
    d={title,kind:k,items,notes:val("f-notes").trim(),due:val("f-due"),time:val("f-time"),end:val("f-end"),place:val("f-place").trim(),list:val("f-list"),theme:val("f-theme"),who:pv?[]:pickWho(),prio:+pickv("prio")||0,repeat:k==="note"?"":val("f-rep"),remind:k==="note"?"":val("f-rem")};
    if(k==="note"){d.done=false;d.doneAt=0}
    if(k==="list"){const all=items.length>0&&items.every(i=>i.d),old=id&&src==="tasks"?S.tasks.find(x=>x.id===id):null;d.done=all;d.doneAt=all?((old&&old.done&&old.doneAt)||Date.now()):0;d.doneBy=all?((old&&old.doneBy)||S.uid):""}
