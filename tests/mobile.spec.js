@@ -103,3 +103,11 @@ for (const size of ["s", "", "l"]) test("bouton + glissé jusqu'aux bords, taill
   await drag(389, 843); let b = await box(); expect(Math.abs(b.right)).toBeLessThan(2); expect(Math.abs(b.bottom)).toBeLessThan(2);
   await drag(1, 843); b = await box(); expect(Math.abs(b.left)).toBeLessThan(2); expect(Math.abs(b.bottom)).toBeLessThan(2);
 });
+
+test("liste à cocher : terminée par erreur puis rouverte, tous les éléments sont décochés", async ({ page }) => {
+  await prepare(page); await page.goto("/"); await go(page, "tasks");
+  const btn = page.locator("#view [data-act=toggleTask][data-id=t5]").first();
+  await btn.click(); await expect.poll(async () => (await stored(page, "tasks")).find(t => t.id === "t5").items.map(i => i.d)).toEqual([1, 1]);
+  await page.locator("#view [data-act=toggleTask][data-id=t5]").first().click();
+  await expect.poll(async () => { const t = (await stored(page, "tasks")).find(x => x.id === "t5"); return [t.done, ...t.items.map(i => i.d)]; }).toEqual([false, 0, 0]);
+});

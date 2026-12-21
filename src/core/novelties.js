@@ -1,6 +1,8 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.14",
+  modifie:["Liste à cocher : si vous la terminez sans le vouloir puis la rouvrez, tous ses éléments sont de nouveau décochés."]},
  {v:"0.3.13",
   modifie:["Bulles : les personnes, l’icône commentaire et l’éclair de priorité sont alignés à droite, toujours au même endroit.",
    "Téléphone : le bouton « + » va jusqu’aux bords et jusqu’à la barre des onglets, aussi avec un texte agrandi ou réduit."]},
