@@ -216,6 +216,14 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Formulaires** : seuls les champs modifiés sont envoyés. Si l'élément a été supprimé entre-temps par quelqu'un d'autre, un message le signale.
 - **Import** : une fenêtre « Qui est qui ? » relie les anciens membres aux nouveaux.
 - **Sauvegarde** : elle contient aussi le prénom et la couleur des membres.
+- **Commentaires sur les bulles** (0.3.11) : une icône commentaire sur chaque bulle permet de lire, écrire et supprimer ses commentaires sans ouvrir la fiche.
+- **Onglets du téléphone** (0.3.11) : en maintenant un onglet de la barre du bas puis en le glissant, on change l'ordre des onglets.
+- **Nouveautés** (0.3.12) : Réglages > « Voir les nouveautés », sous le numéro de version, relit la liste à tout moment.
+- **Priorités** (0.3.12) : les rendez-vous, sorties, anniversaires à venir et les notes apparaissent aussi dans les quatre cartes.
+- **Bulles** (0.3.13) : personnes, icône commentaire et éclair de priorité sont alignés à droite, au même endroit ; sur téléphone, le bouton « + » va jusqu'aux bords et à la barre des onglets, aussi avec un texte agrandi ou réduit.
+- **Liste à cocher rouverte** (0.3.14) : si on la termine par erreur puis la rouvre, tous ses éléments sont de nouveau décochés.
+- **Titres longs** (0.3.15) : Réglages > « Titres longs dans les bulles » : tout afficher, ou raccourcir avec « … » pour garder le titre sur une ligne avec les icônes de droite. Les bulles étroites ne coupent plus rien ni ne débordent (contrôle automatique ajouté).
+- **Commentaire par case** (0.3.16) : dans la fiche d'une liste à cocher, chaque case a son icône commentaire (absente pour un élément privé) ; les commentaires restent quand on coche, termine, rouvre ou modifie.
 - **Style des blocs** (0.3.17) : Réglages > « Style des blocs » (réglage de chaque utilisateur) : en-tête plein de couleur (par défaut), bloc blanc avec liseré, ou titre sur le fond de la page ; « Tout en couleur » reste possible pour les thèmes. Il s'applique aux thèmes, aux priorités et aux colonnes du récap. À la première ouverture après la mise à jour, un écran propose le choix avec un aperçu (une seule fois, dans le profil de l'utilisateur ; `?bloc=1` le force dans la maquette ; il est masqué pour les tests automatiques). Règle de construction : `--bc` donne la couleur du bloc, voir la fin de `src/styles/components.css`.
 - **Couleurs des priorités** (0.3.17) : haute rouge plus foncé, moyenne orange, basse bleue (au lieu de jaune), aucune grise, partout (éclair, menus, cartes).
 - **Fiche d'un élément** (0.3.17) : « Terminer » est un rond à droite du titre (vide = à faire, plein vert = terminé). Une barre flottante en bas réunit Retour, Commentaires (avec leur nombre, absent pour un élément privé), Modifier et Supprimer, pour tous les types d'éléments ; la suppression demande une confirmation et passe par la corbeille.
