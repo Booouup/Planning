@@ -31,4 +31,4 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Enter"&&tg.classList&&tg.classList.contains("liadd")){e.preventDefault();const t=S.tasks.find(x=>x.id===tg.dataset.liadd),v=tg.value.trim();if(t&&v){S.rf=t.id;setTimeout(()=>{S.rf=""},5000);W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value=""}return}
  if(e.key==="Enter"&&tg.closest&&tg.closest("#layer")&&tg.tagName==="INPUT"){const b=$("#layer .btn.primary");if(b)b.click()}
  if(((e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(tg.tagName)&&!$(".scrim"))||((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==="k"))){e.preventDefault();A.search();return}
- if(e.key==="n"&&!/INPUT|TEXTAREA|SELECT/.test(tg.tagName)&&!$(".scrim")){e.preventDefault();$("#qa").focus()}});
+ if(e.key==="n"&&!/INPUT|TEXTAREA|SELECT/.test(tg.tagName)&&!$(".scrim")){e.preventDefault();$("#qwrite").click()}});

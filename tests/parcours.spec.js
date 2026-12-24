@@ -1,23 +1,23 @@
 import fs from "node:fs";
-import { test, expect, prepare, DATA, stored, one, go, row, save, drag, openForm, rub } from "./helpers.js";
+import { test, expect, prepare, DATA, stored, one, go, row, save, drag, openForm, rub, qopen, delRow } from "./helpers.js";
 
 test.describe("avec des données", () => {
   test.beforeEach(async ({ page }) => { await prepare(page); await page.goto("/"); await expect(page.locator("#view .h1")).toBeVisible(); });
 
   test("saisie rapide en français", async ({ page }) => {
-    await page.locator("#qa").fill("Appeler l'école demain 9h !1 #courses @bruno");
+    await qopen(page); await page.locator("#qa").fill("Appeler l'école demain 9h !1 #courses @bruno");
     await expect(page.locator("#qprev .pill")).toHaveCount(5);
     await page.locator("#qa").press("Enter");
     const t = (await stored(page, "tasks")).at(-1);
     expect(t).toMatchObject({ title: "Appeler l'école", due: "2026-06-18", time: "09:00", prio: 3, list: "l1", who: "u2", kind: "task" });
-    await page.locator("#qa").fill("note : idées vacances"); await page.locator("#qa").press("Enter");
+    await qopen(page); await page.locator("#qa").fill("note : idées vacances"); await page.locator("#qa").press("Enter");
     expect((await stored(page, "tasks")).at(-1).kind).toBe("note");
-    await page.locator("#qa").fill("liste : valise"); await page.locator("#qa").press("Enter");
+    await qopen(page); await page.locator("#qa").fill("liste : valise"); await page.locator("#qa").press("Enter");
     expect((await stored(page, "tasks")).at(-1).kind).toBe("list");
   });
 
   test("créer, modifier, cocher, rouvrir une tâche", async ({ page }) => {
-    await page.locator("#view [data-act=newTask]").first().click();
+    await page.locator("#view [data-act=newTask]:visible").first().click();
     await page.locator("#f-title").fill("Tondre");
     await page.locator("#f-due").fill("2026-06-17"); await page.locator("#f-time").fill("16:30");
     await page.locator('#layer [data-g=prio][data-v="2"]').click();
@@ -50,7 +50,7 @@ test.describe("avec des données", () => {
       await row(page, "t5").click(); await page.locator('#layer [data-act=viewItemTog][data-i="1"]').click(); await page.locator('#layer [data-act=viewItemTog][data-i="2"]').click();
       await page.keyboard.press("Escape");
     }
-    await page.locator("#view .head [data-act=newTask]").click(); await page.locator("#layer [data-g=kind][data-v=list]").click(); await page.locator("#f-title").fill("Pique-nique");
+    await page.locator("#view [data-act=newTask]:visible").first().click(); await page.locator("#layer [data-g=kind][data-v=list]").click(); await page.locator("#f-title").fill("Pique-nique");
     await page.locator("#f-items .iin").first().fill("Œufs"); await page.locator("#f-items .iin").first().press("Enter");
     await expect(page.locator("#f-items .iin")).toHaveCount(2);
     await save(page);
@@ -124,7 +124,7 @@ test.describe("avec des données", () => {
     expect((await one(page, "themes", "th2")).ord).toBeLessThan((await one(page, "themes", "th1")).ord);
     await drag(page, page.locator('#view .tc[data-id="th2"]'), page.locator('#view .tc[data-id="th1"]'));
     expect((await one(page, "themes", "th2")).parent).toBe("th1");
-    await page.locator('#view .tc[data-id="th1"] > b, #view .tc[data-id="th1"] .tchd > b').click();
+    await page.locator('#view .tc[data-id="th1"] > b, #view .tc[data-id="th1"] .tchd > b').click({ position: { x: 20, y: 8 } });
     await page.locator("#view [data-act=newTheme]").click(); await page.locator("#f-title").fill("Salle de bain");
     await page.locator('#layer [data-g=vis][data-v=shared]').click(); await save(page);
     const sb = (await stored(page, "themes")).at(-1); expect(sb).toMatchObject({ name: "Salle de bain", parent: "th1" });
@@ -156,7 +156,7 @@ test.describe("avec des données", () => {
     await go(page, "habits"); await expect(page.locator(".streak")).toContainText("2 j");
     await page.locator('.week [data-d="2026-06-17"]').click(); await expect(page.locator(".streak")).toContainText("3 j");
     await page.locator('.week [data-d="2026-06-16"]').click(); await expect(page.locator(".streak")).toContainText("1 j");
-    await page.locator("#view [data-act=newHabit]").click(); await page.locator("#f-title").fill("Sport"); await page.locator('#layer [data-g=days][data-v="0"]').click();
+    await page.locator("#view [data-act=newHabit]:visible").click(); await page.locator("#f-title").fill("Sport"); await page.locator('#layer [data-g=days][data-v="0"]').click();
     await page.locator("#layer [data-g=vis][data-v=priv]").click(); await save(page);
     expect((await stored(page, "p:habits"))[0]).toMatchObject({ name: "Sport", days: [1, 2, 3, 4, 5, 6] });
   });
@@ -181,7 +181,7 @@ test.describe("avec des données", () => {
   test("perso et famille : filtre et stockage séparés", async ({ page }) => {
     await go(page, "tasks");
     await page.locator('#seg [data-v=priv]').click(); await expect(page.locator("#view .row")).toHaveCount(1); await expect(row(page, "p1")).toBeVisible();
-    await page.locator("#qa").fill("Secret"); await page.locator("#qa").press("Enter");
+    await qopen(page); await page.locator("#qa").fill("Secret"); await page.locator("#qa").press("Enter");
     expect((await stored(page, "p:tasks")).some(t => t.title === "Secret")).toBe(true); expect((await stored(page, "tasks")).some(t => t.title === "Secret")).toBe(false);
     await page.locator('#seg [data-v=shared]').click(); await expect(row(page, "p1")).toHaveCount(0);
     await page.locator('#seg [data-v=all]').click(); await openForm(row(page, "p1")); await page.locator("#layer [data-g=vis][data-v=shared]").click(); await save(page);
@@ -189,7 +189,7 @@ test.describe("avec des données", () => {
   });
 
   test("supprimer, annuler, restaurer depuis la corbeille, vider", async ({ page }) => {
-    const del = async id => { await row(page, id).hover(); const b = row(page, id).locator(".rdel"); await b.click(); await b.click(); };
+    const del = async id => { await delRow(page, row(page, id)); };
     await go(page, "tasks"); await del("t4"); expect(await one(page, "tasks", "t4")).toBeUndefined();
     await page.locator(".toast.undo .tb").click(); expect((await one(page, "tasks", "t4")).title).toBe("Repeindre le volet");
     await del("t4"); await page.locator("#setBtn").click(); await rub(page, "data");

@@ -206,8 +206,6 @@ textarea.in{height:76px;padding:10px 12px;resize:vertical}
 .seg button svg{width:14px;height:14px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .pill svg{width:12px;height:12px}
-#qv{cursor:pointer;height:26px}
-#qv:hover{border-color:var(--line2)}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @media (max-width:860px){
@@ -721,3 +719,104 @@ html[data-ths=bare] .tcw>.tcadd{color:var(--accent)}html[data-ths=bare] .tcw .tc
 .bsp[data-s=band] .bsb{border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}.bsp[data-s=band] .bsh{background:var(--bc);color:#fff}
 .bsp[data-s=plain] .bsb{border-radius:12px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--bc)}
 .bsp[data-s=bare] .bsh{padding-left:2px}.bsp[data-s=bare] .bsc{padding:0}
+/* Récap : éléments en retard placés dans Aujourd'hui, seul le titre change (fond rouge clair + horloge rouge après le titre) */
+.row.it.islate .t b{background:#fbe3e1;color:#8a1f1f;padding:1px 6px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.row.it.islate .t b{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.row.it.islate .lclk{display:inline-block;margin-left:7px;color:#b71c1c;background:#fbe3e1;border-radius:5px;padding:0 6px}
+.row.it.islate .lclk{font-size:11px;font-weight:700;white-space:nowrap;text-transform:none}
+/* Indication filtre actif (pastille rouge sur le bouton filtre) */
+.ffab[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#c62828;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+/* Filtre et code couleurs : fenêtre en bas d'écran sur téléphone */
+.fpt{font-size:12px;font-weight:600;color:var(--ink3);margin:12px 0 6px}.fpg{display:flex;flex-wrap:wrap;gap:6px}
+.fpg .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.fx{padding:0;display:inline-flex;align-items:center}.chip.fx button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:0 6px 0 10px;height:100%}.chip.fx button+button{padding:0 10px 0 4px;font-size:15px}
+.ccl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cco{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.cco span{display:flex;flex-direction:column;gap:2px}.cco small{color:var(--ink3);font-size:12px}
+.cco[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (max-width:860px){.scrim.sheet{place-items:end center;padding:0}.scrim.sheet .modal{width:100%;max-width:none;border-radius:18px 18px 0 0;max-height:85vh;overflow:auto}}
+.cco .cce{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}.cco .cci svg{width:16px;height:16px}.cco .ccd{display:block;width:12px;height:12px;border-radius:50%}
+.cco .cce{flex-direction:row}.cco .cci{display:inline-flex;flex-direction:row}
+.fpt{display:flex;align-items:center;gap:6px}.fpt svg{width:15px;height:15px}
+.fpg .chip{gap:5px}.fpg .chip .cci{display:inline-flex}.fpg .chip .cci svg{width:13px;height:13px}.fpg .chip .ccd{display:block;width:9px;height:9px;border-radius:50%;flex:none}
+.thl{display:flex;flex-direction:column;gap:10px}
+.thn{display:flex;flex-direction:column;gap:6px}
+.thn:not(.sub){padding:8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--c) 5%,transparent)}
+.thk{display:flex;flex-direction:column;gap:6px;margin-left:10px;padding-left:12px;border-left:3px solid var(--c)}
+/* Thèmes du filtre : une ligne par thème, sous-thèmes dépliables */
+.thl2{display:flex;flex-direction:column}.thr{padding:6px 0;border-top:1px solid var(--line)}.thr:first-child{border-top:0}
+.thc{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.thh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.thr .thc{padding:6px 0 0 14px}.thr .thh+.thc{padding-left:14px}.thl2>.thr>.thc:only-child{padding:0}
+.thm{font-size:11px;color:var(--ink3);background:none;border:0;padding:2px 4px}
+.chip.sm{padding:0 8px;font-size:11px;min-height:24px}
+/* Thèmes du filtre : couleurs choisies pour chaque thème (puces et bandeaux) */
+.fpg .chip[data-k="theme"],.thc .chip[data-k="theme"],.thh .chip[data-k="theme"]{border-color:color-mix(in srgb,var(--c) 65%,transparent);background:color-mix(in srgb,var(--c) 13%,var(--panel))}
+.fpg .chip[data-k="theme"][aria-pressed="true"],.thc .chip[data-k="theme"][aria-pressed="true"],.thh .chip[data-k="theme"][aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.chip[data-k="theme"][aria-pressed="true"] .ccd{background:#fff!important}
+.thl2>.thr[style]{border-left:4px solid var(--c);padding-left:8px;border-radius:2px;background:color-mix(in srgb,var(--c) 6%,transparent);margin-top:4px}
+.thl2>.thr[style]:first-child{margin-top:0}
+/* Barre de filtre PC : boutons à leur taille normale */
+.fbar>.tabs>.chip{flex:none;min-width:0;justify-content:flex-start}
+.fbar>.tabs{flex-wrap:wrap;gap:6px}
+/* Anniversaires sur grand écran : plusieurs colonnes au lieu d'une seule longue liste */
+@media (min-width:861px){.card.list.alist:has(>.row.it){display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;align-items:start}}
+/* Anniversaires : titre de mois entre les groupes */
+.amh{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--ink3);padding:8px 2px 2px;border-bottom:1px solid var(--line);margin-top:4px}.amh:first-child{margin-top:0;padding-top:2px}
+/* PC : tous les boutons rassemblés à gauche (titre + boutons, barre de filtre) */
+@media (min-width:861px){
+ .head{justify-content:flex-start;gap:28px}
+ .fbar.toolbar{justify-content:flex-start;gap:6px}
+ .fbar.toolbar>.tabs{flex:none}
+ /* Un seul « Nouveau » en haut : les boutons « Nouvelle… » de chaque titre disparaissent, comme sur téléphone */
+ .head .btn[data-act="newTask"]:not([data-theme]),.head .btn[data-act="newHabit"],.head .btn[data-act="newTheme"]:not([data-parent]){display:none}
+ .head>div:not(:has(>:not([data-act="newTask"]:not([data-theme])))){display:none}
+}
+/* « + Ajouter » identique dans toutes les cartes, sur PC comme sur téléphone */
+.tcadd{width:auto;padding:0 9px;grid-auto-flow:column;gap:5px;height:28px}
+.tcal{display:inline;font-size:12px;font-weight:600}
+.tcw .tc>b{padding-right:150px}.tcw>.tcadd{right:40px;white-space:nowrap;top:10px}
+/* Priorités : le bouton d'ajout reste sur une ligne, le titre passe à la ligne si besoin */
+.card.q>header .btn{white-space:nowrap;flex:none}
+.card.q>header>div:first-child{min-width:0}
+@media (max-width:860px){.card.q>header .btn{padding:0 8px;font-size:11.5px;margin-left:8px!important}}
+/* Boutons d'ajout des sections : toujours sur une seule ligne */
+.sec>h2 .btn{white-space:nowrap;flex:none}
+@media (max-width:860px){.sec>h2 .btn{padding:0 8px;font-size:12px;gap:4px}.sec>h2{gap:6px}}
+/* Éléments en retard : « En retard » sur la même ligne que le titre (le titre passe à la ligne s'il est long) */
+.row.it.islate .ltl{display:flex;align-items:flex-start;gap:6px}
+.row.it.islate .ltl>b{flex:0 1 auto;min-width:0}
+.row.it.islate .ltl>.lclk{flex:none;margin-left:0;margin-top:1px;font-size:11px;line-height:1.5}
+/* Éléments en retard : la date est en rouge */
+.row.it.islate .pill.late{color:#b71c1c;font-weight:700;border-color:color-mix(in srgb,#c62828 45%,transparent);background:color-mix(in srgb,#c62828 12%,#fff)}
+/* En retard : le mot, puis la date juste en dessous, à droite du titre */
+.row.it.islate .ltl>.lcol{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none}
+.row.it.islate .ltl>.lcol>.lclk{margin-top:1px}
+/* Éléments en retard : trait rouge tout autour de la bulle */
+.row.it.islate,.tcols .row.it.islate{border-color:#c62828!important;box-shadow:0 0 0 1px #c62828}
+/* En retard : si la place manque, le mot et la date passent sous le titre au lieu d'écraser le titre */
+.row.it.islate .ltl{flex-wrap:wrap}
+.row.it.islate .ltl>b{flex:0 1 auto;min-width:5.5em}
+/* Téléphone : « En retard » et la date restent à droite, sur la même ligne que le titre (qui passe à la ligne si besoin) */
+@media (max-width:860px){
+ .row.it.islate .ltl{flex-wrap:nowrap}
+ .row.it.islate .ltl>b{min-width:4.8em}
+}
+/* Thèmes (PC et téléphone) : on réduit les éléments de la bulle pour que « En retard » et la date restent sur la même ligne que le titre, comme dans les Tâches */
+.tcw .row.it{gap:4px;padding:6px 6px}
+.tcw .row.it .av{--s:18px!important;font-size:8.5px}
+.tcw .row.it .bside{gap:2px}
+.tcw .row.it .bside .cmb{width:20px}
+.tcw .row.it .bside svg{width:13px;height:13px}
+.tcw .row.it .chk{width:18px;height:18px}
+.tcw .row.it .time .ti svg{width:12px;height:12px}
+.tcw .row.it.islate .lcol .pill,.tcw .row.it.islate .lclk{font-size:10px;padding:0 5px}
+.tcw .row.it.islate .ltl{flex-wrap:nowrap}
+.tcw .row.it.islate .ltl>b{min-width:4.8em}
+/* Bulle en retard : « En retard » et la date restent toujours sur la même ligne que le titre. La corbeille ayant disparu des bulles, la place est revenue : les éléments gardent leur taille normale, légèrement resserrés dans les Thèmes */
+.tcw .row.it{gap:5px;padding:7px 7px}
+.tcw .row.it .av{--s:20px!important;font-size:9px}
+.tcw .row.it .bside{gap:3px}
+.tcw .row.it.islate .ltl{flex-wrap:nowrap}
+.tcw .row.it.islate .ltl>b{min-width:4.8em}
+.tcw .row.it.islate .lcol .pill,.tcw .row.it.islate .lclk{font-size:10px;padding:0 5px}
+.row.it.islate .t{container-type:inline-size}

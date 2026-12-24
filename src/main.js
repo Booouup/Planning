@@ -4,6 +4,7 @@ import "./input/quickadd.js";
 import "./input/dnd.js";
 import "./input/gestures.js";
 import "./input/navdrag.js";
+import "./input/backbutton.js";
 import { $ } from "./core/utils.js";
 import { S } from "./core/state.js";
 import { memb, thm } from "./core/model.js";

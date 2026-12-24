@@ -7,6 +7,7 @@ import { H, lk } from "./parts.js";
 export function vHabits(){
  const t=TODAY(),days=[];for(let i=6;i>=0;i--)days.push(addD(t,-i));
  let h='<div class="head"><div><div class="eyebrow">Régularité</div><h1 class="h1">Habitudes</h1></div><button class="btn accent" data-act="newHabit" type="button">'+I("plus")+'Nouvelle habitude</button></div>';
+ h+='<div class="tabs" style="margin-bottom:14px"><button class="btn sm" data-act="newHabit" type="button">'+I("plus")+'Ajouter une habitude</button></div>';
  if(!H().length)return h+'<div class="card empty">Créez une première habitude : boire de l\'eau, lire 15 minutes, sortir le chien. Chacun coche la sienne.</div>';
  h+='<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))">'+H().map(hb=>{
   const mine=inHabit(hb,S.uid),who=(hb.priv?[S.uid]:(hb.who&&hb.who.length?hb.who:S.members.map(m=>m.id))).map(memb).filter(Boolean);

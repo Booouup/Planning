@@ -43,7 +43,7 @@ test("cartes de thèmes : le bouton + ajoute dans le bon thème", async ({ page 
     expect((await stored(page, "tasks")).find(t => t.title === "Ajout " + theme).theme).toBe(theme);
   }
   await expect(page.locator("#view .tcs .row.it", { hasText: "Ajout th3" })).toBeVisible();
-  await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await expect(page.locator(".menu")).toHaveCount(0);
+  await page.locator("#view .tcw > .tcadd[data-theme=th1]").scrollIntoViewIfNeeded(); await page.waitForTimeout(600); /* l'écran finit de défiler avant d'ouvrir le menu */ await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await page.waitForTimeout(300); await page.locator("#view .tcw > .tcadd[data-theme=th1]").click(); await expect(page.locator(".menu")).toHaveCount(0);
   await page.locator("#view .tcs .tcadd[data-theme=th3]").click(); const m = await page.locator(".menu").boundingBox(); expect(m.x >= 0 && m.x + m.width <= 390 && m.y >= 0 && m.y + m.height <= 844).toBe(true);
   await expect(page.locator(".menu button")).toHaveText(["Sous-thème", "Élément"]); await page.locator(".menu [data-act=newTheme]").click(); await page.locator("#f-title").fill("Plans"); await save(page);
   expect((await stored(page, "themes")).find(t => t.name === "Plans").parent).toBe("th3"); await expect(page.locator("#view .tcsh", { hasText: "Plans" })).toBeVisible();

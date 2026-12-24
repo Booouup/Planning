@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 const DIST = path.join(os.tmpdir(), "planning-build", "local");
-import { test as base, expect, prepare, stored, row, save, rub } from "./helpers.js";
+import { test as base, expect, prepare, stored, row, save, rub, qopen } from "./helpers.js";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 const test = base.extend({
@@ -31,7 +31,7 @@ test("s'ouvre et fonctionne serveur arrêté, données et polices comprises", as
   await expect(fetch(site.url)).rejects.toThrow(); // le serveur est bien injoignable
   await page.context().setOffline(true);
   await page.reload(); await expect(page.locator("#view")).toContainText("Bonjour Alice");
-  await page.locator("#qa").fill("Acheter du sel demain"); await page.locator("#qa").press("Enter");
+  await qopen(page); await page.locator("#qa").fill("Acheter du sel demain"); await page.locator("#qa").press("Enter");
   await page.reload(); await page.locator('#nav [data-v=tasks]').click(); await expect(page.locator("#view")).toContainText("Acheter du sel");
   await row(page, "t1").locator(".chk").click(); expect((await stored(page, "tasks")).find(t => t.id === "t1").done).toBe(true);
   const f = await page.evaluate(async () => { const l = await Promise.all(["400 16px Geist", "600 16px Geist", "400 16px 'Instrument Serif'", "italic 400 16px 'Instrument Serif'"].map(x => document.fonts.load(x))); return l.map(x => x.length); });

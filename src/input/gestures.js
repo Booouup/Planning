@@ -33,3 +33,19 @@ import { DR, markDragEnd } from "./dnd.js";
   A.calMove({dataset:{v:dx<0?"1":"-1"}})},{passive:true});
  document.addEventListener("touchcancel",()=>{s=null});
 })();
+
+/* Téléphone, tâches : glisser le doigt à gauche = onglet suivant (récap, semaine, mois), à droite = onglet précédent.
+   Actif sur la barre des onglets, et dans le récap hors des lignes de tâches (elles gardent leur propre glissé). */
+(function(){let s=null;const ORD=["today","week","month"];
+ document.addEventListener("touchstart",e=>{s=null;if(e.touches.length!==1||document.querySelector(".scrim")||!window.matchMedia("(max-width:860px)").matches)return;
+  const tg=e.target;if(!tg.closest)return;
+  const onBar=!!tg.closest(".tmode");
+  if(!onBar&&(S.view!=="today"||!tg.closest("#view")||tg.closest("[data-drag],.row.it,input,textarea,select,button")))return;
+  if(!onBar&&S.view!=="today")return;
+  const p=e.touches[0];s={x:p.clientX,y:p.clientY}},{passive:true});
+ document.addEventListener("touchend",e=>{if(!s)return;const q=s;s=null;const p=e.changedTouches[0];if(!p)return;
+  const dx=p.clientX-q.x,dy=p.clientY-q.y;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const cur=S.view==="today"||S.view==="tasks"?"today":S.calMode==="week"?"week":"month",i=ORD.indexOf(cur)+(dx<0?1:-1);
+  if(i<0||i>=ORD.length)return;A.tMode({dataset:{v:ORD[i]}})},{passive:true});
+ document.addEventListener("touchcancel",()=>{s=null});
+})();

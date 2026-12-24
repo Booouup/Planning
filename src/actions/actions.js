@@ -1,8 +1,8 @@
 /* Toutes les actions des boutons (attribut data-act). */
 import { allWhatsNew } from "../ui/whatsnew.js";
-import { $, I, TODAY, ETY, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
+import { $, I, TODAY, ETY, TYPE_COLORS, addD, cap, dueLabel, esc, fmt, mondayOf, norm, pd, rid, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
-import { checked, curList, nextDue, thDesc, thTreeV, thm } from "../core/model.js";
+import { av, checked, curList, nextDue, prioTag, thDesc, thKidsV, thRootsV, thTreeV, thm } from "../core/model.js";
 import { exportJson } from "../core/backup.js";
 import { applyImport, unknownMembers } from "../core/importer.js";
 import { desktop, installUpdate, mac, saveBackup, setAuto, Desk } from "../platform/desktop.js";
@@ -14,7 +14,7 @@ import { addMenu, itemMenu, menu } from "../ui/menu.js";
 import { parseVoice } from "../parse/voice.js";
 import { NAV, moreIsOpen, navHid, navList } from "../views/nav.js";
 import { render } from "../views/render.js";
-import { LATE_T, TYPES, dayItems, fl, lateTypes, listBox, rowFor } from "../views/parts.js";
+import { ACT, LATE_T, TYPES, dayItems, fl, lateTypes, listBox, rowFor } from "../views/parts.js";
 import { holLine } from "../views/calendar.js";
 import { closeModal, cmtBox, cmtRow, itemRow, modal, refreshCmts, val } from "../forms/fields.js";
 import { srHtml } from "../forms/search.js";
@@ -43,6 +43,20 @@ document.addEventListener("planning:rendered",()=>{const b=document.getElementBy
 function dayModal(){
  modal('<div class="dayw"><h3>'+esc(cap(fmt(S.sel,{weekday:"long",day:"numeric",month:"long"})))+'</h3>'+holLine(S.sel)+'<div style="margin:10px 0 12px"><button class="btn sm" data-act="newTask" data-d="'+S.sel+'" type="button">'+I("plus")+'Ajouter à cette date</button></div>'+'<div id="dayl">'+dayList()+'</div><div class="acts"><button class="btn" data-act="closeModal" type="button">Fermer</button></div></div>')}
 const overDay=()=>{if(document.querySelector("#layer .dayw"))$("#layer").dataset.stack="1"};
+const sheet=()=>{const s=document.querySelectorAll("#layer .scrim");if(s.length)s[s.length-1].classList.add("sheet")};
+const fpChips=(k,items)=>{const x=fl(k);return'<div class="fpg">'+items.map(i=>'<button type="button" class="chip" aria-pressed="'+(x.indexOf(i[0])>=0)+'" data-act="fPTog" data-k="'+k+'" data-v="'+esc(i[0])+'">'+(i[2]||"")+esc(i[1])+'</button>').join("")+'</div>'};
+/* Thèmes du filtre : un thème principal par ligne ; ses sous-thèmes se déplient d'un appui (« 3 sous-thèmes ▸ ») */
+const fpThemes=()=>{const x=fl("theme"),
+ chip=(t,sm,lab)=>'<button type="button" class="chip'+(sm?" sm":"")+'" aria-pressed="'+(x.indexOf(t.id)>=0)+'" data-act="fPTog" data-k="theme" data-v="'+esc(t.id)+'" style="--c:'+(t.color||"#8A93A0")+'">'+(sm?"":'<i class="ccd" style="background:'+(t.color||"#8A93A0")+'"></i>')+esc(lab||t.name)+'</button>',
+ subs=(id,d)=>d>5?[]:thKidsV(id).flatMap(k=>[[k,d]].concat(subs(k.id,d+1))),
+ subChips=id=>subs(id,1).map(o=>chip(o[0],1,(o[1]>1?"↳ ":"")+o[0].name)).join("");
+ S.thOpen=S.thOpen||{};
+ return'<div class="thl2">'+thRootsV().map(t=>{const ks=subs(t.id,1),n=ks.filter(o=>x.indexOf(o[0].id)>=0).length+(x.indexOf(t.id)>=0?1:0),open=!!S.thOpen[t.id]&&ks.length;
+  return'<div class="thr" style="--c:'+(t.color||"#8A93A0")+'"><div class="thh">'+chip(t)+(ks.length?'<button type="button" class="thm" data-act="fPThO" data-v="'+esc(t.id)+'" aria-expanded="'+!!open+'">'+(n?n+" choisi"+(n>1?"s":"")+" · ":"")+ks.length+" sous-thème"+(ks.length>1?"s":"")+(open?" ▾":" ▸")+'</button>':"")+'</div>'+(open?'<div class="thc">'+subChips(t.id)+'</div>':"")+'</div>'}).join("")+'</div>'};
+const fpHtml=()=>{const sec=(t,h,ic)=>'<div class="fpt">'+I(ic)+t+'</div>'+h,n=ACT().length,CC=[["type","Types"],["prio","Priorités"],["theme","Thèmes"]];
+ return'<h3>Filtres'+(n?" · "+n:"")+'</h3>'+sec("Type",fpChips("type",TYPES.map(o=>[o[0],o[1],'<span class="cci" style="color:'+((pref("typeColors")||{})[o[0]]||(TYPE_COLORS.find(t=>t[0]===o[0])||[0,0,"#8A93A0"])[2])+'">'+I({task:"tasks",list:"listi",note:"note",rdv:"rdv",anniv:"gift",sortie:"pin"}[o[0]])+'</span>'])),"tag")+sec("Pour",fpChips("who",S.members.map(m=>[m.id,m.name,av(m.id,18)])),"users")+(S.themes.length?sec("Thème",fpThemes(),"theme"):"")+(S.lists.length?sec("Étiquette",fpChips("list",S.lists.map(l=>[l.id,l.name])),"listi"):"")
+ +sec("Affichage",'<div class="fpg">'+CC.map(c=>'<button type="button" class="chip" aria-pressed="'+((pref("colorCode")||"type")===c[0])+'" data-act="fPCc" data-v="'+c[0]+'">Couleurs : '+c[1]+'</button>').join("")+'<button type="button" class="chip" aria-pressed="'+!!pref("showDone")+'" data-act="fPDone">Terminées affichées</button></div>',"palette")
+ +'<div class="acts"><button class="btn" type="button" data-act="fClear" data-k="all">Tout effacer</button><span class="sp"></span><button class="btn accent" type="button" data-act="closeModal">Voir les résultats</button></div>'};
 export const A={
  nav(el){S.view=el.dataset.v;if(S.moreOpen===false&&navHid().indexOf(S.view)>=0)S.moreOpen=null;if(S.view==="themes")S.theme=null;$("#scroll").scrollTop=0;render()},
  viewDone(el){A.toggleTask(el);closeModal()},
@@ -64,7 +78,7 @@ export const A={
  newChecklist(el){taskForm({kind:"list",due:el.dataset.d||"",list:curList()})},
  openTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){overDay();viewItem(t,false)}},
  editItem(el){if(el.dataset.k==="event"){const e=S.events.find(x=>x.id===el.dataset.id);if(e)eventForm(e)}else{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)taskForm(t)}},
- newTask(el){if(el.dataset.kind==="event")taskForm({kind:"event",date:el.dataset.d||S.sel,list:curList()});else{const th=thm(el.dataset.theme||(S.view==="themes"?S.theme:""));taskForm({due:el.dataset.d||"",list:curList(),theme:th?th.id:"",prio:el.dataset.prio?+el.dataset.prio:0,vis:th&&th.priv?"priv":undefined})}},
+ newTask(el){if(el.dataset.kind==="event")taskForm({kind:"event",date:el.dataset.d||S.sel,list:curList()});else{const th=thm(el.dataset.theme||(S.view==="themes"?S.theme:""));taskForm({due:el.dataset.d||"",list:el.dataset.list||curList(),theme:th?th.id:"",prio:el.dataset.prio?+el.dataset.prio:0,vis:th&&th.priv?"priv":undefined})}},
  openEvent(el){const e=S.events.find(x=>x.id===el.dataset.id);if(e){overDay();viewItem(e,true)}},
  newEvent(el){eventForm({date:el.dataset.d||S.sel,list:curList()})},
  openHabit(el){const h=S.habits.find(x=>x.id===el.dataset.id);if(h)habitForm(h)},
@@ -83,7 +97,6 @@ export const A={
  toggleHabit(el){const h=el.dataset.id,d=el.dataset.d,hb=S.habits.find(x=>x.id===h),pv=!!(hb&&hb.priv),cid=[h,d,S.uid].join("_");
   if(checked(h,d,S.uid))W(Store.del("checks",cid,pv));else put("checks",cid,{habit:h,date:d,uid:S.uid},pv)},
  scope(el){S.scope=el.dataset.v;S.qv=S.scope==="priv"?"priv":"shared";render()},
- qvis(){S.qv=S.qv==="priv"?"shared":"priv";render()},
  async install(){if(installState()!=="guide"){await askInstall();return}
   modal('<h3>Installer Planning</h3><p class="sub" style="margin:0">Sur iPhone et iPad, l\'installation se fait depuis Safari :</p><p class="sub" style="margin:0">1. Touchez le bouton Partager de Safari.<br>2. Choisissez « Sur l\'écran d\'accueil ».<br>3. Touchez « Ajouter ».</p><div class="acts"><button class="btn primary" type="button" data-act="closeModal">J\'ai compris</button></div>')},
  async remind(){try{const ok=await askNotif();$("#rem").hidden=ok;toast(ok?"Rappels activés.":"Rappels refusés.");render()}catch(e){toast("Impossible d'activer les rappels.")}},
@@ -115,16 +128,19 @@ export const A={
  lateMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=lateTypes();d.className="menu card";d.setAttribute("role","menu");d.style.cssText="left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
   d.innerHTML='<div class="eyebrow" style="padding:8px 12px 2px">Afficher dans « En retard »</div>'+LATE_T.map(o=>'<button type="button" role="menuitemcheckbox" aria-checked="'+(cur.indexOf(o[0])>=0)+'" data-act="lateType" data-v="'+o[0]+'">'+(cur.indexOf(o[0])>=0?"✓ ":"　")+o[1]+'</button>').join("");document.body.appendChild(d)},
  lateType(el){const v=el.dataset.v,c=lateTypes(),n=c.indexOf(v)>=0?c.filter(x=>x!==v):c.concat(v);savePref("lateTypes",n)},
- ccMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=pref("colorCode")||"type",mob=el.classList.contains("cfab");d.className="menu card";d.setAttribute("role","menu");d.style.cssText=mob?"right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px":"left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
-  d.innerHTML=[["type","Types d'éléments"],["prio","Priorités"],["theme","Thèmes"]].map(o=>'<button type="button" role="menuitem" data-act="ccSet" data-v="'+o[0]+'">'+I("palette")+'Code couleurs : '+o[1]+(cur===o[0]?" ✓":"")+'</button>').join("");document.body.appendChild(d)},
+ ccPanel(){const tc=pref("typeColors")||{},IC={task:"tasks",list:"listi",note:"note",rdv:"rdv",anniv:"gift",sortie:"pin"},
+  ends={type:TYPE_COLORS.map(t=>'<span class="cci" style="color:'+(tc[t[0]]||t[2])+'" title="'+t[1]+'">'+I(IC[t[0]])+'</span>').join(""),prio:[3,2,1].map(n=>prioTag({prio:n})).join(""),theme:'<span class="cci">'+I("theme")+"</span>"};
+  modal('<h3>Code couleurs</h3><p class="sub">Que doit indiquer la couleur d\'une bulle ?</p><div class="ccl">'+[["type","Types d\'éléments","Tâche, rendez-vous, sortie, note…"],["prio","Priorités","Rouge haute, orange moyenne, bleu basse"],["theme","Thèmes","La couleur du thème de l\'élément"]].map(o=>'<button type="button" class="cco" aria-pressed="'+((pref("colorCode")||"type")===o[0])+'" data-act="ccPick" data-v="'+o[0]+'">'+I("palette")+'<span><b>'+o[1]+'</b><small>'+o[2]+'</small></span><span class="cce">'+ends[o[0]]+'</span></button>').join("")+'</div><div class="acts"><span class="sp"></span><button class="btn" type="button" data-act="closeModal">Fermer</button></div>');sheet()},
+ ccPick(el){savePref("colorCode",el.dataset.v);closeModal()},
+ ccMenu(){A.ccPanel()},
  ccSet(el){savePref("colorCode",el.dataset.v)},
- filterMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px";
-  const nm=(k,all,g)=>{const x=fl(k);return !x.length?all:x.length===1?g(x[0]):x.length+" choix"},ln=nm("list","Toutes",i=>(S.lists.find(l=>l.id===i)||{}).name||"?"),wn=nm("who","Tout le monde",i=>(S.members.find(m=>m.id===i)||{}).name||"?"),tn=nm("type","Tous",i=>(TYPES.find(o=>o[0]===i)||[0,"?"])[1]),hn=nm("theme","Tous",i=>thm(i)?thm(i).name:"?");
-  d.innerHTML='<button type="button" role="menuitem" data-act="fMenuSub" data-v="type">'+I("tag")+'Type : '+esc(tn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="who">'+I("users")+'Personne : '+esc(wn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="theme">'+I("layers")+'Thème : '+esc(hn)+'</button><button type="button" role="menuitem" data-act="fMenuSub" data-v="list">'+I("listi")+'Étiquette : '+esc(ln)+'</button><button type="button" role="menuitem" data-act="fDone">'+I("check")+'Terminées : '+(pref("showDone")?"affichées":"masquées")+'</button>';document.body.appendChild(d)},
- fMenuSub(el){const b=document.querySelector(".ffab");if(!b)return;const r=b.getBoundingClientRect(),d=document.createElement("div");d.className="menu card";d.setAttribute("role","menu");d.style.cssText="right:12px;bottom:"+(innerHeight-r.top+10)+"px;min-width:230px;max-height:60vh;overflow:auto";
-  const k=el.dataset.v,x=fl(k),ck=id=>x.indexOf(id)>=0?" ✓":"",all='<button type="button" role="menuitem" data-act="fTog" data-k="'+k+'" data-v="all">'+({type:"Tous",theme:"Tous",list:"Toutes",who:"Tout le monde"})[k]+(x.length?"":" ✓")+'</button>';
-  d.innerHTML=all+(k==="type"?TYPES.map(o=>'<button type="button" role="menuitem" data-act="fTog" data-k="type" data-v="'+o[0]+'">'+o[1]+ck(o[0])+'</button>').join(""):k==="theme"?thTreeV().map(o=>'<button type="button" role="menuitem" data-act="fTog" data-k="theme" data-v="'+esc(o.t.id)+'" style="padding-left:'+(14+o.d*14)+'px">'+(o.d?"↳ ":"")+esc(o.t.name)+ck(o.t.id)+'</button>').join(""):k==="list"?S.lists.map(l=>'<button type="button" role="menuitem" data-act="fTog" data-k="list" data-v="'+esc(l.id)+'">'+esc(l.name)+ck(l.id)+'</button>').join(""):S.members.map(m=>'<button type="button" role="menuitem" data-act="fTog" data-k="who" data-v="'+esc(m.id)+'">'+esc(m.name)+ck(m.id)+'</button>').join(""));document.body.appendChild(d)},
- fOpen(el){S.fo=S.fo===el.dataset.v?"":el.dataset.v;render()},
+ filterMenu(){A.fPanel()},
+ fClear(el){const k=el.dataset.k,open=!!document.querySelector("#layer .scrim");(k==="all"?["type","who","theme","list"]:[k]).forEach(x=>{S.f[x]="all"});S.fo="";render();if(open){if(k==="all")closeModal();else A.fPanel()}},
+ fPanel(){const m=document.querySelector("#layer .modal.fpm");if(m){const t=m.scrollTop;m.innerHTML=fpHtml();m.scrollTop=t;return}modal(fpHtml());sheet();const n=document.querySelector("#layer .scrim.sheet .modal");if(n)n.classList.add("fpm")},
+ fPTog(el){const k=el.dataset.k,v=el.dataset.v;let c=fl(k).slice();const i=c.indexOf(v);if(i>=0)c.splice(i,1);else c.push(v);S.f[k]=c.length?c:"all";render();A.fPanel()},
+ fPThO(el){S.thOpen=S.thOpen||{};S.thOpen[el.dataset.v]=!S.thOpen[el.dataset.v];A.fPanel()},
+ fPDone(){savePref("showDone",!pref("showDone"));A.fPanel()},
+ fPCc(el){savePref("colorCode",el.dataset.v);A.fPanel()},
  fTog(el){const k=el.dataset.k,v=el.dataset.v,m=el.closest(".menu");let c=fl(k).slice();if(v==="all")c=[];else{const i=c.indexOf(v);if(i>=0)c.splice(i,1);else c.push(v)}S.f[k]=c.length?c:"all";render();if(m)setTimeout(()=>A.fMenuSub({dataset:{v:k}}),0)},
  fList(el){S.f.list=el.dataset.v;S.fo="";render()},
  annivSort(el){savePref("annivSort",el.dataset.v)},
@@ -226,8 +242,8 @@ export const A={
  pick(el){if(el.dataset.m)el.setAttribute("aria-pressed",el.getAttribute("aria-pressed")!=="true");else{document.querySelectorAll('#layer [data-g="'+el.dataset.g+'"]').forEach(b=>b.setAttribute("aria-pressed","false"));el.setAttribute("aria-pressed","true")}},
  del(el){if(!el.dataset.armed){el.dataset.armed="1";el.textContent="Confirmer la suppression";return}
   if(el.dataset.k==="themes"){closeModal();themeCascade(el.dataset.id);return}
-  {const kk=el.dataset.k;if(kk==="tasks"||kk==="events"||kk==="habits"){const o=S[kk].find(x=>x.id===el.dataset.id);if(o)toTrash(kk,o,null,true)}}
-  W(Store.del(el.dataset.k,el.dataset.id,el.dataset.p==="1"));if(el.dataset.k==="lists"){S.tasks.filter(t=>t.list===el.dataset.id).forEach(t=>W(Store.upd("tasks",t.id,{list:""},t.priv)));{const fa=fl("list");if(fa.indexOf(el.dataset.id)>=0){const r=fa.filter(i=>i!==el.dataset.id);S.f.list=r.length?r:"all"}}if(S.cat===el.dataset.id)S.cat="all"}closeModal()}
+  let undo=null;{const kk=el.dataset.k;if(kk==="tasks"||kk==="events"||kk==="habits"){const o=S[kk].find(x=>x.id===el.dataset.id);if(o){const data=Object.assign({},o);delete data.id;delete data.priv;if(kk==="events")delete data.kind;const tid=toTrash(kk,o,null,true);if(kk!=="habits")undo={kk:kk,data:data,tid:tid}}}}
+  W(Store.del(el.dataset.k,el.dataset.id,el.dataset.p==="1"));if(undo){const id=el.dataset.id,pv=el.dataset.p==="1";toastUndo("Élément supprimé",()=>{if(undo.tid)W(Store.del("trash",undo.tid,true));W(Store.set(undo.kk,id,undo.data,pv));toast("Suppression annulée")})}if(el.dataset.k==="lists"){S.tasks.filter(t=>t.list===el.dataset.id).forEach(t=>W(Store.upd("tasks",t.id,{list:""},t.priv)));{const fa=fl("list");if(fa.indexOf(el.dataset.id)>=0){const r=fa.filter(i=>i!==el.dataset.id);S.f.list=r.length?r:"all"}}if(S.cat===el.dataset.id)S.cat="all"}closeModal()}
 };
 Object.keys(SAVE).forEach(k=>{A[k]=el=>SAVE[k](el.dataset.id||"")});
 A.openList=el=>{const l=S.lists.find(x=>x.id===el.dataset.id);if(l)listForm(l)};

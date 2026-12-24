@@ -25,7 +25,7 @@
 .qprev{position:absolute;left:0;top:100%;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 0;min-height:0;pointer-events:none}
 .qprev:empty{display:none}
 .scroll{flex:1;overflow:auto;padding:22px 32px 60px}
-.wrap{max-width:980px;margin:0 auto}
+.wrap{max-width:none;margin:0 auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:11px;font-weight:500;border:1px solid var(--line2);background:var(--panel);transition:transform .1s,background .15s}
 .btn:hover{background:var(--panel2)}
 .btn:active{transform:scale(.98)}
@@ -58,3 +58,6 @@
 .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
 .empty{padding:26px 18px;color:var(--ink3);text-align:center}
+/* Saisie rapide repliée : seule une icône (écrire), la loupe et le micro sont visibles ; le champ s'ouvre d'un appui */
+.qa:not(.open){flex:none;padding:0 6px;gap:2px}
+.qa:not(.open)>svg.ic,.qa:not(.open) #qa,.qa:not(.open) kbd{display:none}

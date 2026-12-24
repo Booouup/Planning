@@ -1,6 +1,9 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.18",
+  nouveau:["Éléments en retard : ils sont en haut d'« Aujourd'hui », avec un contour rouge, « En retard » et leur date (aussi dans Priorités, Thèmes et Étiquettes).","Filtre et couleurs : une fenêtre rangée par sections, avec icônes, une pastille rouge qui compte les filtres actifs, des thèmes dépliables et colorés.","Téléphone : le bouton retour revient à l'écran précédent ; glisser le doigt change d'onglet entre Récap, Semaine et Mois.","Boutons « + Ajouter… » identiques partout, qui disent où ils ajoutent ; sur PC « Nouveau » est le seul bouton d'ajout du haut."],
+  modifie:["PC : tous les onglets prennent toute la largeur, les boutons sont rassemblés à gauche ; Anniversaires en colonnes avec le mois ou la lettre.","Barre du haut : saisie rapide repliée derrière une icône clavier ; bouton Privé/Famille supprimé.","Bulles : la corbeille est retirée, on supprime depuis la fiche (avec « Annuler »)."]},
  {v:"0.3.17",
   nouveau:["Réglages : « Style des blocs » — chacun choisit l'apparence des blocs (thèmes, priorités, tâches) : en-tête de couleur, bloc blanc avec liseré, ou titre sur le fond. Un écran de choix s'affiche une fois à la première ouverture.",
    "Liste à cocher : le bouton ⇄ d'une case la transforme en tâche, liste, note, rendez-vous, sortie ou anniversaire (avec « Annuler »).",

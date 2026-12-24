@@ -2,7 +2,7 @@
 import { I, TODAY, thIcon, dueLabel, esc, ETI, etype } from "../core/utils.js";
 import { S, doneOk, pref, thStyle } from "../core/state.js";
 import { cmpTask, nk, thCmp, thDesc, thKidsV, thRootsV, thPath, thm } from "../core/model.js";
-import { FE, FT, ccVars, fl, dnk, dnRecent, eventRow, listBox, lk, section, taskRow, typeCls } from "./parts.js";
+import { FE, FT, ccVars, fl, dnk, dnRecent, eventRow, listBox, lk, section, lateRow, typeCls } from "./parts.js";
 
 /* Contenu affiché sur la carte : ce qui reste à faire ou à venir. D'abord les éléments du thème,
    puis chaque sous-thème sous son propre titre. */
@@ -13,9 +13,9 @@ function thItems(id,max){
  const dnl=FT().filter(x=>x.theme===id&&dnk(x)).sort(dnRecent);
  a=a.concat(dnl);
  const r=a.length-max;
- if(a.length)return'<div class="tcfull">'+a.slice(0,max).map(x=>x.kind==="event"?eventRow(x,id,true):taskRow(x,{hideTheme:id})).join("")+(r>0?'<p class="tcr2">+ '+r+(r>1?" autres":" autre")+'</p>':"")+'</div>';
+ if(a.length)return'<div class="tcfull">'+a.slice(0,max).map(x=>x.kind==="event"?eventRow(x,id,true):lateRow(x,{hideTheme:id})).join("")+(r>0?'<p class="tcr2">+ '+r+(r>1?" autres":" autre")+'</p>':"")+'</div>';
  return''}
-const thAdd=t=>'<button type="button" class="tcadd" aria-haspopup="menu" data-act="thAdd" data-theme="'+esc(t.id)+'" aria-label="Ajouter dans '+esc(t.name)+'" title="Ajouter">'+I("plus")+'</button>';
+const thAdd=t=>'<button type="button" class="tcadd" aria-haspopup="menu" data-act="thAdd" data-theme="'+esc(t.id)+'" aria-label="Ajouter dans '+esc(t.name)+'" title="Ajouter dans ce thème">'+I("plus")+'<span class="tcal">'+(t.parent?"Ajouter à ce sous-thème":"Ajouter à ce thème")+'</span></button>';
 const thNb=id=>{const ids=thDesc(id);return FT().filter(x=>ids[x.theme]&&!x.done).length+FE().filter(x=>ids[x.theme]&&x.date>=TODAY()).length};
 const thMode=()=>{const m=pref("thCard");return m==="a"||m==="c"?m:"b"};
 /* Sous-thèmes d'une carte. Réglage : b = tout affiché (par défaut), a = une ligne par sous-thème, c = sous-thèmes repliés au départ. Dans b et c, chaque sous-thème se plie et se déplie. */
@@ -44,7 +44,7 @@ function vTheme(th){
  h+='<div class="head"><div><div class="eyebrow">'+(par?"Sous-thème de "+esc(thPath(par)):"Thème")+(th.priv?" · privé":" · partagé")+(th.due?" · échéance "+esc(dueLabel(th.due).toLowerCase()):"")+'</div><h1 class="h1"><span class="tdot" style="background:'+esc(th.color||"#6E7B8B")+';width:14px;height:14px;vertical-align:3px"></span>'+esc(th.name)+'</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="openTheme" data-id="'+esc(th.id)+'" type="button">Modifier</button><button class="btn" data-act="themeDel" data-id="'+esc(th.id)+'" type="button" style="color:var(--warn)">'+I("trash")+'Supprimer</button><button class="btn" data-act="themeDup" data-id="'+esc(th.id)+'" type="button">'+I("copy")+'Dupliquer</button><button class="btn" data-act="newTheme" data-parent="'+esc(th.id)+'" type="button">'+I("plus")+'Sous-thème</button><button class="btn accent" data-act="newTask" data-theme="'+esc(th.id)+'" type="button">'+I("plus")+'Nouvel élément</button></div></div>';
  if(kids.length)h+=section("Sous-thèmes",kids.length,'<div class="tg" style="margin-top:0">'+kids.map(thCard).join("")+'</div>');
  else h+='<p class="sub" style="margin:-6px 0 14px">Découpez ce thème avec « Sous-thème » (par exemple Rendez-vous, Fournisseurs, À faire).</p>';
- const R=x=>taskRow(x,{hideTheme:th.id});
+ const R=x=>lateRow(x,{hideTheme:th.id});
  const fin=tk.filter(dnk).sort(dnRecent);
  if(todo.length||fin.length)h+=section("À faire",todo.length,listBox(todo.concat(fin).map(R).join("")));
  if(up.length)h+=section("Événements à venir",up.length,listBox(up.map(e=>eventRow(e,th.id)).join("")));

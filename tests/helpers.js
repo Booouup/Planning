@@ -69,7 +69,7 @@ export const save = page => page.locator("#layer .btn.primary").last().click();
 export async function drag(page, from, to, fx = 0.5, fy = 0.5) {
   for (let i = 0; i < 5; i++) { try { await from.scrollIntoViewIfNeeded(); break } catch (e) { if (i === 4) throw e; await page.waitForTimeout(150) } }
   const a = await from.boundingBox(), b = await to.boundingBox();
-  await page.mouse.move(a.x + Math.min(a.width / 2, 200), a.y + Math.min(a.height / 2, 14));
+  await page.mouse.move(a.x + Math.min(a.width / 4, 100), a.y + Math.min(a.height / 2, 14)); // départ à gauche : le bouton « Ajouter à ce thème » occupe le haut à droite des cartes
   await page.mouse.down();
   await page.mouse.move(a.x + 60, a.y + 30, { steps: 4 });
   await page.mouse.move(b.x + b.width * fx, b.y + b.height * fy, { steps: 8 });
@@ -86,3 +86,11 @@ export const test = base.extend({
     expect(errors).toEqual([]);
   },
 });
+
+// Le champ de saisie rapide est replié derrière une icône dans la nouvelle version ; la version d'origine l'affiche déjà.
+export const qopen = async p => { if (await p.locator("#qwrite").count()) await p.locator("#qwrite").click(); };
+// Supprimer une ligne : corbeille de la bulle dans la version d'origine, bouton « Supprimer » de la fiche dans la nouvelle.
+export const delRow = async (p, r) => {
+  if (await r.locator(".rdel").count()) { await r.hover(); const b = r.locator(".rdel"); await b.click(); await b.click(); }
+  else { await r.click(); const b = p.locator("#layer [data-act=del]"); await b.click(); await b.click(); }
+};

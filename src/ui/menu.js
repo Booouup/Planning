@@ -14,9 +14,10 @@ export function itemMenu(el){
  d.className="menu card";
  d.innerHTML=[["task","Tâche","tasks"],["list","Liste à cocher","check"],["note","Note","note"],["rdv","Rendez-vous","rdv"],["sortie","Sortie","pin"],["anniv","Anniversaire","gift"]].map(i=>'<button type="button" data-act="itemTo" data-k="'+i[0]+'"'+a+'>'+I(i[2])+'En '+i[1].toLowerCase()+'</button>').join("");
  document.body.appendChild(d);
- const w=d.offsetWidth,h=d.offsetHeight;
- d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";d.style.right="auto";
- d.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-h-6):r.bottom+6)+"px"}
+ const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1; /* la taille d'affichage s/l utilise zoom : mesures à l'écran, style en unités CSS */
+ const w=d.offsetWidth*z,h=d.offsetHeight*z;
+ d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))/z+"px";d.style.right="auto";
+ d.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-h-6):r.bottom+6)/z+"px"}
 
 /* Menu du bouton + d'une carte de thème : ajouter un sous-thème ou un élément. */
 export function addMenu(el){
@@ -24,6 +25,7 @@ export function addMenu(el){
  d.className="menu card";d.dataset.th=el.dataset.theme;
  d.innerHTML='<button type="button" data-act="newTheme" data-parent="'+id+'">'+I("subtheme")+'Sous-thème</button><button type="button" data-act="newTask" data-theme="'+id+'">'+I("tasks")+'Élément</button>';
  document.body.appendChild(d);
- const w=d.offsetWidth,h=d.offsetHeight,bas=innerWidth<=860?84:8;
- d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";d.style.right="auto";
- d.style.top=(r.bottom+6+h>innerHeight-bas?Math.max(8,r.top-h-6):r.bottom+6)+"px"}
+ const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1; /* la taille d'affichage s/l utilise zoom : mesures à l'écran, style en unités CSS */
+ const w=d.offsetWidth*z,h=d.offsetHeight*z,bas=innerWidth<=860?84:8;
+ d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))/z+"px";d.style.right="auto";
+ d.style.top=(r.bottom+6+h>innerHeight-bas?Math.max(8,r.top-h-6):r.bottom+6)/z+"px"}

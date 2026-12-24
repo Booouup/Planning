@@ -36,7 +36,7 @@ async function bruno(a, b, m = mail("bruno")) {
   await auth(b, m, true); await b.locator("[data-act=homeMode][data-v=join]").click(); await b.locator("#h-code").fill(code.toLowerCase()); await b.locator("[data-act=homeGo]").click();
   await profile(b, "Bruno"); await live(b); return m;
 }
-const quick = async (p, t) => { await p.locator("#qa").fill(t); await p.locator("#qa").press("Enter"); };
+const quick = async (p, t) => { await p.locator("#qwrite").click(); await p.locator("#qa").fill(t); await p.locator("#qa").press("Enter"); };
 const tasks = p => p.locator("#nav [data-v=tasks]").click();
 const item = (p, t) => p.locator("#view .row.it", { hasText: t });
 const offline = async (p, on) => { await p.context().setOffline(on); await expect(p.locator("#sync")).toContainText(on ? "Hors ligne" : "Partagé en direct"); };
@@ -98,7 +98,7 @@ test("fiche ouverte : le commentaire de l'autre apparaît en direct", async ({ d
 
 test("suppression et restauration depuis la corbeille", async ({ device }) => {
   const a = await device(), b = await device(); await alice(a); await bruno(a, b); await tasks(a); await tasks(b); await quick(a, "À jeter"); await expect(item(b, "À jeter")).toBeVisible();
-  const d = item(a, "À jeter").locator(".rdel"); await d.click(); await d.click(); await expect(item(b, "À jeter")).toHaveCount(0);
+  await item(a, "À jeter").click(); const d = a.locator("#layer [data-act=del]"); await d.click(); await d.click(); await expect(item(b, "À jeter")).toHaveCount(0);
   await a.locator("#setBtn").click(); await rub(a, "data"); await a.locator("[data-act=trashRestore]").click(); await expect(item(b, "À jeter")).toBeVisible();
 });
 

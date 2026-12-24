@@ -3,7 +3,7 @@ import { $, I, TODAY, TYPE_COLORS, TYPE_PALETTE, esc } from "../core/utils.js";
 import { S, pref, thStyle } from "../core/state.js";
 import { av, memb, thTreeV } from "../core/model.js";
 import { Store } from "../store/store.js";
-import { T, filterBar, tabsT } from "./parts.js";
+import { T, filterBar, tabsT, ACT } from "./parts.js";
 import { vToday } from "./today.js";
 import { vTasks } from "./tasks.js";
 import { vCal } from "./calendar.js";
@@ -31,7 +31,6 @@ export function render(){applyTypeColors();if(S.view==="tasks")S.view="today";do
  renderSync();
  const sb=$("#setBtn");sb.innerHTML=I("gear")+"Réglages";if(S.view==="settings")sb.setAttribute("aria-current","page");else sb.removeAttribute("aria-current");
  $("#seg").innerHTML=[["all","Tout"],["priv","Privé"],["shared","Famille"]].map(s=>'<button type="button" data-act="scope" data-v="'+s[0]+'" aria-pressed="'+(S.scope===s[0])+'">'+(s[0]==="priv"?I("lock"):"")+s[1]+'</button>').join("");
- $("#qv").innerHTML=S.qv==="priv"?I("lock")+"Privé":I("users")+"Famille";
  // Une modification venue d'un autre appareil ne doit pas effacer ce qui est en train d'être tapé
  const ed=document.activeElement&&document.activeElement.dataset.liadd?document.activeElement:null,ks=ed&&[ed.dataset.liadd,ed.value,ed.selectionStart];
  $("#view").innerHTML=(["today","tasks","cal"].includes(S.view)?tabsT():"")+(["today","tasks","cal","prio","themes"].includes(S.view)?filterBar():"")+VIEWS[S.view]();
@@ -45,6 +44,6 @@ export function render(){applyTypeColors();if(S.view==="tasks")S.view="today";do
    if(window.__tcOn&&window.__tcl!=null)tc.scrollLeft=window.__tcl;
    else if(td){tc.scrollLeft+=td.getBoundingClientRect().left-tc.getBoundingClientRect().left-16;window.__tcOn=true;window.__tcl=tc.scrollLeft}
    tc.addEventListener("scroll",()=>{window.__tcl=tc.scrollLeft},{passive:true})}}
- {const cb=document.querySelector(".cfab");if(cb)cb.hidden=!["today","tasks","cal","prio","themes"].includes(S.view);const fb=document.querySelector(".ffab");if(fb){fb.hidden=!["today","tasks","cal","prio","themes"].includes(S.view);fb.setAttribute("aria-pressed",String(S.f.list!=="all"||S.f.who!=="all"))}}
+ {const cb=document.querySelector(".cfab");if(cb)cb.hidden=!["today","tasks","cal","prio","themes"].includes(S.view);const fb=document.querySelector(".ffab");if(fb){fb.hidden=!["today","tasks","cal","prio","themes"].includes(S.view);{const n=ACT().length;fb.setAttribute("aria-pressed",String(n>0));fb.dataset.n=n?String(n):""}}}
  document.dispatchEvent(new Event("planning:rendered"));
  if(window.__after)window.__after()}
