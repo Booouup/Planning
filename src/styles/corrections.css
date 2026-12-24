@@ -14,3 +14,6 @@
 
 /* La pastille de couleur choisie devenait noire : elle garde sa couleur, avec un anneau autour. */
 .opts .sw[aria-pressed="true"]{background:var(--c);border-color:var(--panel)}
+
+/* Téléphone : le menu du + ne crée que des éléments, « Nouveau thème » revient donc en haut de l'onglet Thèmes */
+@media (max-width:860px){.head .btn[data-act="newTheme"]:not([data-parent]){display:inline-flex}}

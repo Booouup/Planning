@@ -7,7 +7,7 @@ const go = async (page, v) => { if (v === "themes") { await page.locator("#tabba
 
 test("pas de bouton « Nouvelle… » en haut, sauf dans un thème", async ({ page }) => {
   await prepare(page); await page.goto("/");
-  for (const v of ["today", "tasks", "prio", "cats", "themes", "habits"]) { await go(page, v); await expect(page.locator("#view .h1")).toBeVisible(); await expect(page.locator("#view .head .btn:visible:not([data-act=tDayToday])")).toHaveCount(0); await expect(page.locator(".fab")).toBeVisible(); }
+  for (const v of ["today", "tasks", "prio", "cats", "themes", "habits"]) { await go(page, v); await expect(page.locator("#view .h1")).toBeVisible(); await expect(page.locator("#view .head .btn:visible:not([data-act=tDayToday]):not([data-act=newTheme])")).toHaveCount(0); await expect(page.locator(".fab")).toBeVisible(); }
   await go(page, "themes"); await page.locator("#view .tc[data-id=th1] .tchd > b").click();
   await expect(page.locator("#view .head [data-act=newTask]")).toBeVisible(); await expect(page.locator("#view .head [data-act=newTheme]")).toBeVisible();
 });
@@ -51,7 +51,7 @@ test("cartes de thèmes : le bouton + ajoute dans le bon thème", async ({ page 
 
 test("la couleur choisie reste visible", async ({ page }) => {
   await prepare(page); await page.goto("/"); await go(page, "themes");
-  await page.locator(".fab").click(); await page.locator(".menu [data-act=newTheme]").click();
+  await page.locator("#view .head [data-act=newTheme]").click();
   for (const b of await page.locator("#layer .sw").all()) {
     await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true");
     const [fond, voulu] = await b.evaluate(e => { const t = document.createElement("i"); t.style.color = e.dataset.v; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return [getComputedStyle(e).backgroundColor, c]; });
@@ -65,10 +65,12 @@ test("priorités : une case par niveau de priorité", async ({ page }) => {
   await expect(page.locator("#view .q header small")).toHaveText(["À faire en premier", "À faire vite, ou à confier", "À planifier", "Quand il y a du temps"]);
 });
 
-test("le bouton flottant ajoute tâche, habitude et thème", async ({ page }) => {
+test("téléphone : ajout d'une tâche (bouton flottant), d'une habitude et d'un thème", async ({ page }) => {
   await prepare(page); await page.goto("/");
   for (const [act, col, key] of [["newTask", "tasks", "title"], ["newHabit", "habits", "name"], ["newTheme", "themes", "name"]]) {
-    await page.locator(".fab").click(); await page.locator(`.menu [data-act=${act}]`).click(); await page.locator("#f-title").fill("Essai " + act); await save(page);
+    if (act === "newTask") { await page.locator(".fab").click(); await expect(page.locator("#layer .pgrid [data-act=newTask]")).toHaveCount(6); await page.locator("#layer .pgrid [data-act=newTask]").first().click(); }
+    else { await go(page, act === "newHabit" ? "habits" : "themes"); await page.locator(`#view [data-act=${act}]:visible`).first().click(); }
+    await page.locator("#f-title").fill("Essai " + act); await save(page);
     await expect.poll(async () => (await stored(page, col)).concat(await stored(page, "p:" + col)).some(x => x[key] === "Essai " + act)).toBe(true);
   }
 });

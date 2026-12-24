@@ -276,6 +276,6 @@ test.describe("téléphone", () => {
     const ty = down ? b.y + 4 : b.y + b.height - 4; for (let i = 1; i <= 6; i++) await f("touchMove", x, y + (ty - y) * i / 6); await f("touchEnd"); await page.clock.runFor(500);
     const o = (await one(page, "tasks", "t4")).ord - (await one(page, "tasks", "t3")).ord; expect(down ? o < 0 : o > 0).toBe(true);
     const th = page.locator("#tabbar [data-act=themesTab], #tabbar [data-act=themesMenu]"); await th.tap(); if (!(await page.locator(".menu").count())) await th.tap(); await page.locator(".menu [data-id=th3]").tap(); await expect(page.locator("#view .h1")).toContainText("Cuisine");
-    await page.locator(".fab").tap(); await expect(page.locator(".menu")).toBeVisible();
+    await page.locator(".fab").tap(); await expect(page.locator(".menu, #layer .pgrid").first()).toBeVisible();
   });
 });

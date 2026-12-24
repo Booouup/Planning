@@ -90,6 +90,11 @@ body.dnd,body.dnd *{cursor:grabbing!important;-webkit-user-select:none;user-sele
 .row.it{touch-action:pan-y}
 .row.it.sw-r{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 .row.it.sw-l{background:color-mix(in srgb,var(--warn) 14%,var(--panel))}
+/* Glissé : l'action apparaît dans l'espace libéré par la ligne */
+.row.it.sw-r,.row.it.sw-l{position:relative}
+.row.it.sw-r::after,.row.it.sw-l::after{content:attr(data-swl);position:absolute;top:50%;translate:0 -50%;font-size:12px;font-weight:600;white-space:nowrap;opacity:var(--swp,0);pointer-events:none}
+.row.it.sw-r::after{right:calc(100% + 10px);color:var(--accent)}
+.row.it.sw-l::after{left:calc(100% + 10px);color:var(--warn)}
 .row.it[data-sw="1"]{box-shadow:inset 0 0 0 2px var(--accent)}
 .row.it.sw-l[data-sw="1"]{box-shadow:inset 0 0 0 2px var(--warn)}
 .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
@@ -228,6 +233,9 @@ textarea.in{height:76px;padding:10px 12px;resize:vertical}
  .mx{grid-template-columns:1fr}.mx .ax{display:none}
 
  .qa{flex:1 1 0;min-width:0}.qa input{width:0}
+ /* Recherche, dictée et saisie passent par le bouton + : la barre n'apparaît que pendant la saisie ou la dictée */
+ .qa:not(.open):not(:has(#mic.on)){display:none}
+ .qa #srch,.qa #qwrite{display:none}
  .seg{width:100%}.seg button{flex:1;justify-content:center}
 }
 @media (min-width:861px){.cell .mini{display:none}}
@@ -736,6 +744,9 @@ html[data-ths=bare] .tcw>.tcadd{color:var(--accent)}html[data-ths=bare] .tcw .tc
 .cco[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 @media (max-width:860px){.scrim.sheet{place-items:end center;padding:0}.scrim.sheet .modal{width:100%;max-width:none;border-radius:18px 18px 0 0;max-height:85vh;overflow:auto}}
 .cco .cce{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}.cco .cci svg{width:16px;height:16px}.cco .ccd{display:block;width:12px;height:12px;border-radius:50%}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pgrid .cco{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px 4px;font-size:13px;font-weight:500}
+.pgrid .cco[style]{background:color-mix(in srgb,var(--tc) 16%,var(--panel));border-color:var(--tc)}.pgrid .cco[style] .ic{color:var(--tc)}
 .cco .cce{flex-direction:row}.cco .cci{display:inline-flex;flex-direction:row}
 .fpt{display:flex;align-items:center;gap:6px}.fpt svg{width:15px;height:15px}
 .fpg .chip{gap:5px}.fpg .chip .cci{display:inline-flex}.fpg .chip .cci svg{width:13px;height:13px}.fpg .chip .ccd{display:block;width:9px;height:9px;border-radius:50%;flex:none}
@@ -774,7 +785,12 @@ html[data-ths=bare] .tcw>.tcadd{color:var(--accent)}html[data-ths=bare] .tcw .tc
 /* « + Ajouter » identique dans toutes les cartes, sur PC comme sur téléphone */
 .tcadd{width:auto;padding:0 9px;grid-auto-flow:column;gap:5px;height:28px}
 .tcal{display:inline;font-size:12px;font-weight:600}
-.tcw .tc>b{padding-right:150px}.tcw>.tcadd{right:40px;white-space:nowrap;top:10px}
+.tcw .tc>b{padding-right:160px}.tcw>.tcadd{right:48px;white-space:nowrap;top:10px}
+/* La corbeille d'une carte ne recouvre jamais « Ajouter » : pendant la confirmation, seul son message reste, sur fond plein. */
+.tcw:has(>.tcdel.armed)>.tcadd{visibility:hidden}
+.tcw>.tcdel.armed{background:var(--panel);color:var(--warn)}
+html[data-ths] .tcw>.tcdel.armed{color:var(--warn)}
+.tcw>.thno{position:absolute;top:48px;right:10px;z-index:1;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 /* Priorités : le bouton d'ajout reste sur une ligne, le titre passe à la ligne si besoin */
 .card.q>header .btn{white-space:nowrap;flex:none}
 .card.q>header>div:first-child{min-width:0}

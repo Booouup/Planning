@@ -1,6 +1,9 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.19",
+  nouveau:["Téléphone : le bouton + ouvre une fenêtre avec tous les éléments à créer, chacun avec sa couleur, puis Rechercher, Dicter et Écrire.","Téléphone : glissés plus fluides (tâches, déplacement d'un élément, semaines, mois et onglets).","Thèmes : un bouton « Annuler » s'affiche quand on demande à tout supprimer."],
+  modifie:["Téléphone : la barre de saisie n'apparaît que pendant l'écriture ou la dictée.","Ordinateur : une fenêtre ne se ferme plus quand on relâche le clic à côté après avoir appuyé dedans.","Cartes de thèmes : la corbeille ne recouvre plus « Ajouter ».","Téléphone : bouton retour corrigé, pour éviter que la page se recharge."]},
  {v:"0.3.18",
   nouveau:["Éléments en retard : ils sont en haut d'« Aujourd'hui », avec un contour rouge, « En retard » et leur date (aussi dans Priorités, Thèmes et Étiquettes).","Filtre et couleurs : une fenêtre rangée par sections, avec icônes, une pastille rouge qui compte les filtres actifs, des thèmes dépliables et colorés.","Téléphone : le bouton retour revient à l'écran précédent ; glisser le doigt change d'onglet entre Récap, Semaine et Mois.","Boutons « + Ajouter… » identiques partout, qui disent où ils ajoutent ; sur PC « Nouveau » est le seul bouton d'ajout du haut."],
   modifie:["PC : tous les onglets prennent toute la largeur, les boutons sont rassemblés à gauche ; Anniversaires en colonnes avec le mois ou la lettre.","Barre du haut : saisie rapide repliée derrière une icône clavier ; bouton Privé/Famille supprimé.","Bulles : la corbeille est retirée, on supprime depuis la fiche (avec « Annuler »)."]},

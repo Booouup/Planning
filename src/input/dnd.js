@@ -54,7 +54,8 @@ function dropTheme(d,id,pos){
  if(pt&&pt.priv&&!it.priv)return toast("Ce thème est privé : passez d'abord l'élément en « Privé ».");
  updUndo([[colOf(it),it,{theme:id}]],pt?"Déplacé dans « "+thPath(pt)+" »":"Retiré de son thème")}
 function place(x,y){
- const g=DR.ghost;if(!g||!DR.s)return;g.style.transform="translate("+Math.max(8,Math.min(x+14,innerWidth-280))+"px,"+(y+14)+"px) rotate(2deg) scale(1.04)";
+ const g=DR.ghost;if(!g||!DR.s)return;/* Au doigt, l'étiquette se place au-dessus pour rester visible */
+ g.style.transform="translate("+Math.max(8,Math.min(x+14,innerWidth-280))+"px,"+(DR.s.type==="mouse"?y+14:Math.max(8,y-g.offsetHeight-28))+"px) rotate(2deg) scale(1.04)";
  clearMarks();DR.tgt=null;const el=document.elementFromPoint(x,y),td=el&&el.closest("[data-tdrop]");
  if(td&&okTheme(DR.s.d,td.dataset.tdrop)){const id=td.dataset.tdrop;let pos="i";
   if(DR.s.d.k==="theme"&&id&&(td.classList.contains("subth")||td.classList.contains("tc"))){const r=td.getBoundingClientRect(),f=td.classList.contains("subth")?(y-r.top)/r.height:(x-r.left)/r.width;pos=f<.28?"b":f>.72?"a":"i"}
@@ -70,15 +71,23 @@ function place(x,y){
   if(c){c.classList.add("drop");DR.tgt={type:"cell",date:c.dataset.d}}
   else{const r=el.closest(".row[data-drag]");if(r&&r.dataset.id!==DR.s.d.it.id){const col=r.dataset.drag==="event"?"events":"tasks",tg=(col==="events"?S.events:S.tasks).find(z=>z.id===r.dataset.id);
    if(tg&&canDrop(DR.s.d.it,tg)){const b=r.getBoundingClientRect(),after=y>b.top+b.height/2;r.classList.add(after?"ins-a":"ins-b");DR.tgt={type:"row",id:r.dataset.id,col:col,after:after}}}}}
- const sc=$("#scroll"),b=sc.getBoundingClientRect();if(y<b.top+56)sc.scrollTop-=14;else if(y>b.bottom-56)sc.scrollTop+=14}
+ /* Près du haut ou du bas : vitesse de défilement, d'autant plus rapide qu'on est près du bord */
+ const b=$("#scroll").getBoundingClientRect(),m=72,f=y<b.top+m?-(b.top+m-y):y>b.bottom-m?y-(b.bottom-m):0;DR.vy=f?Math.sign(f)*Math.ceil(Math.min(1,Math.abs(f)/m)*16):0}
+/* Le défilement continue tant que le doigt reste près du bord, même immobile */
+function autoScroll(){const s=DR.s;if(!s||!s.active)return;
+ if(DR.vy){const sc=$("#scroll"),av=sc.scrollTop;sc.scrollTop+=DR.vy;if(sc.scrollTop!==av)place(s.lx,s.ly)}
+ requestAnimationFrame(autoScroll)}
 function beginDrag(){
  const s=DR.s;if(!s||s.active)return;s.active=true;s.el.classList.add("dragging");document.body.classList.add("dnd");
  const g=document.createElement("div");g.className="ghost";g.textContent=s.d.it.title||s.d.it.name;document.body.appendChild(g);DR.ghost=g;
- document.addEventListener("touchmove",noscroll,{passive:false});place(s.lx,s.ly)}
+ document.addEventListener("touchmove",noscroll,{passive:false});if(s.type!=="mouse"&&navigator.vibrate)navigator.vibrate(12);DR.vy=0;place(s.lx,s.ly);requestAnimationFrame(autoScroll)}
 function endDrag(drop){
  clearTimeout(DR.tm);const s=DR.s;if(s&&s.active&&drop&&DR.raf){cancelAnimationFrame(DR.raf);DR.raf=0;place(s.lx,s.ly)} /* dernier survol pris en compte avant de lâcher */
  DR.s=null;document.removeEventListener("touchmove",noscroll);if(!s)return;
- if(DR.ghost){DR.ghost.remove();DR.ghost=null}
+ /* L'étiquette s'efface en douceur : elle se pose si le dépôt est pris, sinon elle revient à sa place */
+ if(DR.ghost){const g=DR.ghost;DR.ghost=null;
+  if(!g.animate||window.matchMedia("(prefers-reduced-motion:reduce)").matches)g.remove();
+  else{const r=s.el.getBoundingClientRect(),pose=drop&&DR.tgt;g.animate(pose?{opacity:[1,0],scale:[1,.85]}:{transform:[g.style.transform,"translate("+r.left+"px,"+r.top+"px)"],opacity:[1,0]},{duration:pose?140:220,easing:"ease-out",fill:"forwards"}).onfinish=()=>g.remove()}}
  document.body.classList.remove("dnd");s.el.classList.remove("dragging");clearMarks();
  if(s.active){dragEnd=Date.now();const t=DR.tgt;DR.tgt=null;if(drop&&t){if(t.type==="cell")dropDate(s.d,t.date);else if(t.type==="row")dropRow(s.d,t);else if(t.type==="quad")dropQuad(s.d,t.n);else if(t.type==="grp")dropGrp(s.d,t.g);else if(t.type==="theme")dropTheme(s.d,t.id,t.pos)}}}
 document.addEventListener("click",e=>{if(Date.now()-dragEnd<400){e.stopPropagation();e.preventDefault()}},true);

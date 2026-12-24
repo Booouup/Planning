@@ -78,7 +78,7 @@ export const A={
  newChecklist(el){taskForm({kind:"list",due:el.dataset.d||"",list:curList()})},
  openTask(el){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){overDay();viewItem(t,false)}},
  editItem(el){if(el.dataset.k==="event"){const e=S.events.find(x=>x.id===el.dataset.id);if(e)eventForm(e)}else{const t=S.tasks.find(x=>x.id===el.dataset.id);if(t)taskForm(t)}},
- newTask(el){if(el.dataset.kind==="event")taskForm({kind:"event",date:el.dataset.d||S.sel,list:curList()});else{const th=thm(el.dataset.theme||(S.view==="themes"?S.theme:""));taskForm({due:el.dataset.d||"",list:el.dataset.list||curList(),theme:th?th.id:"",prio:el.dataset.prio?+el.dataset.prio:0,vis:th&&th.priv?"priv":undefined})}},
+ newTask(el){if(el.dataset.kind==="event")taskForm({kind:"event",...(el.dataset.etype&&{etype:el.dataset.etype}),...(el.dataset.etype==="anniv"&&{vis:"shared"}),date:el.dataset.d||S.sel,list:curList()});else{const th=thm(el.dataset.theme||(S.view==="themes"?S.theme:""));taskForm({...((el.dataset.kind==="note"||el.dataset.kind==="list")&&{kind:el.dataset.kind}),due:el.dataset.d||"",list:el.dataset.list||curList(),theme:th?th.id:"",prio:el.dataset.prio?+el.dataset.prio:0,vis:th&&th.priv?"priv":undefined})}},
  openEvent(el){const e=S.events.find(x=>x.id===el.dataset.id);if(e){overDay();viewItem(e,true)}},
  newEvent(el){eventForm({date:el.dataset.d||S.sel,list:curList()})},
  openHabit(el){const h=S.habits.find(x=>x.id===el.dataset.id);if(h)habitForm(h)},
@@ -109,14 +109,10 @@ export const A={
  thFold(el){S.thOpen=S.thOpen||{};S.thOpen[el.dataset.id]=!S.thOpen[el.dataset.id];render()},
  themeOpen(el){S.view="themes";S.theme=el.dataset.id;$("#scroll").scrollTop=0;render()},
  themeBack(){const t=thm(S.theme);S.theme=t&&t.parent&&thm(t.parent)?t.parent:null;$("#scroll").scrollTop=0;render()},
- rowDel(el){
-  if(!el.dataset.armed){el.dataset.armed="1";el.classList.add("armed");el.innerHTML=I("trash")+"Supprimer ?";setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove("armed");el.innerHTML=I("trash")}},3000);return}
-  const col=el.dataset.k,pv=el.dataset.p==="1",old=(col==="events"?S.events:S.tasks).find(x=>x.id===el.dataset.id);
-  const data=old?Object.assign({},old):null;if(data){delete data.id;delete data.priv;if(col==="events")delete data.kind}
-  const tid=old?toTrash(col,old,null,true):null;W(Store.del(col,el.dataset.id,pv));
-  if(data)toastUndo("Élément supprimé",()=>{if(tid)W(Store.del("trash",tid,true));W(Store.set(col,el.dataset.id,data,pv));toast("Suppression annulée")});else toast("Élément supprimé")},
+ themeDelNo(el){const d=el.previousElementSibling;el.remove();if(!d||!d.dataset.armed)return;d.innerHTML=d.dataset.orig;delete d.dataset.armed;delete d.dataset.orig;d.classList.remove("armed")},
  themeDel(el){const id=el.dataset.id,t=thm(id);if(!t)return;
-  if(!el.dataset.armed){const c=themeCount(id),orig=el.innerHTML;el.dataset.armed="1";el.classList.add("armed");el.innerHTML=I("trash")+"Tout supprimer"+(c?" ("+c+") ":" ")+"?";setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove("armed");el.innerHTML=orig}},3000);return}
+  if(!el.dataset.armed){const c=themeCount(id),n=document.createElement("button");el.dataset.armed="1";el.dataset.orig=el.innerHTML;el.classList.add("armed");el.innerHTML=I("trash")+"Tout supprimer"+(c?" ("+c+") ":" ")+"?";
+   n.type="button";n.className="btn sm thno";n.dataset.act="themeDelNo";n.textContent="Annuler";el.after(n);return}
   themeCascade(id)},
  catSel(el){S.cat=el.dataset.v;render()},
  whoPick(el){const c=el.closest("[data-who]");if(!c)return;const bs=[...c.querySelectorAll("button")];
@@ -126,31 +122,27 @@ export const A={
  typeColor(el){savePref("typeColors",Object.assign({},pref("typeColors")||{},{[el.dataset.t]:el.dataset.v}))},
  typeColorsReset(){savePref("typeColors",{})},
  lateMenu(el){const r=el.getBoundingClientRect(),d=document.createElement("div"),cur=lateTypes();d.className="menu card";d.setAttribute("role","menu");d.style.cssText="left:"+Math.max(8,Math.min(r.left,innerWidth-248))+"px;top:"+(r.bottom+6)+"px;min-width:230px";
-  d.innerHTML='<div class="eyebrow" style="padding:8px 12px 2px">Afficher dans « En retard »</div>'+LATE_T.map(o=>'<button type="button" role="menuitemcheckbox" aria-checked="'+(cur.indexOf(o[0])>=0)+'" data-act="lateType" data-v="'+o[0]+'">'+(cur.indexOf(o[0])>=0?"✓ ":"　")+o[1]+'</button>').join("");document.body.appendChild(d)},
+  d.innerHTML='<div class="eyebrow" style="padding:8px 12px 2px">Éléments en retard affichés</div>'+LATE_T.map(o=>'<button type="button" role="menuitemcheckbox" aria-checked="'+(cur.indexOf(o[0])>=0)+'" data-act="lateType" data-v="'+o[0]+'">'+(cur.indexOf(o[0])>=0?"✓ ":"　")+o[1]+'</button>').join("");document.body.appendChild(d)},
  lateType(el){const v=el.dataset.v,c=lateTypes(),n=c.indexOf(v)>=0?c.filter(x=>x!==v):c.concat(v);savePref("lateTypes",n)},
  ccPanel(){const tc=pref("typeColors")||{},IC={task:"tasks",list:"listi",note:"note",rdv:"rdv",anniv:"gift",sortie:"pin"},
   ends={type:TYPE_COLORS.map(t=>'<span class="cci" style="color:'+(tc[t[0]]||t[2])+'" title="'+t[1]+'">'+I(IC[t[0]])+'</span>').join(""),prio:[3,2,1].map(n=>prioTag({prio:n})).join(""),theme:'<span class="cci">'+I("theme")+"</span>"};
   modal('<h3>Code couleurs</h3><p class="sub">Que doit indiquer la couleur d\'une bulle ?</p><div class="ccl">'+[["type","Types d\'éléments","Tâche, rendez-vous, sortie, note…"],["prio","Priorités","Rouge haute, orange moyenne, bleu basse"],["theme","Thèmes","La couleur du thème de l\'élément"]].map(o=>'<button type="button" class="cco" aria-pressed="'+((pref("colorCode")||"type")===o[0])+'" data-act="ccPick" data-v="'+o[0]+'">'+I("palette")+'<span><b>'+o[1]+'</b><small>'+o[2]+'</small></span><span class="cce">'+ends[o[0]]+'</span></button>').join("")+'</div><div class="acts"><span class="sp"></span><button class="btn" type="button" data-act="closeModal">Fermer</button></div>');sheet()},
  ccPick(el){savePref("colorCode",el.dataset.v);closeModal()},
  ccMenu(){A.ccPanel()},
- ccSet(el){savePref("colorCode",el.dataset.v)},
  filterMenu(){A.fPanel()},
- fClear(el){const k=el.dataset.k,open=!!document.querySelector("#layer .scrim");(k==="all"?["type","who","theme","list"]:[k]).forEach(x=>{S.f[x]="all"});S.fo="";render();if(open){if(k==="all")closeModal();else A.fPanel()}},
+ fClear(el){const k=el.dataset.k,open=!!document.querySelector("#layer .scrim");(k==="all"?["type","who","theme","list"]:[k]).forEach(x=>{S.f[x]="all"});render();if(open){if(k==="all")closeModal();else A.fPanel()}},
  fPanel(){const m=document.querySelector("#layer .modal.fpm");if(m){const t=m.scrollTop;m.innerHTML=fpHtml();m.scrollTop=t;return}modal(fpHtml());sheet();const n=document.querySelector("#layer .scrim.sheet .modal");if(n)n.classList.add("fpm")},
  fPTog(el){const k=el.dataset.k,v=el.dataset.v;let c=fl(k).slice();const i=c.indexOf(v);if(i>=0)c.splice(i,1);else c.push(v);S.f[k]=c.length?c:"all";render();A.fPanel()},
  fPThO(el){S.thOpen=S.thOpen||{};S.thOpen[el.dataset.v]=!S.thOpen[el.dataset.v];A.fPanel()},
  fPDone(){savePref("showDone",!pref("showDone"));A.fPanel()},
  fPCc(el){savePref("colorCode",el.dataset.v);A.fPanel()},
- fTog(el){const k=el.dataset.k,v=el.dataset.v,m=el.closest(".menu");let c=fl(k).slice();if(v==="all")c=[];else{const i=c.indexOf(v);if(i>=0)c.splice(i,1);else c.push(v)}S.f[k]=c.length?c:"all";render();if(m)setTimeout(()=>A.fMenuSub({dataset:{v:k}}),0)},
- fList(el){S.f.list=el.dataset.v;S.fo="";render()},
  annivSort(el){savePref("annivSort",el.dataset.v)},
  newAnniv(){taskForm({kind:"event",etype:"anniv",vis:"shared"})},
- fTheme(el){S.f.theme=el.dataset.v;S.fo="";render()},
- fType(el){S.f.type=el.dataset.v;S.fo="";render()},
- fWho(el){S.f.who=el.dataset.v;S.fo="";render()},
  fDone(){savePref("showDone",!pref("showDone"))},
  async deskAuto(){try{await setAuto(!Desk.auto)}catch(e){toast("Réglage impossible sur cet ordinateur.")}render()},
  async deskUpdate(){const p=installUpdate();render();try{await p}catch(e){toast("Mise à jour impossible. Vérifiez votre connexion Internet, puis réessayez.")}render()},
+ plusWrite(){closeModal();$("#qwrite").click()},
+ plusDictate(){A.plusWrite();$("#mic").click()},
  dictate(){
   if(desktop){qa.focus();return toast(mac?"Cliquez dans la barre d'ajout, puis utilisez la dictée du Mac (Édition → Démarrer la dictée).":"Appuyez sur Windows + H pour dicter dans la barre d'ajout, puis sur Entrée.")}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -238,12 +230,15 @@ export const A={
   redo()},
  closeModal(){closeModal()},
  whatsNew(){allWhatsNew()},
- scrim(el,e){if(e.target===el&&!el.dataset.locked)closeModal()},
+ scrim(el,e){if(e.target===el&&downOn===el&&!el.dataset.locked)closeModal()},
  pick(el){if(el.dataset.m)el.setAttribute("aria-pressed",el.getAttribute("aria-pressed")!=="true");else{document.querySelectorAll('#layer [data-g="'+el.dataset.g+'"]').forEach(b=>b.setAttribute("aria-pressed","false"));el.setAttribute("aria-pressed","true")}},
  del(el){if(!el.dataset.armed){el.dataset.armed="1";el.textContent="Confirmer la suppression";return}
   if(el.dataset.k==="themes"){closeModal();themeCascade(el.dataset.id);return}
   let undo=null;{const kk=el.dataset.k;if(kk==="tasks"||kk==="events"||kk==="habits"){const o=S[kk].find(x=>x.id===el.dataset.id);if(o){const data=Object.assign({},o);delete data.id;delete data.priv;if(kk==="events")delete data.kind;const tid=toTrash(kk,o,null,true);if(kk!=="habits")undo={kk:kk,data:data,tid:tid}}}}
   W(Store.del(el.dataset.k,el.dataset.id,el.dataset.p==="1"));if(undo){const id=el.dataset.id,pv=el.dataset.p==="1";toastUndo("Élément supprimé",()=>{if(undo.tid)W(Store.del("trash",undo.tid,true));W(Store.set(undo.kk,id,undo.data,pv));toast("Suppression annulée")})}if(el.dataset.k==="lists"){S.tasks.filter(t=>t.list===el.dataset.id).forEach(t=>W(Store.upd("tasks",t.id,{list:""},t.priv)));{const fa=fl("list");if(fa.indexOf(el.dataset.id)>=0){const r=fa.filter(i=>i!==el.dataset.id);S.f.list=r.length?r:"all"}}if(S.cat===el.dataset.id)S.cat="all"}closeModal()}
 };
+/* La fenêtre ne se ferme que si le clic a commencé ET fini à côté d'elle (pas en relâchant dehors après avoir appuyé dedans). */
+let downOn=null;
+document.addEventListener("pointerdown",e=>{downOn=e.target},true);
 Object.keys(SAVE).forEach(k=>{A[k]=el=>SAVE[k](el.dataset.id||"")});
 A.openList=el=>{const l=S.lists.find(x=>x.id===el.dataset.id);if(l)listForm(l)};

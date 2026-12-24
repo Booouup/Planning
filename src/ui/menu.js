@@ -1,9 +1,19 @@
+import { modal } from "../forms/fields.js";
 /* Menu du bouton « Nouveau ». */
-import { I, esc } from "../core/utils.js";
+import { I, TYPE_COLORS, esc } from "../core/utils.js";
 
 export function menu(el){
- const r=el.getBoundingClientRect(),mob=innerWidth<=860;
- const d=document.createElement("div");d.className="menu card";d.style.cssText=mob?"right:18px;bottom:"+(innerHeight-r.top+10)+"px":"right:"+(innerWidth-r.right)+"px;top:"+(r.bottom+8)+"px";
+ /* Téléphone : une fenêtre en bas d'écran, comme « Filtres » et « Code couleurs » */
+ if(innerWidth<=860){
+  /* Tous les éléments qu'on peut créer, chacun avec la couleur de son type (réglable dans Réglages) */
+  const types={task:"tasks",list:"listi",note:"note",rdv:"rdv",anniv:"gift",sortie:"pin"};
+  const elem=([k,nom,c])=>'<button type="button" class="cco" data-act="newTask"'+(k==="task"?"":k==="note"||k==="list"?' data-kind="'+k+'"':' data-kind="event" data-etype="'+k+'"')+' style="--tc:var(--k-'+k+','+c+')">'+I(types[k])+'<span>'+nom+'</span></button>';
+  const tile=i=>'<button type="button" class="cco" data-act="'+i[0]+'">'+I(i[2])+'<span>'+i[1]+'</span></button>';
+  const grid=(t,l)=>'<div class="eyebrow" style="margin-top:14px">'+t+'</div><div class="pgrid">'+l+'</div>';
+  modal('<h3>Nouveau</h3>'+grid("Ajouter un élément",TYPE_COLORS.map(elem).join(""))+grid("Chercher et saisir",[["search","Rechercher","search"],["plusDictate","Dicter","mic"],["plusWrite","Écrire","keyboard"]].map(tile).join(""))+'<div class="acts"><span class="sp"></span><button class="btn" type="button" data-act="closeModal">Fermer</button></div>');
+  const s=document.querySelectorAll("#layer .scrim");s[s.length-1].classList.add("sheet");return}
+ const r=el.getBoundingClientRect();
+ const d=document.createElement("div");d.className="menu card";d.style.cssText="right:"+(innerWidth-r.right)+"px;top:"+(r.bottom+8)+"px";
  d.innerHTML=[["newTask","Tâche, note, rendez-vous ou sortie","tasks"],["newHabit","Habitude","habit"],["newTheme","Thème","theme"],["newList","Étiquette","plus"]].map(i=>'<button type="button" data-act="'+i[0]+'">'+I(i[2])+i[1]+'</button>').join("");
  document.body.appendChild(d)}
 
