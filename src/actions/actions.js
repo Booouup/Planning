@@ -143,6 +143,7 @@ export const A={
  async deskUpdate(){const p=installUpdate();render();try{await p}catch(e){toast("Mise à jour impossible. Vérifiez votre connexion Internet, puis réessayez.")}render()},
  plusWrite(){closeModal();$("#qwrite").click()},
  plusDictate(){A.plusWrite();$("#mic").click()},
+ laterCycle(){const ch=[0,7,30,90],i=ch.indexOf(+pref("laterDays")||0);savePref("laterDays",ch[(i+1)%ch.length])},
  dictate(){
   if(desktop){qa.focus();return toast(mac?"Cliquez dans la barre d'ajout, puis utilisez la dictée du Mac (Édition → Démarrer la dictée).":"Appuyez sur Windows + H pour dicter dans la barre d'ajout, puis sur Entrée.")}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

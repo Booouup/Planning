@@ -1,6 +1,8 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.20",
+  nouveau:["« Plus tard » : un bouton à côté du titre choisit la période (Tout, 7 jours, 1 mois, 3 mois).","« Plus tard » : les éléments sont séparés par jour, par semaine ou par mois selon la période."]},
  {v:"0.3.19",
   nouveau:["Téléphone : le bouton + ouvre une fenêtre avec tous les éléments à créer, chacun avec sa couleur, puis Rechercher, Dicter et Écrire.","Téléphone : glissés plus fluides (tâches, déplacement d'un élément, semaines, mois et onglets).","Thèmes : un bouton « Annuler » s'affiche quand on demande à tout supprimer."],
   modifie:["Téléphone : la barre de saisie n'apparaît que pendant l'écriture ou la dictée.","Ordinateur : une fenêtre ne se ferme plus quand on relâche le clic à côté après avoir appuyé dedans.","Cartes de thèmes : la corbeille ne recouvre plus « Ajouter ».","Téléphone : bouton retour corrigé, pour éviter que la page se recharge."]},

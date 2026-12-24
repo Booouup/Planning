@@ -744,6 +744,9 @@ html[data-ths=bare] .tcw>.tcadd{color:var(--accent)}html[data-ths=bare] .tcw .tc
 .cco[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 @media (max-width:860px){.scrim.sheet{place-items:end center;padding:0}.scrim.sheet .modal{width:100%;max-width:none;border-radius:18px 18px 0 0;max-height:85vh;overflow:auto}}
 .cco .cce{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}.cco .cci svg{width:16px;height:16px}.cco .ccd{display:block;width:12px;height:12px;border-radius:50%}
+.lsep{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font-size:12px;font-weight:600;color:var(--ink2,var(--ink3))}
+.lsep::after{content:"";flex:1;height:1px;background:var(--line2)}
+.lsep:first-child{margin-top:0}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pgrid .cco{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px 4px;font-size:13px;font-weight:500}
 .pgrid .cco[style]{background:color-mix(in srgb,var(--tc) 16%,var(--panel));border-color:var(--tc)}.pgrid .cco[style] .ic{color:var(--tc)}
