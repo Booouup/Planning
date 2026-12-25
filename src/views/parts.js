@@ -54,10 +54,10 @@ export function dayItems(d,raw,all){
  const ev=(raw?S.events:FE()).filter(e=>e.date===d);
  const tk=(raw?S.tasks:FT()).filter(x=>x.due===d&&(!x.done||all||(pref("showDone")&&doneOk(x))));
  return ev.concat(tk).sort((a,b)=>(!!a.done-!!b.done)||dkey(a)-dkey(b)||(a.id<b.id?-1:1))}
-/* Icône commentaire de la bulle : ouvre les commentaires de l'élément (et permet d'en ajouter) ; pas pour les éléments privés */
-const cmtBtn=(col,x)=>x.priv?"":'<button type="button" class="cmb'+(x.comments&&x.comments.length?" has":"")+'" data-act="cmtOpen" data-k="'+col+'" data-id="'+esc(x.id)+'" aria-label="Commentaires'+(x.comments&&x.comments.length?" ("+x.comments.length+")":"")+'" title="Commentaires">'+I("msg")+(x.comments&&x.comments.length?'<b>'+x.comments.length+'</b>':"")+'</button>';
+/* Icône commentaire de la bulle : ouvre les commentaires de l'élément (et permet d'en ajouter)  */
+const cmtBtn=(col,x)=>'<button type="button" class="cmb'+(x.comments&&x.comments.length?" has":"")+'" data-act="cmtOpen" data-k="'+col+'" data-id="'+esc(x.id)+'" aria-label="Commentaires'+(x.comments&&x.comments.length?" ("+x.comments.length+")":"")+'" title="Commentaires">'+I("msg")+(x.comments&&x.comments.length?'<b>'+x.comments.length+'</b>':"")+'</button>';
 /* Droite de la bulle : personnes, commentaire, éclair, toujours dans les mêmes colonnes */
-/* (sans icône commentaire — éléments privés, anniversaires — on ne réserve pas les colonnes, pour laisser la place au texte) */
+/* (sans icône commentaire — anniversaires — on ne réserve pas les colonnes, pour laisser la place au texte) */
 export const side=(who,cmt,x)=>{const p=prioTag(x);return'<span class="bside">'+who+(cmt?'<span class="sc">'+cmt+'</span><span class="sp">'+p+'</span>':p)+'</span>'};
 export function taskRow(t,o){
  o=o||{};const k=t.kind||"task",its=t.items||[],late=k!=="note"&&!t.done&&t.due&&t.due<TODAY();const m=[];

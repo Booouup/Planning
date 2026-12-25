@@ -65,7 +65,7 @@ export const A={
   updUndo([["tasks",t,Object.assign({done:!t.done,doneAt:t.done?0:Date.now(),doneBy:t.done?"":S.uid},(t.kind==="list"&&t.items)?{items:t.items.map(i=>Object.assign({},i,{d:t.done?0:1}))}:{})]],t.done?"Tâche rouverte":"Tâche terminée")},
  viewAdd(tg){const t=S.tasks.find(x=>x.id===tg.dataset.vadd),v=tg.value.trim();if(!t||!v)return;const n=(t.items||[]).length;W(Store.upd("tasks",t.id,{items:(t.items||[]).concat([{t:v,d:0}]),done:false,doneAt:0,doneBy:""},t.priv));tg.value="";const m=tg.closest(".vs"),box=m&&m.querySelector(".vi");if(box){box.insertAdjacentHTML("beforeend",vitRow(t.id,n,{t:v,d:0},t.priv));const h=m.querySelector("h4");h.textContent="À cocher · "+m.querySelectorAll(".vit.on").length+" sur "+m.querySelectorAll(".vit").length}tg.focus()},
  viewItemTog(el){A.toggleItem(el);const on=!el.classList.contains("on");el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);const c=el.querySelector(".chk");if(c)c.classList.toggle("on",on);const m=el.closest(".vs"),h=m&&m.querySelector("h4");if(h){const a=m.querySelectorAll(".vit"),n=m.querySelectorAll(".vit.on").length;h.textContent="À cocher · "+n+" sur "+a.length}},
- itemCmt(el){const w=el.closest(".vitw");if(!w)return;const nx=w.nextElementSibling;if(nx&&nx.classList.contains("vicm")){nx.remove();return}const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i),it=t&&!t.priv&&(t.items||[])[n];if(!it)return;w.insertAdjacentHTML("afterend",itemPanel(t.id,n,it));const f=w.nextElementSibling.querySelector(".vicin");if(f)f.focus()},
+ itemCmt(el){const w=el.closest(".vitw");if(!w)return;const nx=w.nextElementSibling;if(nx&&nx.classList.contains("vicm")){nx.remove();return}const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i),it=t&&(t.items||[])[n];if(!it)return;w.insertAdjacentHTML("afterend",itemPanel(t.id,n,it));const f=w.nextElementSibling.querySelector(".vicin");if(f)f.focus()},
  itemCmtAdd(el){const p=el.closest(".vicm"),f=p&&p.querySelector(".vicin"),txt=f?f.value.trim():"";if(!txt)return;const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i);if(!t||t.priv||!t.items||!t.items[n])return;
   const items=t.items.map((it,j)=>j===n?Object.assign({},it,{c:(it.c||[]).concat([{by:S.uid,t:txt,at:Date.now()}])}):it);t.items=items;W(Store.upd("tasks",t.id,{items:items},t.priv));itemSync(t,n,true)},
  itemCmtDel(el){const t=S.tasks.find(x=>x.id===el.dataset.id),n=Number(el.dataset.i),at=Number(el.dataset.at);if(!t||!t.items||!t.items[n])return;
@@ -161,7 +161,7 @@ export const A={
   if(k==="theme"){S.view="themes";S.theme=id;$("#scroll").scrollTop=0;render();return}
   if(k==="event"){const e=S.events.find(x=>x.id===id);if(e){srGo(e,true);viewItem(e,true)}return}
   const t=S.tasks.find(x=>x.id===id);if(t){srGo(t,false);viewItem(t,false)}},
- cmtOpen(el){const col=el.dataset.k==="events"?"events":"tasks",it=S[col].find(x=>x.id===el.dataset.id);if(!it||it.priv)return;
+ cmtOpen(el){const col=el.dataset.k==="events"?"events":"tasks",it=S[col].find(x=>x.id===el.dataset.id);if(!it)return;
   modal('<h3 id="mh">Commentaires</h3><p class="sub" style="margin:-6px 0 0">'+esc(it.title||"")+'</p>'+cmtBox(it,col).replace(/<span class="l">[^<]*<\/span>/,"")+'<div class="acts"><button class="btn" type="button" data-act="closeModal">Fermer</button></div>');const f=$("#f-cmt");if(f)f.focus()},
  cmtDel(el){const i=$("#f-cmt");if(!i)return;const col=i.dataset.src==="events"?"events":"tasks",it=S[col].find(x=>x.id===i.dataset.id);if(!it)return;
   const at=Number(el.dataset.at),arr=(it.comments||[]).filter(c=>!(c.at===at&&c.by===S.uid));if(arr.length===(it.comments||[]).length)return;
@@ -219,7 +219,7 @@ export const A={
   const nid=rid(),pv=!!t.priv,ts=Date.now(),ev=!!ETY[kind],col=ev?"events":"tasks",who=pv?[]:(t.who||[]).slice(),tk=kind==="task";
   const d=ev?{title:it.t,kind:"event",etype:kind,date:t.due||TODAY,time:"",end:"",place:"",notes:"",theme:t.theme||"",remind:"",prio:0,list:"",repeat:"",who:who,by:S.uid,at:ts}
    :{title:it.t,kind:kind,items:[],notes:"",due:t.due||"",time:"",end:"",place:"",list:"",theme:t.theme||"",who:who,prio:0,repeat:"",remind:"",done:tk&&!!it.d,doneAt:tk&&it.d?ts:0,doneBy:tk&&it.d?S.uid:"",by:S.uid,at:ts};
-  if(it.c&&it.c.length&&!pv)d.comments=it.c.slice();
+  if(it.c&&it.c.length)d.comments=it.c.slice();
   put(col,nid,d,pv);
   const rest=t.items.filter((_,j)=>j!==n),all=rest.length>0&&rest.every(x=>x.d);
   W(Store.upd("tasks",t.id,{items:rest,done:all,doneAt:all?(t.doneAt||ts):0,doneBy:all?(t.doneBy||S.uid):""},pv));
