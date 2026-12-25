@@ -12,20 +12,24 @@ const listId=el=>{const a=el.closest(".vw")&&el.closest(".vw").querySelector(".v
 function editRow(el){
  const id=el.dataset.id,n=Number(el.dataset.i),t=S.tasks.find(x=>x.id===id),w=el.closest(".vitw");if(!t||!w||!t.items[n])return;
  const open=!!(w.nextElementSibling&&w.nextElementSibling.classList.contains("vicm"));
- const i=document.createElement("input");i.className="in vedit";i.value=t.items[n].t;i.autocomplete="off";i.setAttribute("aria-label","Modifier l'élément");
+ /* La case reste en place : seul son texte devient modifiable */
+ const box=document.createElement("div");box.className=el.className+" editing";box.innerHTML=el.innerHTML;
+ const i=document.createElement("textarea");i.className="vinline";i.rows=1;i.enterKeyHint="done";i.value=t.items[n].t;i.autocomplete="off";i.setAttribute("aria-label","Modifier l'élément");
  let over=false;
  const end=save=>{if(over)return;over=true;const u=S.tasks.find(x=>x.id===id),v=i.value.trim();if(!u||!u.items[n]||!i.isConnected)return;
   const items=u.items.slice(),changed=save&&v&&v!==items[n].t;
   if(changed){items[n]=Object.assign({},items[n],{t:v});W(Store.upd("tasks",id,{items},u.priv))}
-  i.replaceWith(el);itemSync(Object.assign({},u,{items}),n,open)};
+  box.replaceWith(el);itemSync(Object.assign({},u,{items}),n,open)};
  i.addEventListener("blur",()=>end(true));
  i.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!=="Escape")return;e.preventDefault();e.stopPropagation();end(e.key==="Enter")});
- el.replaceWith(i);i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ const fit=()=>{i.style.height="auto";i.style.height=i.scrollHeight+"px"};i.addEventListener("input",fit);
+ box.querySelector(".vtx").replaceWith(i);box.addEventListener("pointerdown",e=>{if(e.target!==i)e.preventDefault()});
+ el.replaceWith(box);fit();i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 
 function fire(p){done=Date.now();if(p.el.classList.contains("vit"))editRow(p.el);else{const id=listId(p.el);if(id)A.editItem({dataset:{k:"task",id:id}})}}
 
 document.addEventListener("pointerdown",e=>{stop();if(e.button>0||!e.target.closest)return;
- const el=e.target.closest("#layer .vw .vit, #layer .vw .vh");if(!el||!listId(el))return;
+ const el=e.target.closest("#layer .vw .vit, #layer .vw .vh");if(!el||!listId(el)||el.classList.contains("editing"))return;
  LP={el:el,x:e.clientX,y:e.clientY,id:e.pointerId,ready:false};
  LP.tm=setTimeout(()=>{if(!LP)return;LP.ready=true;LP.el.classList.add("held");if(navigator.vibrate)navigator.vibrate(12)},450)});
 document.addEventListener("pointermove",e=>{if(LP&&e.pointerId===LP.id&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)stop()});

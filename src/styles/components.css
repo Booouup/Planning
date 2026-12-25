@@ -844,4 +844,5 @@ html[data-ths] .tcw>.tcdel.armed{color:var(--warn)}
 .vw .vi .vit,.vw .vh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .vw .vi .vit.held{border-color:var(--accent);transform:scale(.985)}
 .vw .vh.held{color:var(--accent)}
-.vw .vi .vitw .vedit{flex:1;width:auto;min-width:0;min-height:46px}
+.vw .vi .vit.editing{border-color:var(--accent);cursor:text;transform:none}
+.vw .vi .vit .vinline{flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;box-shadow:none;background:none;color:inherit;font:inherit;font-size:16px;line-height:1.35;resize:none;overflow:hidden}

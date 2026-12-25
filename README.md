@@ -249,3 +249,5 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.20** (24 décembre 2026) : les changements ci-dessus.
 - **Liste à cocher ouverte** (0.3.21) : un appui long sur un élément corrige son texte (Entrée ou un toucher ailleurs enregistre, Échap annule, un texte vide garde l'ancien) ; un appui long sur le titre ouvre « Modifier ». À l'ouverture, le clavier ne sort plus tout seul.
 - **Version 0.3.21** (25 décembre 2026) : les changements ci-dessus.
+- **Correction dans la case** (0.3.22) : après un appui long sur un élément, la case reste en place (avec sa coche) et seul le texte devient modifiable ; un texte long passe à la ligne.
+- **Version 0.3.22** (25 décembre 2026) : les changements ci-dessus.

@@ -1,6 +1,8 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.22",
+  modifie:["Liste à cocher ouverte : après un appui long sur un élément, le texte se corrige directement dans sa case."]},
  {v:"0.3.21",
   nouveau:["Liste à cocher ouverte : un appui long sur un élément permet de corriger son texte.","Liste à cocher ouverte : un appui long sur son titre ouvre la fiche « Modifier »."],
   modifie:["Ouvrir une liste à cocher ne fait plus sortir le clavier : il apparaît seulement quand vous touchez un champ."]},
