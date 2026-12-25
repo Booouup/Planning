@@ -1,6 +1,9 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.21",
+  nouveau:["Liste à cocher ouverte : un appui long sur un élément permet de corriger son texte.","Liste à cocher ouverte : un appui long sur son titre ouvre la fiche « Modifier »."],
+  modifie:["Ouvrir une liste à cocher ne fait plus sortir le clavier : il apparaît seulement quand vous touchez un champ."]},
  {v:"0.3.20",
   nouveau:["« Plus tard » : un bouton à côté du titre choisit la période (Tout, 7 jours, 1 mois, 3 mois).","« Plus tard » : les éléments sont séparés par jour, par semaine ou par mois selon la période."]},
  {v:"0.3.19",

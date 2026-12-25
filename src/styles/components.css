@@ -839,3 +839,9 @@ html[data-ths] .tcw>.tcdel.armed{color:var(--warn)}
 .tcw .row.it.islate .ltl>b{min-width:4.8em}
 .tcw .row.it.islate .lcol .pill,.tcw .row.it.islate .lclk{font-size:10px;padding:0 5px}
 .row.it.islate .t{container-type:inline-size}
+
+/* Appui long dans une liste ouverte */
+.vw .vi .vit,.vw .vh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vw .vi .vit.held{border-color:var(--accent);transform:scale(.985)}
+.vw .vh.held{color:var(--accent)}
+.vw .vi .vitw .vedit{flex:1;width:auto;min-width:0;min-height:46px}

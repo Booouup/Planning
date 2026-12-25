@@ -247,3 +247,5 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.19** (24 décembre 2026) : les changements ci-dessus.
 - **Période de « Plus tard »** (0.3.20) : le bouton à côté du titre passe de Tout à 7 jours, 1 mois (30 jours), 3 mois (90 jours) ; le choix est mémorisé. Des intertitres séparent les éléments par jour (7 jours), par semaine (1 mois) ou par mois (3 mois et Tout).
 - **Version 0.3.20** (24 décembre 2026) : les changements ci-dessus.
+- **Liste à cocher ouverte** (0.3.21) : un appui long sur un élément corrige son texte (Entrée ou un toucher ailleurs enregistre, Échap annule, un texte vide garde l'ancien) ; un appui long sur le titre ouvre « Modifier ». À l'ouverture, le clavier ne sort plus tout seul.
+- **Version 0.3.21** (25 décembre 2026) : les changements ci-dessus.

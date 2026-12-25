@@ -1,6 +1,6 @@
 [package]
 name = "planning"
-version = "0.3.20"
+version = "0.3.21"
 description = "Planning familial et personnel"
 edition = "2021"
 rust-version = "1.77.2"
