@@ -253,3 +253,8 @@ Fermer l'application avant de lancer les tests : ils utilisent la même adresse.
 - **Version 0.3.22** (25 décembre 2026) : les changements ci-dessus.
 - **Commentaires sur le privé** (0.3.23) : les éléments et les cases de listes privés acceptent aussi des commentaires, visibles seulement par vous.
 - **Version 0.3.23** (25 décembre 2026) : les changements ci-dessus.
+
+- **Déplacer dans « Plus tard »** (0.3.24) : glisser un élément (appui long sur téléphone) sur un autre segment change sa date : le jour du segment (7 jours), le même jour de la semaine (1 mois) ou le même jour du mois (3 mois et Tout), toujours après aujourd'hui et dans la période affichée. Seuls les segments qui contiennent déjà un élément apparaissent ; les anniversaires ne se déplacent pas.
+- **Rond de validation** (0.3.24) : un peu plus grand dans les bulles (22 px), fond clair et légère ombre, toujours sans dessin de coche.
+- **Dictée et saisie rapide : titre nettoyé** (0.3.24) : la date et l'heure reconnues sont retirées du titre, avec « pour », « le » ou « ce ». « Demain soir », « lundi matin » ou « vendredi après-midi » règlent aussi l'heure (19 h, 9 h, 14 h).
+- **Dictée et saisie rapide : priorité** (0.3.24) : elle n'est reconnue qu'après le mot « priorité » : « priorité urgent et important », « priorité urgent », « priorité important » (ou « haute », « moyenne », « basse »). Sans ce mot, « urgent » et « important » restent dans le titre. La priorité dictée n'est pas reprise pour un rendez-vous, une sortie ou un anniversaire.

@@ -22,11 +22,15 @@ export function parseVoice(raw){
  s=s.replace(/\s(?:a\s|à\s)?midi(?:\set\sdemi)?(?=\s)/gi,m=>/demi/i.test(m)?" 12h30 ":" 12h00 ");
  s=s.replace(/(\d{1,2})\s*(?:heures?|h|:)\s*(\d{2})?/gi,(m,h,mi)=>" "+h+"h"+(mi||"")+" ");
  s=s.replace(/\s(\d{1,2})h(\d{2})?\s+(?:du soir|de l'apr[eè]s-?midi)(?=\s)/gi,(m,h,mi)=>" "+(+h<12?+h+12:+h)+"h"+(mi||"")+" ");
- // priorité
- const PR={haute:3,elevee:3,maximale:3,importante:3,urgente:3,un:3,"1":3,moyenne:2,normale:2,deux:2,"2":2,basse:1,faible:1,trois:1,"3":1};
- {const n=norm(s),m=/\spriorite\s+(haute|elevee|maximale|importante|urgente|moyenne|normale|basse|faible|un|deux|trois|1|2|3)(?=\s)/.exec(n);
-  if(m){o.prio=PR[m[1]];s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}
-  else{const m2=/\s(urgent|urgente|importante?)(?=\s)/.exec(n);if(m2){o.prio=3;s=s.slice(0,m2.index)+" "+s.slice(m2.index+m2[0].length)}}}
+ // priorité : reconnue seulement après le mot « priorité » (« un jour important » reste dans le titre)
+ {const n=norm(s),U="(?:urgente?|urgence)",I="importante?",
+   m=new RegExp("\\spriorite\\s+(ni\\s+"+U+"\\s+ni\\s+"+I+"|"+U+"(?:\\s+(?:et\\s+|mais\\s+)?(?:pas\\s+)?"+I+")?|"+I+"(?:\\s+(?:et\\s+|mais\\s+)?(?:pas\\s+)?"+U+")?|haute|elevee|maximale|moyenne|normale|basse|faible|un|deux|trois|1|2|3)(?=\\s)").exec(n);
+  if(m){const w=m[1],u=/urgen/.test(w),imp=/important/.test(w),non=w.includes("pas ");
+   /* 3 : urgent et important ; 2 : urgent seulement ; 1 : important seulement */
+   if(w.startsWith("ni "))o.prio=0;
+   else if(u||imp){const urg=u&&!(non&&/pas urgen/.test(w)),im=imp&&!(non&&/pas important/.test(w));o.prio=urg&&im?3:urg?2:im?1:0}
+   else o.prio={haute:3,elevee:3,maximale:3,un:3,"1":3,moyenne:2,normale:2,deux:2,"2":2,basse:1,faible:1,trois:1,"3":1}[w];
+   s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}}
  if(o.prio)o.tags.push([PRIO_NAMES[o.prio],"p"]);
  // thème / étiquette / personne : on repère le nom dans le texte normalisé
  const byName=(arr,words)=>{const n=norm(s);let best=null;arr.forEach(x=>{const nm=norm(x.name||x.n).trim();if(!nm)return;
@@ -41,8 +45,8 @@ export function parseVoice(raw){
   if(m){const y=m[3]?+m[3]:new Date().getFullYear();let d=y+"-"+pad(MOIS.indexOf(m[2])+1)+"-"+pad(+m[1]);if(!m[3]&&d<TODAY())d=(y+1)+d.slice(4);o.due=d;o.tags.push([fmt(d,{day:"numeric",month:"short"}),"d"]);s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length)}}
  let soir=false,matin=false;
  s=s.replace(/\sce soir(?=\s)/i,()=>{soir=true;if(!o.due){o.due=TODAY();o.tags.push(["Aujourd'hui","d"])}return" "});
- s=s.replace(/\s(demain|aujourd'?hui)\smatin(?=\s)/i,(m,d)=>{matin=true;return" "+d+" "});
- const q=parseQuick(s);
+ s=s.replace(/\s(demain|aujourd'?hui|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s(matin|soir|apr[eè]s-?midi)(?=\s)/i,(m,d,p)=>{if(/matin/i.test(p))matin=true;else if(/soir/i.test(p))soir=true;else if(!o.time)o.time="14:00";return" "+d+" "});
+ const q=parseQuick(s.replace(/\s{2,}/g," "));
  if(q.due){o.due=q.due}
  if(q.time)o.time=q.time;
  if(!o.time&&soir){o.time="19:00"}if(!o.time&&matin){o.time="09:00"}

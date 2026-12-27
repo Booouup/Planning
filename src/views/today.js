@@ -12,7 +12,7 @@ function laterRows(list,n){
  const cle=x=>n===7?x.due:n===30?mondayOf(x.due):x.due.slice(0,7);
  const titre=k=>n===7?cap(fmt(k,{weekday:"long",day:"numeric",month:"long"})):n===30?"Semaine du "+fmt(k,{day:"numeric",month:"long"}):cap(fmt(k+"-01",{month:"long",year:"numeric"}));
  let vu="";
- return list.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).map(x=>{const k=cle(x),sep=k!==vu?'<div class="lsep">'+esc(titre(k))+"</div>":"";vu=k;
+ return list.slice().sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).map(x=>{const k=cle(x),sep=k!==vu?'<div class="lsep" data-seg="'+k+'" data-n="'+n+'">'+esc(titre(k))+"</div>":"";vu=k;
   return sep+(x.kind==="event"?eventRow(x,"",true):taskRow(x))}).join("")}
 export function vToday(){
  const t=S.tDay||TODAY(),isT=t===TODAY(),me=memb(S.uid);

@@ -1,5 +1,5 @@
 /* Glisser-déposer. */
-import { $, TODAY, addD, etype, fmt } from "../core/utils.js";
+import { $, TODAY, addD, etype, fmt, mondayOf, ymd } from "../core/utils.js";
 import { S, pref } from "../core/state.js";
 import { cmpTask, nk, thCmp, thDesc, thKids, thPath, thm, PRIO_NAMES } from "../core/model.js";
 import { Store } from "../store/store.js";
@@ -35,6 +35,18 @@ const GOK={late:["today","later"],today:["later"],later:["today","none"],none:["
 function dropGrp(d,g){
  const it=d.it,t=TODAY(),date=g==="today"?t:g==="later"?addD(t,1):"";
  updUndo([[colOf(it),it,it.kind==="event"?{date:date}:{due:date}]],g==="none"?"Date retirée : « Sans date »":"Déplacé dans « "+(g==="today"?"Aujourd'hui":"Plus tard")+" » : "+fmt(date,{day:"numeric",month:"long"}))}
+/* « Plus tard » : déposer dans un autre segment change la date. Semaine : même jour de la semaine ; mois : même jour du mois. Toujours après aujourd'hui et dans la période affichée. */
+function segDate(it,k,n){
+ const old=dateOf(it),jour=s=>new Date(s+"T12:00");let date=k;
+ if(n===30)date=addD(k,old?(jour(old).getDay()+6)%7:0);
+ else if(n!==7){const p=k.split("-"),fin=new Date(+p[0],+p[1],0).getDate();date=ymd(new Date(+p[0],+p[1]-1,Math.min(old?jour(old).getDate():1,fin),12))}
+ const t=S.tDay||TODAY();if(date<=t)date=addD(t,1);if(n&&date>addD(t,n))date=addD(t,n);return date}
+/* Segment sous le pointeur : le dernier intertitre au-dessus */
+function segAt(sc,it,y){
+ let h=null;for(const e of sc.querySelectorAll(".lsep")){if(!h||e.getBoundingClientRect().top<=y)h=e}
+ if(!h)return null;const k=h.dataset.seg,n=+h.dataset.n,old=dateOf(it);
+ if(old&&old>(S.tDay||TODAY())&&(n===7?old:n===30?mondayOf(old):old.slice(0,7))===k)return null;
+ return{el:h,date:segDate(it,k,n)}}
 function dropQuad(d,n){
  const it=d.it;const pr=[3,2,1,0][n-1];
  if((it.prio||0)!==pr)updUndo([[colOf(it),it,{prio:pr}]],"Priorité : "+PRIO_NAMES[pr])}
@@ -62,8 +74,9 @@ function place(x,y){
   td.classList.add(pos==="b"?"ins-b":pos==="a"?"ins-a":"drop");DR.tgt={type:"theme",id:id,pos:pos}}
  else if(DR.s.d.k==="theme"){}
  else if(el&&S.view==="today"){const it=DR.s.d.it,sc=el.closest(".sec[data-g]"),ev=it.kind==="event";
-  if(sc&&!(ev&&(etype(it)==="anniv"||sc.dataset.g==="none"))){const src=gOf(it),dst=sc.dataset.g;
-   if(dst!==src){if((GOK[src]||[]).indexOf(dst)>=0){sc.classList.add("drop");DR.tgt={type:"grp",g:dst}}}
+  if(sc&&!(ev&&(etype(it)==="anniv"||sc.dataset.g==="none"))){const src=gOf(it),dst=sc.dataset.g,seg=dst==="later"&&(src==="later"||(GOK[src]||[]).indexOf(dst)>=0)?segAt(sc,it,y):null;
+   if(seg){seg.el.classList.add("drop");DR.tgt={type:"cell",date:seg.date}}
+   else if(dst!==src){if((GOK[src]||[]).indexOf(dst)>=0){sc.classList.add("drop");DR.tgt={type:"grp",g:dst}}}
    else if(dst==="today"||dst==="none"){const r=el.closest(".row[data-drag]");if(r&&r.dataset.id!==it.id){const col=r.dataset.drag==="event"?"events":"tasks",tg=(col==="events"?S.events:S.tasks).find(z=>z.id===r.dataset.id);
     if(tg&&canDrop(it,tg)&&dateOf(tg)===dateOf(it)){const b=r.getBoundingClientRect(),after=y>b.top+b.height/2;r.classList.add(after?"ins-a":"ins-b");DR.tgt={type:"row",id:r.dataset.id,col:col,after:after}}}}}}
  else if(el&&S.view==="prio"){const qd=el.closest(".q[data-q]");if(qd){qd.classList.add("drop");DR.tgt={type:"quad",n:+qd.dataset.q}}}

@@ -1,6 +1,9 @@
 /* Nouveautés : à chaque mise à jour, la première ouverture de l'application affiche la liste de ce qui a changé.
    À CHAQUE PUBLICATION : ajouter ici une entrée pour la nouvelle version (en tête de la liste), en phrases simples. */
 export const NOVELTIES=[
+ {v:"0.3.24",
+  nouveau:["« Plus tard » : glissez un élément sur un autre jour, semaine ou mois pour changer sa date."],
+  modifie:["Bulles : le rond de validation est un peu plus grand.","Dictée : les mots reconnus (date, heure) ne restent plus dans le titre.","Dictée : la priorité n'est prise en compte qu'après le mot « priorité »."]},
  {v:"0.3.23",
   nouveau:["Les éléments privés, et les cases des listes privées, acceptent les commentaires (visibles seulement par vous)."]},
  {v:"0.3.22",
